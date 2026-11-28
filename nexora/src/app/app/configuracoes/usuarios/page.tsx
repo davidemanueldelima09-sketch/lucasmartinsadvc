@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { UserPlus } from "lucide-react";
 import { requireOrg } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
-import { changeMemberRole, inviteMember, removeMember, revokeInvitation } from "@/lib/actions/settings";
+import { changeMemberRole, inviteMember, removeMember, resendInvitation, revokeInvitation } from "@/lib/actions/settings";
 import { ROLE_LABEL, ROLES, type Role } from "@/lib/auth/permissions";
 import { Card, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -17,7 +17,8 @@ export const metadata = { title: "Usuários e permissões" };
 
 const AREAS: [string, string][] = [["crm", "CRM"], ["catalog", "Catálogo"], ["sales", "Vendas"], ["finance", "Financeiro"], ["inventory", "Estoque"], ["purchasing", "Compras"], ["production", "Produção"], ["services", "Serviços"], ["people", "Pessoas"], ["tasks", "Tarefas"], ["marketing", "Marketing"]];
 
-export default async function UsersSettings() {
+export default async function UsersSettings({ searchParams }: { searchParams: Promise<{ aviso?: string }> }) {
+  const { aviso } = await searchParams;
   const ctx = await requireOrg();
   if (!ctx.permissions.has("members.manage")) redirect("/app/configuracoes?erro=permissao");
   const supabase = await createClient();
@@ -36,6 +37,12 @@ export default async function UsersSettings() {
 
   return (
     <div className="space-y-5">
+      {aviso === "convite-enviado" && (
+        <p role="status" className="rounded-lg border border-success/30 bg-success-soft px-4 py-3 text-[13px] text-success">Convite enviado por e-mail. Ele também aparece abaixo, com o link para copiar.</p>
+      )}
+      {aviso === "convite-link" && (
+        <p role="status" className="rounded-lg border border-[#ffe500]/50 bg-warning-soft px-4 py-3 text-[13px] text-warning-ink">Convite criado, mas o e-mail não foi enviado (envio de e-mails não configurado ou indisponível). Use <strong>Copiar link</strong> abaixo e mande para a pessoa.</p>
+      )}
       <Card>
         <CardHeader title="Membros" description={`${used} de ${ctx.subscription?.plan.max_users ?? "—"} usuários do plano (incluindo convites pendentes)`} />
         <form action={inviteMember} className="grid gap-2 border-y border-border bg-surface-2/50 p-3 sm:grid-cols-[1fr_180px_auto]">
@@ -82,7 +89,7 @@ export default async function UsersSettings() {
 
       {(invites ?? []).length > 0 && (
         <Card>
-          <CardHeader title="Convites pendentes" description="Envie o link para a pessoa. Ele expira em 7 dias e só funciona com o e-mail convidado." />
+          <CardHeader title="Convites pendentes" description="Enviado por e-mail quando o envio está configurado; você também pode copiar o link. Expira em 7 dias e só funciona com o e-mail convidado." />
           <ul className="divide-y divide-border border-t border-border">
             {(invites ?? []).map((i) => (
               <li key={i.id} className="flex flex-wrap items-center gap-3 px-5 py-3 text-[13px]">
@@ -91,6 +98,7 @@ export default async function UsersSettings() {
                 <span className="text-muted">expira {date(i.expires_at)}</span>
                 <span className="ml-auto flex gap-2">
                   <CopyButton value={`${app}/convite/${i.token}`} label="Copiar link" />
+                  <form action={resendInvitation}><input type="hidden" name="id" value={i.id} /><Button type="submit" size="sm" variant="outline">Reenviar e-mail</Button></form>
                   <form action={revokeInvitation}><input type="hidden" name="id" value={i.id} /><Button type="submit" size="sm" variant="ghost">Revogar</Button></form>
                 </span>
               </li>
