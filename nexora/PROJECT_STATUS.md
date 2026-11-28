@@ -53,3 +53,8 @@ Fluxo verificado no navegador (Playwright) contra Supabase local: cadastro → o
 - Asaas **sandbox** configurado: `ASAAS_API_KEY` na Vercel, webhook "NEXORA" com 19 eventos e token compartilhado. Teste real (cobrança PIX de R$ 5 criada e excluída) chegou ao webhook e foi persistido.
 - Cobranças avulsas (sem assinatura nem externalReference) agora são `ignored`, não `failed`.
 - Pendente: chave Anthropic, homologação Asaas produção, domínio próprio + wildcard.
+
+## Asaas produção (2026-11-28)
+- `ASAAS_ENV=production` na Vercel; chave de produção e webhook "NEXORA" (19 eventos, token novo) cadastrados na conta real. Webhook de outro projeto do titular (DUEX3DSTORE) mantido intacto.
+- Conta Asaas: comercial/documentação/geral APPROVED; dados bancários PENDING (afeta só saques).
+- Ainda não houve cobrança real ponta a ponta — primeira compra do titular (plano Start via PIX) é o teste de homologação.
