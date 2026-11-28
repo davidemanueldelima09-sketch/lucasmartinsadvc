@@ -1,0 +1,180 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =====================================================================
+   NEXORA Design Tokens
+   Estrutura: preto #0B0B0D e branco. Destaque: rosa-choque #FF168D.
+   IA/recursos especiais: roxo #852BDE. Alertas/indicadores: amarelo #FFE500.
+   Neutros sem matiz azul (escala neutra pura).
+   ===================================================================== */
+:root {
+  --nx-black: #0b0b0d;
+  --nx-white: #ffffff;
+  --nx-pink: #ff168d;
+  --nx-purple: #852bde;
+  --nx-yellow: #ffe500;
+
+  --background: #ffffff;
+  --surface: #ffffff;
+  --surface-2: #f7f7f6;
+  --surface-3: #efefee;
+  --foreground: #0b0b0d;
+  --muted: #6b6b70;
+  --subtle: #9a9a9f;
+  --border: #e7e7e5;
+  --border-strong: #d6d6d3;
+  --ring: #ff168d;
+
+  --primary: #ff168d;
+  --primary-hover: #e60f7d;
+  --primary-foreground: #ffffff;
+  --primary-soft: #fff0f7;
+  --primary-ink: #c20068;
+
+  --ai: #852bde;
+  --ai-soft: #f5edfd;
+  --ai-ink: #6a1fb5;
+
+  --warning: #ffe500;
+  --warning-soft: #fffbd6;
+  --warning-ink: #6b5f00;
+
+  --success: #0f9f6e;
+  --success-soft: #e8f7f1;
+  --danger: #e5243b;
+  --danger-soft: #fdecee;
+
+  /* Séries validadas (CVD/contraste) com scripts/validate_palette.js */
+  --chart-1: #ff168d;
+  --chart-2: #852bde;
+  --chart-grid: #ececea;
+  --chart-axis: #8a8a90;
+
+  --shadow-sm: 0 1px 2px rgb(11 11 13 / 0.04), 0 1px 1px rgb(11 11 13 / 0.03);
+  --shadow-md: 0 4px 16px -4px rgb(11 11 13 / 0.08), 0 2px 4px -2px rgb(11 11 13 / 0.05);
+  --shadow-lg: 0 24px 48px -12px rgb(11 11 13 / 0.18);
+}
+
+.dark {
+  --background: #0b0b0d;
+  --surface: #111114;
+  --surface-2: #17171b;
+  --surface-3: #1f1f24;
+  --foreground: #f4f4f5;
+  --muted: #9b9ba3;
+  --subtle: #6c6c74;
+  --border: #232328;
+  --border-strong: #303037;
+  --primary-soft: #2a0b1b;
+  --primary-ink: #ff5fae;
+  --ai-soft: #1e1030;
+  --ai-ink: #b77cf5;
+  --warning-soft: #2a2600;
+  --warning-ink: #ffe500;
+  --success-soft: #0c2219;
+  --danger-soft: #2a0d12;
+  --chart-1: #ff3fa0;
+  --chart-2: #a66bf0;
+  --chart-grid: #222227;
+  --chart-axis: #75757d;
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  --shadow-lg: 0 24px 60px -12px rgb(0 0 0 / 0.7);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-ink: var(--primary-ink);
+  --color-ai: var(--ai);
+  --color-ai-soft: var(--ai-soft);
+  --color-ai-ink: var(--ai-ink);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-warning-ink: var(--warning-ink);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ink: var(--nx-black);
+  --color-pink: var(--nx-pink);
+  --color-purple: var(--nx-purple);
+  --color-yellow: var(--nx-yellow);
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --radius-xl: 16px;
+
+  --shadow-card: var(--shadow-sm);
+  --shadow-pop: var(--shadow-md);
+  --shadow-float: var(--shadow-lg);
+
+  --animate-fade-in: fade-in 180ms ease-out;
+  --animate-slide-up: slide-up 220ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-shimmer: shimmer 1.4s linear infinite;
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes shimmer {
+  from { background-position: -400px 0; }
+  to { background-position: 400px 0; }
+}
+
+@layer base {
+  * { border-color: var(--border); }
+  html { -webkit-text-size-adjust: 100%; text-rendering: optimizeLegibility; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: var(--nx-pink); color: #fff; }
+  :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .tabular { font-variant-numeric: tabular-nums; }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0.4; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+  }
+}
+
+@layer components {
+  .skeleton {
+    background: linear-gradient(90deg, var(--surface-2) 0, var(--surface-3) 50%, var(--surface-2) 100%);
+    background-size: 800px 100%;
+    animation: var(--animate-shimmer);
+    border-radius: var(--radius-md);
+  }
+  .grid-bg {
+    background-image:
+      linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+    background-size: 56px 56px;
+  }
+  .scrollbar-thin { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+}

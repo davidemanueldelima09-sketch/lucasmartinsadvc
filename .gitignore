@@ -25,3 +25,6 @@ dist-ssr
 vinas-cafe-*.zip
 dist-artifact
 vinas-cafe-artifact.html
+nexora/.env.local
+nexora/node_modules
+nexora/.next

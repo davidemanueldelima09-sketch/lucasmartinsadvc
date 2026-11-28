@@ -1,0 +1,97 @@
+"use client";
+
+import { startTransition, useActionState, useState } from "react";
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { Button } from "@/components/ui/button";
+import { Field, Input } from "@/components/ui/input";
+import { Icon } from "@/components/app/icon";
+import { createOrganization, type OnboardingState } from "@/lib/actions/onboarding";
+import { slugify } from "@/lib/utils/slug";
+import { cn } from "@/lib/utils/cn";
+
+const schema = z.object({
+  name: z.string().trim().min(2, "Informe o nome da empresa"),
+  slug: z.string().regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/, "Use letras minúsculas, números e hífen"),
+  document: z.string().optional(),
+  segment: z.string().min(2, "Escolha o segmento da empresa"),
+});
+type Values = z.infer<typeof schema>;
+
+export function CompanyForm({ segments }: { segments: { code: string; name: string; description: string; icon: string }[] }) {
+  const [state, action, pending] = useActionState<OnboardingState, FormData>(createOrganization, {});
+  const [slugTouched, setSlugTouched] = useState(false);
+  const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "nexora.app";
+  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { segment: "" } });
+  const segment = watch("segment");
+
+  const submit = (v: Values) => {
+    const fd = new FormData();
+    Object.entries(v).forEach(([k, val]) => fd.set(k, val ?? ""));
+    startTransition(() => action(fd));
+  };
+
+  return (
+    <form onSubmit={handleSubmit(submit)} className="mt-10 space-y-8" noValidate>
+      <section className="rounded-xl border border-border bg-background p-6">
+        <div className="grid gap-5 sm:grid-cols-2">
+          <Field label="Nome da empresa" htmlFor="name" required error={errors.name?.message ?? state.fields?.name} className="sm:col-span-2">
+            <Input
+              id="name"
+              className="h-10"
+              autoFocus
+              {...register("name", { onChange: (e) => { if (!slugTouched) setValue("slug", slugify(e.target.value)); } })}
+            />
+          </Field>
+          <Field label="Endereço de acesso" htmlFor="slug" required error={errors.slug?.message ?? state.fields?.slug} hint="Seu painel ficará disponível neste subdomínio.">
+            <div className="flex h-10 items-center overflow-hidden rounded-md border border-border-strong bg-surface focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
+              <input id="slug" className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" {...register("slug", { onChange: () => setSlugTouched(true) })} />
+              <span className="border-l border-border bg-surface-2 px-3 text-[13px] leading-10 text-muted">.{root}</span>
+            </div>
+          </Field>
+          <Field label="CNPJ ou CPF (opcional)" htmlFor="document" error={state.fields?.document}>
+            <Input id="document" className="h-10" inputMode="numeric" placeholder="Somente números" {...register("document")} />
+          </Field>
+        </div>
+      </section>
+
+      <section>
+        <h2 className="text-[15px] font-semibold">Qual é o segmento da empresa?</h2>
+        <p className="mt-1 text-[13px] text-muted">Usamos isso para recomendar módulos. Você pode mudar depois.</p>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Segmento">
+          {segments.map((s) => {
+            const active = segment === s.code;
+            return (
+              <button
+                type="button"
+                key={s.code}
+                role="radio"
+                aria-checked={active}
+                onClick={() => setValue("segment", s.code, { shouldValidate: true })}
+                className={cn(
+                  "flex items-start gap-3 rounded-xl border bg-background p-4 text-left transition-all hover:border-border-strong",
+                  active ? "border-primary ring-[3px] ring-primary/15" : "border-border",
+                )}
+              >
+                <span className={cn("grid size-9 shrink-0 place-items-center rounded-lg", active ? "bg-primary text-white" : "bg-surface-2 text-foreground")}>
+                  <Icon name={s.icon} className="size-[18px]" />
+                </span>
+                <span>
+                  <span className="block text-[13.5px] font-semibold">{s.name}</span>
+                  <span className="mt-0.5 block text-[12.5px] leading-snug text-muted">{s.description}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+        {errors.segment && <p className="mt-2 text-xs text-danger">{errors.segment.message}</p>}
+      </section>
+
+      {state.error && <p className="rounded-md bg-danger-soft px-3 py-2 text-[13px] text-danger" role="alert">{state.error}</p>}
+      <div className="flex justify-end">
+        <Button type="submit" size="lg" loading={pending}>Continuar</Button>
+      </div>
+    </form>
+  );
+}

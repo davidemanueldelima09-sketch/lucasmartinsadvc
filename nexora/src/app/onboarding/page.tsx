@@ -1,0 +1,38 @@
+import { redirect } from "next/navigation";
+import { getOrgContext, requireUser } from "@/lib/auth/context";
+import { createClient } from "@/lib/supabase/server";
+import { CompanyForm } from "./company-form";
+
+export const metadata = { title: "Configurar empresa" };
+
+export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ nova?: string }> }) {
+  await requireUser();
+  const { nova } = await searchParams;
+  const ctx = await getOrgContext();
+  if (ctx && !nova) redirect(ctx.org.onboarding_completed_at ? "/app" : "/onboarding/modulos");
+  const supabase = await createClient();
+  const { data: segments } = await supabase.from("segments").select("code, name, description, icon").order("sort_order");
+  return (
+    <>
+      <Steps current={1} />
+      <h1 className="mt-8 text-[28px] font-semibold tracking-[-0.03em]">Vamos montar o NEXORA da sua empresa</h1>
+      <p className="mt-2 max-w-xl text-[15px] text-muted">Com base no seu segmento, recomendamos os módulos certos. Você revisa tudo antes de ativar.</p>
+      <CompanyForm segments={segments ?? []} />
+    </>
+  );
+}
+
+export function Steps({ current }: { current: 1 | 2 }) {
+  const steps = ["Sua empresa", "Módulos"];
+  return (
+    <ol className="flex items-center gap-3 text-[13px]">
+      {steps.map((s, i) => (
+        <li key={s} className="flex items-center gap-3">
+          <span className={`grid size-6 place-items-center rounded-full text-[12px] font-semibold ${i + 1 <= current ? "bg-foreground text-background" : "border border-border-strong text-muted"}`}>{i + 1}</span>
+          <span className={i + 1 === current ? "font-medium" : "text-muted"}>{s}</span>
+          {i < steps.length - 1 && <span className="h-px w-10 bg-border-strong" />}
+        </li>
+      ))}
+    </ol>
+  );
+}
