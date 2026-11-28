@@ -1,0 +1,15 @@
+# CHANGELOG — NEXORA
+
+## [0.1.0] — 2026-11-28
+### Adicionado
+- Banco multi-tenant (7 migrations): RLS em todas as tabelas, RBAC por papel, FKs compostas, auditoria, RPCs transacionais, dados de referência (planos Start/Pro/Business, 23 módulos, 11 segmentos, recomendações).
+- Autenticação Supabase com rate limit; onboarding por segmento; subdomínios por empresa; troca de empresa.
+- Design system (tokens claro/escuro, componentes), shell do painel, site institucional completo.
+- Motor de recursos genérico e módulos CRM, Vendas, Financeiro (DRE), Estoque, Compras, Produção, Serviços, Pessoas, Tarefas, Marketing, Relatórios (XLSX/PDF).
+- Configurações: empresa, módulos por plano, usuários/convites/papéis, auditoria, perfil.
+- Asaas: assinaturas, checkout hospedado, webhook idempotente, cupons, upgrade/downgrade/cancelamento.
+- Superadmin com métricas SaaS (MRR, ARR, churn, inadimplência, consumo de IA).
+- NEXORA AI (chat com ferramentas somente leitura e cota por plano).
+- Testes: 29 asserções SQL, 70 unitários. Documentação, skills do projeto, `.mcp.json`, CI.
+### Corrigido
+- Inserção com campos vazios anulando defaults do banco; perda de valores do formulário após erro.

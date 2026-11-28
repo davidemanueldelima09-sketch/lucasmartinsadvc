@@ -1,0 +1,108 @@
+name: NEXORA CI
+
+on:
+  push:
+    paths: ["nexora/**", ".github/workflows/nexora-ci.yml"]
+  pull_request:
+    paths: ["nexora/**", ".github/workflows/nexora-ci.yml"]
+
+concurrency:
+  group: nexora-${{ github.ref }}
+  cancel-in-progress: true
+
+defaults:
+  run:
+    working-directory: nexora
+
+env:
+  NODE_VERSION: "22"
+  SUPABASE_EXCLUDE: studio,logflare,vector,realtime,edge-runtime,imgproxy,postgres-meta,supavisor
+  # Chaves DEMO públicas do Supabase local (não são segredos)
+  NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+  NEXT_PUBLIC_APP_URL: http://localhost:3000
+  NEXT_PUBLIC_ROOT_DOMAIN: localhost:3000
+  ASAAS_ENV: sandbox
+  ASAAS_WEBHOOK_TOKEN: ci-webhook-token-0123456789abcdef0123
+  CRON_SECRET: ci-cron-secret-0123456789abcdef
+
+jobs:
+  quality:
+    name: Typecheck, lint e unitários
+    runs-on: ubuntu-latest
+    env:
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key-000000000000
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-key-0000000000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: nexora/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+
+  database:
+    name: Testes de banco (RLS e regras)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: supabase start -x "$SUPABASE_EXCLUDE"
+      - run: supabase db reset
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: node scripts/test-db.mjs
+
+  e2e:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: [quality]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: nexora/package-lock.json
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - run: npm ci
+      - run: supabase start -x "$SUPABASE_EXCLUDE"
+      - run: supabase db reset
+      - name: Exportar chaves locais do Supabase
+        run: |
+          supabase status -o env > .supabase.env
+          echo "NEXT_PUBLIC_SUPABASE_ANON_KEY=$(grep '^ANON_KEY=' .supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$(grep '^SERVICE_ROLE_KEY=' .supabase.env | cut -d= -f2- | tr -d '"')" >> "$GITHUB_ENV"
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      # playwright.config.ts sobe `npm run start` (webServer) quando CI=true
+      - run: npm run test:e2e
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report
+          path: nexora/playwright-report
+          retention-days: 7
+
+  build:
+    name: Build de produção
+    runs-on: ubuntu-latest
+    needs: [quality]
+    env:
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key-000000000000
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-key-0000000000
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: nexora/package-lock.json
+      - run: npm ci
+      - run: npm run build

@@ -1,0 +1,48 @@
+# PROJECT_STATUS — NEXORA
+
+_Última atualização: 2026-11-28_
+
+## Último estado funcional
+Fluxo verificado no navegador (Playwright) contra Supabase local: cadastro → onboarding (segmento + módulos) → painel → produto → entrada de estoque → cliente → pedido com itens → confirmação (baixa estoque, alerta de reposição, conta a receber) → liquidação → faturamento no painel. Webhook Asaas testado com curl (válido, duplicado, token inválido, payload inválido).
+
+## Concluído
+- Banco: 7 migrations (fundação, negócio, billing/IA, segurança/RLS, RPCs, dados de referência, extras de billing). RLS em todas as tabelas; FKs compostas anti-IDOR; auditoria por trigger.
+- Auth (login/cadastro/recuperação, rate limit), onboarding por segmento com recomendações, troca de empresa, subdomínios (`proxy.ts`).
+- Design system (tokens claro/escuro, componentes UI), shell do app, site institucional (home, funcionalidades, segmentos, planos do DB, sobre, contato funcional, termos, privacidade).
+- Módulos: CRM (clientes + ficha com histórico, contatos, oportunidades, funil kanban), Vendas (produtos, serviços, orçamentos → pedido, pedidos com itens/confirmação/entrega/cancelamento, contratos), Financeiro (visão geral, lançamentos com liquidação, contas, categorias, centros de custo, DRE), Estoque (saldos multi-depósito, movimentações, transferências, inventários), Compras (fornecedores, pedidos com recebimento), Produção (fichas técnicas, OP com consumo e custo real), Serviços (OS, agenda), Pessoas (colaboradores, departamentos, metas), Tarefas, Marketing (campanhas), Relatórios com exportação XLSX/PDF.
+- Configurações: empresa, módulos, usuários/convites/papéis + matriz de permissões, plano e cobrança, auditoria, perfil.
+- Asaas: client, webhook persist-first idempotente, processador, checkout hospedado, upgrade/downgrade/cancelamento, cupons.
+- Superadmin: visão geral (MRR/ARR/churn/inadimplência/IA), empresas, usuários, planos, assinaturas, cupons, segmentos, IA, contatos, webhooks (reprocessar), auditoria.
+- NEXORA AI: chat com histórico, 8 ferramentas somente leitura, cota por plano, registro de consumo.
+- Documentação, skills do projeto, `.mcp.json`, CI (`.github/workflows/nexora-ci.yml`).
+
+## Testes executados
+| Suite | Resultado |
+|---|---|
+| Banco (`npm run test:db`) — isolamento multi-tenant, RBAC, regras de negócio | **29/29** |
+| Unitários (`npx vitest run`) — Asaas processor/webhook, IA (ferramentas/agente), relatórios | **70/70** (5 arquivos) |
+| Typecheck + ESLint | limpos |
+| E2E manual via Playwright (fluxos acima) | sem erros de console/HTTP 5xx |
+
+## Em desenvolvimento / pendente
+- Suite Playwright em `tests/e2e/` (auth, negócio, isolamento, API, site) — confirmar execução verde no CI.
+- Cron de expiração: rota `/api/cron/expire-subscriptions` + `vercel.json` (diário 06:17 UTC); requer `CRON_SECRET` na Vercel.
+- `/cadastro?plano=&ciclo=` ignora os parâmetros (deveria pré-selecionar o plano no checkout).
+- Formulário de contato só grava em `contact_requests` (sem envio de e-mail).
+- Convites: sem envio de e-mail — o admin copia o link.
+- Sentry não instalado (DSN pendente).
+- Módulos especializados (clínicas, salões, etc.) existem no catálogo/recomendações, sem telas próprias ainda.
+- LGPD: exportação/exclusão de dados do titular é procedimento manual (ver `SECURITY.md`).
+
+## Dependências externas (credenciais pendentes)
+- Projeto Supabase de produção (URL, anon key, service role) + PITR.
+- `ASAAS_API_KEY` (sandbox → produção) e `ASAAS_WEBHOOK_TOKEN`; webhook cadastrado no painel Asaas.
+- `ANTHROPIC_API_KEY` (IA responde 503 "pendente de configuração" sem ela).
+- `SENTRY_DSN`.
+- Domínio + DNS wildcard `*.dominio` → Vercel; `NEXT_PUBLIC_ROOT_DOMAIN`.
+
+## Erros conhecidos
+- Nenhum crítico conhecido. Integrações Asaas e Anthropic **não homologadas** com credenciais reais.
+
+## Próximas tarefas
+1. E2E verde no CI. 2. Configurar `CRON_SECRET` na Vercel. 3. Sandbox Asaas ponta a ponta. 4. Chave Anthropic e teste real da IA. 5. Sentry. 6. Telas dos módulos especializados.
