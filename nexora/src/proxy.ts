@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { orgSlugFromHost } from "@/lib/tenant";
+import { buildCsp } from "@/lib/csp";
 
 const PROTECTED = ["/app", "/admin", "/onboarding", "/checkout"];
 
@@ -11,6 +12,11 @@ export async function proxy(request: NextRequest) {
 
   const slug = orgSlugFromHost(request.headers.get("host"), process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3000");
   if (slug) requestHeaders.set("x-nexora-org", slug);
+
+  const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
+  const csp = buildCsp(nonce);
+  requestHeaders.set("x-nonce", nonce);
+  requestHeaders.set("Content-Security-Policy", csp);
 
   const url = request.nextUrl.clone();
   let response: NextResponse;
@@ -37,6 +43,8 @@ export async function proxy(request: NextRequest) {
       },
     },
   );
+
+  response.headers.set("Content-Security-Policy", csp);
 
   // Renova a sessão (não remover: mantém o token válido)
   const { data } = await supabase.auth.getUser();

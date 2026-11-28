@@ -3,6 +3,8 @@
 import { z } from "zod";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { sendEmail } from "@/lib/email";
+import { contactNotificationEmail } from "@/lib/email/templates";
 
 export type ContactState = { ok?: boolean; error?: string; fields?: Record<string, string> };
 
@@ -48,5 +50,16 @@ export async function sendContact(_: ContactState, fd: FormData): Promise<Contac
   void _consent;
   const { error } = await createAdminClient().from("contact_requests").insert(row);
   if (error) return { error: "Não foi possível enviar agora. Tente novamente em instantes." };
+
+  // Aviso à equipe comercial — falhas aqui não afetam quem enviou (a mensagem já está salva).
+  const inbox = process.env.CONTACT_INBOX_EMAIL;
+  if (inbox) {
+    try {
+      const mail = contactNotificationEmail(row);
+      await sendEmail({ to: inbox, replyTo: row.email, ...mail });
+    } catch {
+      // ignorado de propósito
+    }
+  }
   return { ok: true };
 }

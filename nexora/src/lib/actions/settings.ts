@@ -8,7 +8,11 @@ import { requireOrg, requireUser } from "@/lib/auth/context";
 import { friendlyDbError } from "@/lib/errors";
 import { isValidDocument, onlyDigits } from "@/lib/utils/document";
 import { ROLES } from "@/lib/auth/permissions";
+import type { OrgContext } from "@/lib/auth/context";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
+import { sendEmail } from "@/lib/email";
+import { invitationEmail } from "@/lib/email/templates";
+import { ROLE_LABEL, type Role } from "@/lib/auth/permissions";
 
 function done(path: string, error?: { code?: string; message?: string } | null, ok = "updated"): never {
   if (error) redirect(`${path}?erro=${encodeURIComponent(friendlyDbError(error))}`);
@@ -69,9 +73,53 @@ export async function inviteMember(fd: FormData) {
   if ((members ?? 0) + (pending ?? 0) >= max) {
     done(path, { code: "54000", message: `Seu plano permite até ${max} usuários. Faça upgrade para convidar mais pessoas.` });
   }
-  const { error } = await supabase.from("invitations").insert({ organization_id: ctx.org.id, email: parsed.data.email, role: parsed.data.role, invited_by: ctx.user.id });
+  const { data: inv, error } = await supabase
+    .from("invitations")
+    .insert({ organization_id: ctx.org.id, email: parsed.data.email, role: parsed.data.role, invited_by: ctx.user.id })
+    .select("email, role, token, expires_at")
+    .single();
   if (error?.code === "23505") done(path, { code: "23505", message: "Já existe um convite pendente para este e-mail." });
-  done(path, error, "created");
+  if (error || !inv) done(path, error);
+  const sent = await deliverInvitation(ctx, inv);
+  revalidatePath(path);
+  redirect(`${path}?aviso=${sent ? "convite-enviado" : "convite-link"}`);
+}
+
+/** Envia o e-mail de convite. Retorna false quando o e-mail não saiu (o link continua disponível para copiar). */
+async function deliverInvitation(ctx: OrgContext, inv: { email: string; role: string; token: string; expires_at: string }) {
+  const mail = invitationEmail({
+    orgName: ctx.org.name,
+    inviterName: ctx.profile.full_name || ctx.user.email,
+    roleLabel: ROLE_LABEL[inv.role as Role] ?? inv.role,
+    link: `${process.env.NEXT_PUBLIC_APP_URL ?? ""}/convite/${inv.token}`,
+    expiresAt: inv.expires_at,
+  });
+  const res = await sendEmail({ to: inv.email, ...mail });
+  return res.sent;
+}
+
+export async function resendInvitation(fd: FormData) {
+  const ctx = await requireOrg();
+  const path = "/app/configuracoes/usuarios";
+  if (!ctx.permissions.has("members.manage")) done(path, { code: "42501" });
+  const id = z.string().uuid().safeParse(fd.get("id"));
+  if (!id.success) done(path, { code: "22023", message: "Convite inválido." });
+  if (!(await rateLimit(`invite-resend:${ctx.org.id}:${id.data}`, 3, 3600))) {
+    done(path, { code: "54000", message: "Este convite já foi reenviado várias vezes na última hora." });
+  }
+  const supabase = await createClient();
+  const { data: inv } = await supabase
+    .from("invitations")
+    .select("email, role, token, expires_at")
+    .eq("id", id.data)
+    .eq("organization_id", ctx.org.id)
+    .is("accepted_at", null)
+    .is("revoked_at", null)
+    .gt("expires_at", new Date().toISOString())
+    .maybeSingle();
+  if (!inv) done(path, { code: "P0002", message: "Convite não encontrado ou expirado." });
+  const sent = await deliverInvitation(ctx, inv);
+  redirect(`${path}?aviso=${sent ? "convite-enviado" : "convite-link"}`);
 }
 
 export async function revokeInvitation(fd: FormData) {
