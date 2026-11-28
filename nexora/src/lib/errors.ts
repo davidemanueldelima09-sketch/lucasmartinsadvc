@@ -4,6 +4,8 @@ export function friendlyDbError(error: { code?: string; message?: string } | nul
   switch (error.code) {
     case "23505":
       return "Já existe um registro com esses dados (valor duplicado).";
+    case "23502":
+      return "Preencha os campos obrigatórios.";
     case "23503":
       return "Este registro está vinculado a outros dados ou referencia um item inválido.";
     case "23514":

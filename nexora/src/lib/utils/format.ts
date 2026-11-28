@@ -63,3 +63,18 @@ export function initials(name: string | null | undefined) {
 export function todayISO() {
   return new Date().toISOString().slice(0, 10);
 }
+
+/** Dias inteiros desde uma data (positivo = passado). */
+export function daysSince(value: string | Date) {
+  const d = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
+  return Math.floor((Date.now() - d.getTime()) / 86400000);
+}
+
+/** Dias inteiros até uma data (arredondado para cima, nunca negativo). */
+export function daysUntil(value: string | Date) {
+  return Math.max(0, Math.ceil((new Date(value).getTime() - Date.now()) / 86400000));
+}
+
+export function isoDateOffset(days: number) {
+  return new Date(Date.now() + days * 86400000).toISOString().slice(0, 10);
+}

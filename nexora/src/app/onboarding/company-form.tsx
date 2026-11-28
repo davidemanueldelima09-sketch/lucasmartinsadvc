@@ -1,7 +1,7 @@
 "use client";
 
 import { startTransition, useActionState, useState } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -23,8 +23,8 @@ export function CompanyForm({ segments }: { segments: { code: string; name: stri
   const [state, action, pending] = useActionState<OnboardingState, FormData>(createOrganization, {});
   const [slugTouched, setSlugTouched] = useState(false);
   const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "nexora.app";
-  const { register, handleSubmit, setValue, watch, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { segment: "" } });
-  const segment = watch("segment");
+  const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { segment: "" } });
+  const segment = useWatch({ control, name: "segment" });
 
   const submit = (v: Values) => {
     const fd = new FormData();

@@ -8,7 +8,7 @@ import { friendlyDbError } from "@/lib/errors";
 import { getResource } from "./registry";
 import { buildSchema, flattenErrors, formDataToObject } from "./schema";
 
-export type FormState = { ok: boolean; message?: string; errors?: Record<string, string> };
+export type FormState = { ok: boolean; message?: string; errors?: Record<string, string>; values?: Record<string, unknown> };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -23,10 +23,13 @@ export async function saveResource(_prev: FormState, fd: FormData): Promise<Form
   if (!ctx.modules.has(def.module)) return { ok: false, message: "Módulo não está ativo para sua empresa." };
 
   const schema = buildSchema(def.fields, id ? "update" : "create");
-  const parsed = schema.safeParse(formDataToObject(fd, def.fields.filter((f) => !(id && f.createOnly))));
-  if (!parsed.success) return { ok: false, message: "Revise os campos destacados.", errors: flattenErrors(parsed.error) };
+  const raw = formDataToObject(fd, def.fields.filter((f) => !(id && f.createOnly)));
+  const parsed = schema.safeParse(raw);
+  if (!parsed.success) return { ok: false, message: "Revise os campos destacados.", errors: flattenErrors(parsed.error), values: raw };
 
-  const values = def.transform ? def.transform(parsed.data) : parsed.data;
+  let values: Record<string, unknown> = def.transform ? def.transform(parsed.data) : parsed.data;
+  // Na criação, campos vazios não são enviados para que os defaults do banco sejam aplicados
+  if (!id) values = Object.fromEntries(Object.entries(values).filter(([, v]) => v !== null && v !== undefined));
   const supabase = await createClient();
   // organization_id vem SEMPRE do contexto do servidor, nunca do formulário
   const table = supabase.from(def.table as "customers");
@@ -36,13 +39,13 @@ export async function saveResource(_prev: FormState, fd: FormData): Promise<Form
       .update(values as never)
       .eq("id", id)
       .eq("organization_id", ctx.org.id);
-    if (error) return { ok: false, message: friendlyDbError(error) };
+    if (error) return { ok: false, message: friendlyDbError(error), values: raw };
   } else {
     const { data, error } = await table
       .insert({ ...values, organization_id: ctx.org.id } as never)
       .select("id")
       .single();
-    if (error) return { ok: false, message: friendlyDbError(error) };
+    if (error) return { ok: false, message: friendlyDbError(error), values: raw };
     newId = (data as { id: string }).id;
   }
 

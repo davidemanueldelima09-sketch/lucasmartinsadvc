@@ -1,0 +1,80 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { Check } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils/cn";
+import { money } from "@/lib/utils/format";
+
+export type PricingPlan = {
+  code: string; name: string; description: string; price_monthly: number; price_yearly: number;
+  max_users: number; ai_messages_month: number; trial_days: number; highlight: boolean; features: string[];
+};
+
+export function Pricing({ plans }: { plans: PricingPlan[] }) {
+  const [yearly, setYearly] = useState(true);
+  const maxSaving = Math.max(0, ...plans.map((p) => (p.price_monthly > 0 ? 1 - p.price_yearly / (p.price_monthly * 12) : 0)));
+
+  return (
+    <div>
+      <div className="flex justify-center">
+        <div className="inline-flex items-center rounded-full border border-border bg-surface-2 p-1" role="group" aria-label="Período de cobrança">
+          {[false, true].map((y) => (
+            <button
+              key={String(y)}
+              type="button"
+              onClick={() => setYearly(y)}
+              aria-pressed={yearly === y}
+              className={cn("rounded-full px-4 py-1.5 text-[13.5px] font-medium transition-colors", yearly === y ? "bg-foreground text-background shadow-sm" : "text-muted hover:text-foreground")}
+            >
+              {y ? "Anual" : "Mensal"}
+              {y && maxSaving > 0 && (
+                <span className={cn("ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-semibold", yearly ? "bg-[#ffe500] text-[#0b0b0d]" : "bg-warning-soft text-warning-ink")}>
+                  até {Math.round(maxSaving * 100)}% off
+                </span>
+              )}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="mt-10 grid gap-4 lg:grid-cols-3">
+        {plans.map((p) => {
+          const perMonth = yearly ? p.price_yearly / 12 : p.price_monthly;
+          return (
+            <div
+              key={p.code}
+              className={cn(
+                "relative flex flex-col rounded-xl border p-7",
+                p.highlight ? "border-[#0b0b0d] bg-[#0b0b0d] text-white shadow-float dark:border-primary/50 dark:bg-surface-3" : "border-border bg-surface",
+              )}
+            >
+              {p.highlight && <span className="absolute -top-3 left-7 rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-white">Mais escolhido</span>}
+              <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{p.name}</h2>
+              <p className={cn("mt-1.5 min-h-10 text-[13.5px] leading-snug", p.highlight ? "text-white/60" : "text-muted")}>{p.description}</p>
+              <div className="mt-6 flex items-baseline gap-1.5">
+                <span className="text-[40px] font-semibold leading-none tracking-[-0.04em] tabular">{money(perMonth).replace(/,00$/, "")}</span>
+                <span className={cn("text-[13px]", p.highlight ? "text-white/60" : "text-muted")}>/mês</span>
+              </div>
+              <p className={cn("mt-2 h-5 text-[12.5px]", p.highlight ? "text-white/50" : "text-subtle")}>
+                {yearly ? `${money(p.price_yearly)} cobrados por ano` : "cobrado mensalmente"}
+              </p>
+              <Button asChild size="lg" variant={p.highlight ? "primary" : "outline"} className="mt-6 w-full">
+                <Link href={`/cadastro?plano=${p.code}&ciclo=${yearly ? "anual" : "mensal"}`}>Testar {p.trial_days} dias grátis</Link>
+              </Button>
+              <ul className={cn("mt-7 space-y-3 border-t pt-6 text-[14px]", p.highlight ? "border-white/10" : "border-border")}>
+                {p.features.map((f) => (
+                  <li key={f} className="flex items-start gap-2.5">
+                    <Check className={cn("mt-0.5 size-4 shrink-0", p.highlight ? "text-[#ff168d]" : "text-primary")} />
+                    {f}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}

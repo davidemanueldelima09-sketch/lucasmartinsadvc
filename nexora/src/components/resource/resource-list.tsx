@@ -13,8 +13,8 @@ import { cn } from "@/lib/utils/cn";
 import { Cell } from "./cell";
 
 export async function ResourceList({
-  def, ctx, params, headerExtra, breadcrumbs,
-}: { def: ResourceDef; ctx: OrgContext; params: ListParams; headerExtra?: React.ReactNode; breadcrumbs?: { label: string; href?: string }[] }) {
+  def, ctx, params, headerExtra, breadcrumbs, rowAction,
+}: { def: ResourceDef; ctx: OrgContext; params: ListParams; headerExtra?: React.ReactNode; breadcrumbs?: { label: string; href?: string }[]; rowAction?: (row: Record<string, unknown>) => React.ReactNode }) {
   const { rows, count, page, pages, error } = await listResource(def, ctx, params);
   const canWrite = ctx.permissions.has(`${def.area}.write`);
   const hasQuery = Boolean(params.q) || (def.filters ?? []).some((f) => params[f.key]);
@@ -92,6 +92,7 @@ export async function ResourceList({
                 {def.columns.map((c) => (
                   <TH key={c.key} className={cn(c.align === "right" && "text-right")}>{c.label}</TH>
                 ))}
+                {rowAction && <TH className="w-px"><span className="sr-only">Ações</span></TH>}
               </TR>
             </THead>
             <TBody>
@@ -108,6 +109,7 @@ export async function ResourceList({
                       )}
                     </TD>
                   ))}
+                  {rowAction && <TD className="whitespace-nowrap text-right">{rowAction(row)}</TD>}
                 </TR>
               ))}
             </TBody>

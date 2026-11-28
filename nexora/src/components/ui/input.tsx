@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils/cn";
 const base =
   "w-full rounded-md border border-border-strong bg-surface px-3 text-sm text-foreground placeholder:text-subtle shadow-[inset_0_1px_1px_rgb(11_11_13/0.03)] transition-colors outline-none focus:border-primary focus:ring-[3px] focus:ring-primary/15 disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/15";
 
-export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
+export function Input({ className, ...props }: React.ComponentProps<"input">) {
   return <input className={cn(base, "h-9", className)} {...props} />;
 }
 

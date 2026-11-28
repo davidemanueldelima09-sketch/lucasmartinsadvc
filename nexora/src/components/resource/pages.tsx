@@ -25,9 +25,9 @@ async function load(key: string) {
   return { def, ctx };
 }
 
-export async function ResourceListPage({ resourceKey, searchParams, headerExtra }: { resourceKey: string; searchParams: SearchParams; headerExtra?: React.ReactNode }) {
+export async function ResourceListPage({ resourceKey, searchParams, headerExtra, rowAction }: { resourceKey: string; searchParams: SearchParams; headerExtra?: React.ReactNode; rowAction?: (row: Record<string, unknown>) => React.ReactNode }) {
   const { def, ctx } = await load(resourceKey);
-  return <ResourceList def={def} ctx={ctx} params={await flatParams(searchParams)} headerExtra={headerExtra} />;
+  return <ResourceList def={def} ctx={ctx} params={await flatParams(searchParams)} headerExtra={headerExtra} rowAction={rowAction} />;
 }
 
 export async function ResourceNewPage({ resourceKey }: { resourceKey: string }) {

@@ -46,11 +46,11 @@ export function ResourceForm({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-6">
+      <div key={state.values ? JSON.stringify(state.values) : "initial"} className="grid grid-cols-1 gap-x-4 gap-y-5 sm:grid-cols-6">
         {fields.filter((f) => !(isEdit && f.createOnly)).map((f) => {
           const id = `f-${f.name}`;
           const err = state.errors?.[f.name];
-          const value = record?.[f.name];
+          const value = state.values && f.name in state.values ? state.values[f.name] : record?.[f.name];
           const common = { id, name: f.name, "aria-invalid": err ? true : undefined, required: f.required } as const;
 
           if (f.type === "boolean") {

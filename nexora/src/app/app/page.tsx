@@ -9,7 +9,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Kpi } from "@/components/app/kpi";
 import { CashflowChart } from "@/components/charts/cashflow-chart";
 import { STATUS } from "@/lib/resources/registry";
-import { date, delta, docNumber, money } from "@/lib/utils/format";
+import { date, daysSince, delta, docNumber, money } from "@/lib/utils/format";
 
 export const metadata = { title: "Painel" };
 
@@ -107,7 +107,7 @@ export default async function Dashboard() {
         </Card>
 
         <div className="grid gap-3">
-          <Kpi label="Vendas no mês" value={money(s.sales_month)} delta={delta(s.sales_month, s.sales_prev_month)} hint={`${s.orders_month ?? 0} pedidos`} href="/app/vendas/pedidos" />
+          <Kpi label="Vendas no mês" value={money(s.sales_month)} delta={delta(s.sales_month, s.sales_prev_month)} hint={`${s.orders_month ?? 0} pedido${s.orders_month === 1 ? "" : "s"}`} href="/app/vendas/pedidos" />
           <Kpi label="Funil em aberto" value={money(s.pipeline_value)} tone="ai" hint="oportunidades ativas" href="/app/crm/funil" />
           <Kpi label="Estoque abaixo do mínimo" value={String(s.low_stock ?? 0)} tone={s.low_stock ? "warning" : undefined} hint={s.low_stock ? "itens para repor" : "tudo abastecido"} href="/app/estoque?baixo=1" />
         </div>
@@ -142,7 +142,7 @@ export default async function Dashboard() {
           {overdue?.length ? (
             <ul className="divide-y divide-border border-t border-border">
               {overdue.map((e) => {
-                const days = Math.floor((Date.now() - new Date(`${e.due_on}T12:00:00`).getTime()) / 86400000);
+                const days = daysSince(e.due_on);
                 return (
                   <li key={e.id} className="flex items-center gap-3 px-5 py-3">
                     <AlertTriangle className="size-4 shrink-0 text-primary" />

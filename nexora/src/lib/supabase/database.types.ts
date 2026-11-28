@@ -1671,6 +1671,9 @@ isOneToOne: false
               "amount": number,"category": string,"prev_amount": number
             }[]
                            },
+"expire_subscriptions":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "has_permission":
 { Args: { "org": string,"perm": string }; Returns: boolean
                            },
@@ -1700,6 +1703,26 @@ isOneToOne: false
 "receive_purchase_order":
 { Args: { "p_org": string,"p_po": string }; Returns: undefined
                            },
+"redeem_coupon":
+{ Args: { "p_code": string }; Returns: {
+              "amount_off": number | null,
+"code": string,
+"created_at": string,
+"description": string | null,
+"duration_cycles": number | null,
+"id": string,
+"is_active": boolean,
+"max_redemptions": number | null,
+"percent_off": number | null,
+"redemptions": number,
+"valid_until": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "coupons"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_organization_modules":
 { Args: { "p_module_keys": (string)[],"p_org": string }; Returns: number
                            },

@@ -7,6 +7,7 @@ import { Sidebar } from "@/components/app/sidebar";
 import { Topbar } from "@/components/app/topbar";
 import { Flash } from "@/components/app/flash";
 import { BillingBanner } from "@/components/app/billing-banner";
+import { daysUntil } from "@/lib/utils/format";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireOrg();
@@ -23,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const sections = visibleNavigation(ctx.modules, ctx.permissions);
   const sub = ctx.subscription;
   const trialDaysLeft = sub?.status === "trialing" && sub.trial_ends_at
-    ? Math.max(0, Math.ceil((new Date(sub.trial_ends_at).getTime() - Date.now()) / 86400000))
+    ? daysUntil(sub.trial_ends_at)
     : null;
 
   return (
