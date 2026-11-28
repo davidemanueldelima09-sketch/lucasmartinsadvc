@@ -46,15 +46,22 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
             <div
               key={p.code}
               className={cn(
-                "relative flex flex-col rounded-xl border p-7",
-                p.highlight ? "border-[#0b0b0d] bg-[#0b0b0d] text-white shadow-float dark:border-primary/50 dark:bg-surface-3" : "border-border bg-surface",
+                "relative flex flex-col overflow-hidden rounded-3xl border p-8 transition-transform duration-300 hover:-translate-y-1",
+                p.highlight
+                  ? "border-[#ff168d]/40 bg-[#0b0b0d] text-white shadow-[0_40px_90px_-30px_rgba(255,22,141,0.55)] dark:bg-[#111114]"
+                  : "border-border bg-surface hover:shadow-pop",
               )}
             >
-              {p.highlight && <span className="absolute -top-3 left-7 rounded-full bg-primary px-2.5 py-1 text-[11px] font-semibold text-white">Mais escolhido</span>}
-              <h2 className="text-[18px] font-semibold tracking-[-0.01em]">{p.name}</h2>
+              {p.highlight && (
+                <>
+                  <span className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-[#ff168d] opacity-25 blur-[70px]" aria-hidden />
+                  <span className="absolute right-6 top-7 rounded-full bg-[#ff168d] px-2.5 py-1 text-[11px] font-semibold text-white">Mais escolhido</span>
+                </>
+              )}
+              <h2 className="relative text-[24px] font-semibold tracking-[-0.03em]">{p.name}</h2>
               <p className={cn("mt-1.5 min-h-10 text-[13.5px] leading-snug", p.highlight ? "text-white/60" : "text-muted")}>{p.description}</p>
               <div className="mt-6 flex items-baseline gap-1.5">
-                <span className="text-[40px] font-semibold leading-none tracking-[-0.04em] tabular">{money(perMonth).replace(/,00$/, "")}</span>
+                <span className="font-display text-[46px] font-semibold leading-none tracking-[-0.05em] tabular">{money(perMonth).replace(/,00$/, "")}</span>
                 <span className={cn("text-[13px]", p.highlight ? "text-white/60" : "text-muted")}>/mês</span>
               </div>
               <p className={cn("mt-2 h-5 text-[12.5px]", p.highlight ? "text-white/50" : "text-subtle")}>

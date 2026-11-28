@@ -72,7 +72,7 @@ export default function FeaturesPage() {
               <h2 className="mt-3 text-[28px] font-semibold leading-tight tracking-[-0.03em]">{g.title}</h2>
               <p className="mt-3 text-[15px] leading-relaxed text-muted">{g.text}</p>
             </div>
-            <ul className="grid gap-px self-start overflow-hidden rounded-xl border border-border bg-border sm:grid-cols-2">
+            <ul className="grid gap-px self-start overflow-hidden rounded-2xl border border-border bg-border sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
               {g.items.map((i) => (
                 <li key={i} className="flex items-start gap-2.5 bg-background px-4 py-3.5 text-[14px]">
                   <Check className="mt-0.5 size-4 shrink-0 text-primary" />
@@ -91,7 +91,7 @@ export default function FeaturesPage() {
             <h2 className="mt-4 text-[30px] font-semibold leading-tight tracking-[-0.03em]">NEXORA AI</h2>
             <p className="mt-3 text-[15px] leading-relaxed text-white/60">Um assistente que responde perguntas sobre a sua empresa usando apenas consultas pré-aprovadas.</p>
           </div>
-          <ul className="grid gap-px self-start overflow-hidden rounded-xl border border-white/10 bg-white/10 sm:grid-cols-2">
+          <ul className="grid gap-px self-start overflow-hidden rounded-2xl border border-white/10 bg-white/10 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
             {["Respostas com os dados reais da empresa", "Ferramentas de consulta controladas — sem SQL livre", "Nunca acessa outra organização", "Não exclui registros nem faz pagamentos", "Histórico de conversas por usuário", "Limite mensal por plano e registro de consumo"].map((i) => (
               <li key={i} className={cn("flex items-start gap-2.5 bg-[#0b0b0d] px-4 py-3.5 text-[14px] text-white/80")}>
                 <Check className="mt-0.5 size-4 shrink-0 text-[#b77cf5]" />{i}

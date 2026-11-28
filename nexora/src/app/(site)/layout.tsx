@@ -1,11 +1,13 @@
+import "@fontsource-variable/bricolage-grotesque/opsz.css";
+import "@fontsource/instrument-serif/400-italic.css";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background">
       <SiteHeader />
-      <main className="flex-1">{children}</main>
+      <main className="site-root flex-1">{children}</main>
       <SiteFooter />
     </div>
   );

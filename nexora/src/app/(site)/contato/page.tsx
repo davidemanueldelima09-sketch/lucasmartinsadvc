@@ -1,17 +1,20 @@
 import { Clock, LifeBuoy, MessagesSquare } from "lucide-react";
-import { Container, Eyebrow } from "@/components/site/section";
+import { Container, PageIntro } from "@/components/site/section";
 import { ContactForm } from "@/components/site/contact-form";
 
 export const metadata = { title: "Contato", description: "Fale com a equipe do NEXORA." };
 
 export default function ContactPage() {
   return (
+    <>
+    <PageIntro
+      eyebrow="Contato"
+      title="Fale com a gente."
+      description="Dúvidas sobre planos, migração de dados ou se o NEXORA atende ao seu segmento — respondemos pessoalmente."
+    />
     <Container className="grid gap-12 py-16 sm:py-24 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
       <div>
-        <Eyebrow>Contato</Eyebrow>
-        <h1 className="mt-5 text-[38px] font-semibold leading-[1.04] tracking-[-0.035em] sm:text-[52px]">Fale com a gente.</h1>
-        <p className="mt-5 max-w-md text-[16px] leading-relaxed text-muted">Dúvidas sobre planos, migração de dados ou se o NEXORA atende ao seu segmento — respondemos pessoalmente.</p>
-        <ul className="mt-10 space-y-6">
+        <ul className="space-y-6">
           {[
             [MessagesSquare, "Comercial", "Demonstração guiada e ajuda para escolher o plano."],
             [LifeBuoy, "Clientes", "Usuários do NEXORA têm suporte dentro da plataforma."],
@@ -32,5 +35,6 @@ export default function ContactPage() {
       </div>
       <ContactForm />
     </Container>
+    </>
   );
 }
