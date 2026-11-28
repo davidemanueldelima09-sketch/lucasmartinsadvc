@@ -101,6 +101,19 @@ export async function startCheckout(_: BillingState, fd: FormData): Promise<Bill
     else await db.from("subscriptions").insert({ ...patch, organization_id: ctx.org.id, status: "pending" });
     await db.from("organizations").update({ document }).eq("id", ctx.org.id).is("document", null);
 
+    // Checkout refeito antes de pagar: cancela no Asaas a assinatura anterior (ainda não paga)
+    // para não deixar cobranças órfãs duplicadas.
+    const previous = live?.asaas_subscription_id;
+    if (previous && previous !== sub.id) {
+      try {
+        await client.cancelSubscription(previous);
+        await audit(ctx, `Assinatura anterior não paga cancelada no Asaas ao refazer o checkout`, previous);
+      } catch (err) {
+        console.error(JSON.stringify({ level: "error", msg: "asaas_cancel_previous_failed", subscription: previous, error: String(err) }));
+        await audit(ctx, `FALHA ao cancelar assinatura anterior no Asaas — cancelar manualmente`, previous);
+      }
+    }
+
     // Resgate atômico do cupom só após a assinatura existir no gateway
     if (coupon) await db.rpc("redeem_coupon", { p_code: coupon });
     const payments = await client.listSubscriptionPayments(sub.id);
