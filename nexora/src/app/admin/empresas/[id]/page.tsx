@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { notFound } from "next/navigation";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
@@ -11,6 +12,7 @@ import { date, dateTime, formatDocument, money } from "@/lib/utils/format";
 import { StatusBadge, SUB_BADGE } from "../../ui";
 
 export default async function OrgDetail({ params }: { params: Promise<{ id: string }> }) {
+  await requireSuperadmin();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const db = createAdminClient();

@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
@@ -11,6 +12,7 @@ import { AdminFilter, StatusBadge, SUB_BADGE, clean } from "../ui";
 export const metadata = { title: "Empresas" };
 
 export default async function Orgs({ searchParams }: { searchParams: Promise<{ q?: string; status?: string }> }) {
+  await requireSuperadmin();
   const { q, status } = await searchParams;
   let query = createAdminClient().from("organizations")
     .select("id, name, slug, status, created_at, segments(name), organization_members(count), subscriptions(status, created_at, plans(name))")

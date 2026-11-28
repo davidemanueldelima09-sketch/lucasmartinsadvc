@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import { AdminFilter, clean } from "../ui";
 export const metadata = { title: "Usuários" };
 
 export default async function Users({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
+  await requireSuperadmin();
   const { q } = await searchParams;
   let query = createAdminClient().from("profiles").select("id, full_name, email, is_superadmin, created_at").order("created_at", { ascending: false }).limit(200);
   const term = clean(q);

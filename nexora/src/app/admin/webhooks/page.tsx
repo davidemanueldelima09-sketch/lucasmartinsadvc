@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
@@ -12,6 +13,7 @@ export const metadata = { title: "Webhooks Asaas" };
 const MAP = { received: ["Recebido", "neutral"], processing: ["Processando", "purple"], processed: ["Processado", "green"], ignored: ["Ignorado", "neutral"], failed: ["Falhou", "red"] } as const;
 
 export default async function Webhooks({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireSuperadmin();
   const { status } = await searchParams;
   let q = createAdminClient().from("asaas_webhook_events").select("id, event_id, event_type, payment_id, status, attempts, error, received_at, processed_at").order("received_at", { ascending: false }).limit(200);
   if (status && status in MAP) q = q.eq("status", status);

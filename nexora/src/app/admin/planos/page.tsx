@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -8,6 +9,7 @@ import { updatePlan } from "@/lib/actions/admin";
 export const metadata = { title: "Planos" };
 
 export default async function Plans() {
+  await requireSuperadmin();
   const { data } = await createAdminClient().from("plans").select("*").order("rank");
   return (
     <>

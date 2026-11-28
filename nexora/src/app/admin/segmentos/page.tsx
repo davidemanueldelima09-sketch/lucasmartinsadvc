@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardHeader } from "@/components/ui/card";
@@ -8,6 +9,7 @@ export const metadata = { title: "Segmentos e módulos" };
 const PLAN = ["", "Start", "Pro", "Business"];
 
 export default async function Segments() {
+  await requireSuperadmin();
   const db = createAdminClient();
   const [{ data: segs }, { data: mods }, { data: recs }, { data: orgs }] = await Promise.all([
     db.from("segments").select("id, code, name, is_active").order("sort_order"),

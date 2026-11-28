@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
@@ -13,6 +14,7 @@ const ACTIONS = ["insert", "update", "delete", "login", "export", "admin", "bill
 const PAGE = 50;
 
 export default async function Audit({ searchParams }: { searchParams: Promise<{ status?: string; page?: string }> }) {
+  await requireSuperadmin();
   const { status, page } = await searchParams;
   const p = Math.max(1, Number(page) || 1);
   let q = createAdminClient().from("audit_logs").select("id, action, entity, entity_id, summary, ip, created_at, actor_id, organizations(name)", { count: "exact" })

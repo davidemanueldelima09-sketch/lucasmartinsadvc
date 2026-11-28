@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
@@ -11,6 +12,7 @@ import { OrgsChart } from "./orgs-chart";
 export const metadata = { title: "Visão geral" };
 
 export default async function AdminHome() {
+  await requireSuperadmin();
   const m = await saasMetrics();
   const { data: recent } = await createAdminClient().from("organizations").select("id, name, slug, created_at, status, segments(name)").order("created_at", { ascending: false }).limit(8);
   return (

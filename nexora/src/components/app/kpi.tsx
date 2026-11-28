@@ -15,7 +15,7 @@ export function Kpi({
         {tone === "ai" && <span className="size-1.5 rounded-full bg-ai ring-2 ring-ai/20" />}
         {label}
       </p>
-      <p className="mt-2 text-[24px] font-semibold leading-none tracking-[-0.03em] tabular">{value}</p>
+      <p className="mt-2 truncate text-[19px] font-semibold leading-none tracking-[-0.03em] tabular sm:text-[24px]">{value}</p>
       <div className="mt-2.5 flex items-center gap-2 text-[12px]">
         {delta !== null && delta !== undefined && (
           <span className={cn("inline-flex items-center gap-0.5 rounded px-1 py-px font-medium tabular", good ? "bg-success-soft text-success" : "bg-danger-soft text-danger")}>

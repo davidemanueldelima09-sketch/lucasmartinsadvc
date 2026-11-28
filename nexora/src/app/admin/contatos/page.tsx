@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
@@ -11,6 +12,7 @@ export const metadata = { title: "Contatos" };
 const MAP = { new: ["Novo", "pink"], in_progress: ["Em atendimento", "purple"], closed: ["Encerrado", "neutral"] } as const;
 
 export default async function Contacts() {
+  await requireSuperadmin();
   const { data } = await createAdminClient().from("contact_requests").select("*").order("created_at", { ascending: false }).limit(200);
   return (
     <>

@@ -64,7 +64,7 @@ export default async function FinancePage() {
           </>
         }
       />
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Kpi label="Saldo em caixa" value={money(sum.cash_balance)} href="/app/financeiro/contas" />
         <Kpi label="Resultado do mês" value={money((sum.revenue_month ?? 0) - (sum.expense_month ?? 0))} hint={`${money(sum.revenue_month)} receitas`} />
         <Kpi label="A receber" value={money(sum.receivable_open)} tone={sum.receivable_overdue ? "danger" : undefined} hint={sum.receivable_overdue ? `${money(sum.receivable_overdue)} vencido` : "nada vencido"} href="/app/financeiro/lancamentos?type=income&status=pending" />

@@ -76,7 +76,7 @@ export default async function Dashboard() {
         </Card>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {can("finance.read") ? (
           <>
             <Kpi label="Faturamento do mês" value={money(s.revenue_month)} delta={delta(s.revenue_month, s.revenue_prev_month)} hint="vs. mês anterior" href="/app/financeiro" />

@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -12,6 +13,7 @@ import { date, money } from "@/lib/utils/format";
 export const metadata = { title: "Cupons" };
 
 export default async function Coupons() {
+  await requireSuperadmin();
   const { data } = await createAdminClient().from("coupons").select("*").order("created_at", { ascending: false });
   return (
     <div className="space-y-4">

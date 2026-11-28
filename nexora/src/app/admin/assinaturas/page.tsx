@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import Link from "next/link";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
@@ -16,6 +17,7 @@ const TX: Record<string, [string, "green" | "yellow" | "red" | "neutral"]> = {
 };
 
 export default async function Subs({ searchParams }: { searchParams: Promise<{ status?: string }> }) {
+  await requireSuperadmin();
   const { status } = await searchParams;
   const db = createAdminClient();
   let q = db.from("subscriptions").select("id, status, cycle, price, trial_ends_at, current_period_end, cancel_at_period_end, billing_type, organizations(id, name), plans(name)").order("created_at", { ascending: false }).limit(200);

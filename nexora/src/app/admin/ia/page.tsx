@@ -1,3 +1,4 @@
+import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { PageHeader } from "@/components/app/page-header";
 import { Card } from "@/components/ui/card";
@@ -9,6 +10,7 @@ import { number } from "@/lib/utils/format";
 export const metadata = { title: "Consumo de IA" };
 
 export default async function AiUsage() {
+  await requireSuperadmin();
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
   const db = createAdminClient();
   const [{ data }, { data: subs }] = await Promise.all([
