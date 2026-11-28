@@ -11,6 +11,8 @@ import { ConfirmButton } from "@/components/resource/delete-button";
 import { cancelSubscription } from "@/lib/actions/billing";
 import { date, money } from "@/lib/utils/format";
 import { PlanPicker } from "./plan-picker";
+import { cookies } from "next/headers";
+import { PLAN_INTENT_COOKIE, readPlanIntentCookie } from "@/lib/plan-intent";
 
 export const metadata = { title: "Plano e cobrança" };
 
@@ -29,6 +31,8 @@ export default async function BillingPage() {
   if (!ctx.permissions.has("billing.read")) redirect("/app/configuracoes?erro=permissao");
   const canManage = ctx.permissions.has("billing.manage");
   const supabase = await createClient();
+  // Plano escolhido no site antes do cadastro: só pré-seleciona, nunca contrata.
+  const intent = readPlanIntentCookie((await cookies()).get(PLAN_INTENT_COOKIE)?.value);
 
   const [{ data: plans }, { data: features }, { data: sub }, { data: txs }, { data: invoices }, { data: org }] = await Promise.all([
     supabase.from("plans").select("id, code, name, description, rank, price_monthly, price_yearly, max_users, ai_messages_month, highlight").order("rank"),
@@ -116,6 +120,7 @@ export default async function BillingPage() {
           plans={(plans ?? []).map((p) => ({ ...p, price_monthly: Number(p.price_monthly), price_yearly: Number(p.price_yearly), features: (features ?? []).filter((f) => f.plan_id === p.id).map((f) => f.label) }))}
           currentCode={live ? sub?.plans.code ?? null : null}
           currentCycle={(sub?.cycle as "monthly" | "yearly") ?? "monthly"}
+          intent={!paid && intent && (plans ?? []).some((p) => p.code === intent.plan) ? intent : null}
           mode={paid ? "change" : "checkout"}
           configured={configured}
           defaultDocument={org?.document ?? ""}

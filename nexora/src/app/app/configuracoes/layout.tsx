@@ -12,6 +12,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
     { key: "assinatura", href: "/app/configuracoes/assinatura", label: "Plano e cobrança", show: p.has("billing.read") },
     { key: "auditoria", href: "/app/configuracoes/auditoria", label: "Auditoria", show: p.has("audit.read") },
     { key: "perfil", href: "/app/configuracoes/perfil", label: "Meu perfil", show: true },
+    { key: "privacidade", href: "/app/configuracoes/privacidade", label: "Privacidade e dados", show: true },
   ].filter((i) => i.show);
   return (
     <div>

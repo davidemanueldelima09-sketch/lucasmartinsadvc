@@ -1661,6 +1661,9 @@ isOneToOne: false
 "default_warehouse":
 { Args: { "p_org": string }; Returns: string
                            },
+"delete_organization":
+{ Args: { "p_confirm": string,"p_org": string }; Returns: undefined
+                           },
 "dre_report":
 { Args: { "p_from": string,"p_org": string,"p_to": string }; Returns: {
               "amount": number,"category": string,"dre_group": string,"type": string

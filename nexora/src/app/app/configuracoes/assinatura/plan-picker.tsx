@@ -18,11 +18,12 @@ const METHODS = [
   { value: "CREDIT_CARD", label: "Cartão de crédito", hint: "Renovação automática" },
 ];
 
-export function PlanPicker({ plans, currentCode, currentCycle, mode, configured, defaultDocument }: {
+export function PlanPicker({ plans, currentCode, currentCycle, mode, configured, defaultDocument, intent }: {
+  intent?: { plan: string; cycle: "monthly" | "yearly" } | null;
   plans: Plan[]; currentCode: string | null; currentCycle: "monthly" | "yearly"; mode: "checkout" | "change"; configured: boolean; defaultDocument: string;
 }) {
-  const [cycle, setCycle] = useState<"monthly" | "yearly">(currentCycle);
-  const [plan, setPlan] = useState<string>(currentCode ?? plans.find((p) => p.highlight)?.code ?? plans[0]?.code ?? "");
+  const [cycle, setCycle] = useState<"monthly" | "yearly">(intent?.cycle ?? currentCycle);
+  const [plan, setPlan] = useState<string>(intent?.plan ?? currentCode ?? plans.find((p) => p.highlight)?.code ?? plans[0]?.code ?? "");
   const [method, setMethod] = useState("PIX");
   const [state, action, pending] = useActionState<BillingState, FormData>(mode === "change" ? changePlan : startCheckout, {});
   const selected = plans.find((p) => p.code === plan);

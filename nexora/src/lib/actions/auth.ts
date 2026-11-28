@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { superadminEmails } from "@/lib/env";
+import { cookies } from "next/headers";
+import { PLAN_INTENT_COOKIE, parsePlanIntent } from "@/lib/plan-intent";
 
 export type AuthState = { error?: string; info?: string; fields?: Record<string, string> };
 
@@ -64,6 +66,7 @@ export async function signup(_: AuthState, fd: FormData): Promise<AuthState> {
     return { error: "Revise os campos.", fields };
   }
   const { full_name, email, password } = parsed.data;
+  const intent = parsePlanIntent(fd.get("plano"), fd.get("ciclo"));
   const ip = await clientIp();
   if (!(await rateLimit(`signup:${ip}`, 5, 3600))) {
     return { error: "Limite de cadastros atingido para esta rede. Tente mais tarde." };
@@ -79,6 +82,11 @@ export async function signup(_: AuthState, fd: FormData): Promise<AuthState> {
     if (error.code === "user_already_exists") return { error: "Já existe uma conta com este e-mail. Entre ou recupere a senha." };
     if (error.code === "weak_password") return { error: "Senha fraca. Use uma combinação mais forte." };
     return { error: "Não foi possível criar a conta agora." };
+  }
+  if (intent) {
+    (await cookies()).set(PLAN_INTENT_COOKIE, `${intent.plan}:${intent.cycle}`, {
+      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7,
+    });
   }
   if (!data.session) {
     return { info: `Enviamos um link de confirmação para ${email}. Abra-o para continuar.` };

@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input, Select, Textarea } from "@/components/ui/input";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Kpi } from "@/components/app/kpi";
+import { WhatsappButton } from "@/components/business/whatsapp-link";
 import { date, dateTime, docNumber, formatDocument, money } from "@/lib/utils/format";
 
 const KIND: Record<string, string> = { note: "Nota", call: "Ligação", email: "E-mail", meeting: "Reunião", whatsapp: "WhatsApp", visit: "Visita" };
@@ -40,12 +41,17 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
         title={<span className="flex items-center gap-3">{c.name}<Badge tone={tone} dot>{statusLabel}</Badge></span>}
         description={[c.trade_name, formatDocument(c.document)].filter((v) => v && v !== "—").join(" · ") || undefined}
         breadcrumbs={[{ label: "Clientes", href: "/app/crm/clientes" }, { label: c.name }]}
-        actions={ctx.permissions.has("crm.write") ? (
+        actions={
+          <>
+            <WhatsappButton phone={c.phone} message={`Olá, ${c.name.split(" ")[0]}! Aqui é da ${ctx.org.name}.`} />
+            {ctx.permissions.has("crm.write") && (
           <>
             {ctx.permissions.has("sales.write") && ctx.modules.has("sales") && <Button asChild variant="outline" size="sm"><Link href="/app/vendas/orcamentos/novo">Novo orçamento</Link></Button>}
             <Button asChild variant="outline" size="sm"><Link href={`/app/crm/clientes/${id}/editar`}><Pencil /> Editar</Link></Button>
           </>
-        ) : undefined}
+            )}
+          </>
+        }
       />
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Kpi label="Total comprado" value={money(lifetime)} hint={`${confirmed.length} pedido${confirmed.length === 1 ? "" : "s"}`} />

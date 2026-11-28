@@ -55,6 +55,33 @@ begin
 end;
 $$;
 
+-- Itens de documentos finalizados também podem ser removidos durante a exclusão.
+create or replace function public.lock_document_items()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare v_status text;
+begin
+  if coalesce(current_setting('nexora.purging_org', true), '') <> '' then
+    return coalesce(new, old);
+  end if;
+  if tg_table_name = 'order_items' then
+    select status into v_status from public.orders where id = coalesce(new.order_id, old.order_id);
+    if v_status is not null and v_status <> 'draft' then
+      raise exception 'Pedido não está em rascunho' using errcode = '55000';
+    end if;
+  elsif tg_table_name = 'quote_items' then
+    select status into v_status from public.quotes where id = coalesce(new.quote_id, old.quote_id);
+    if v_status is not null and v_status not in ('draft','sent') then
+      raise exception 'Orçamento não pode mais ser editado' using errcode = '55000';
+    end if;
+  end if;
+  return coalesce(new, old);
+end;
+$$;
+
 create or replace function public.delete_organization(p_org uuid, p_confirm text)
 returns void
 language plpgsql
