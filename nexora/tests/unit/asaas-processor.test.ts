@@ -136,3 +136,22 @@ describe("processador de eventos Asaas", () => {
     expect(addCycle("2026-11-28T00:00:00.000Z", "yearly")).toBe("2027-11-28T00:00:00.000Z");
   });
 });
+
+describe("cobranças avulsas", () => {
+  it("ignora cobrança sem assinatura e sem referência ao NEXORA", async () => {
+    const repo = new Proxy({}, { get: () => async () => null }) as unknown as BillingRepository;
+    const res = await processAsaasEvent(
+      { id: "evt_avulso", event: "PAYMENT_CREATED", payment: { id: "pay_avulso", value: 5, status: "PENDING" } } as AsaasWebhookEvent,
+      repo,
+      NOW,
+    );
+    expect(res.status).toBe("ignored");
+  });
+
+  it("mantém falha reprocessável para cobrança de assinatura ainda desconhecida", async () => {
+    const repo = new Proxy({}, { get: () => async () => null }) as unknown as BillingRepository;
+    await expect(
+      processAsaasEvent({ id: "evt_sub", event: "PAYMENT_CREATED", payment: { id: "pay_sub", subscription: "sub_x", value: 5, status: "PENDING" } } as AsaasWebhookEvent, repo, NOW),
+    ).rejects.toBeInstanceOf(ProcessingError);
+  });
+});

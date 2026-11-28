@@ -46,3 +46,10 @@ Fluxo verificado no navegador (Playwright) contra Supabase local: cadastro → o
 
 ## Próximas tarefas
 1. E2E verde no CI. 2. Configurar `CRON_SECRET` na Vercel. 3. Sandbox Asaas ponta a ponta. 4. Chave Anthropic e teste real da IA. 5. Sentry. 6. Telas dos módulos especializados.
+
+## Produção (2026-11-28)
+- Deploy: https://nexora-app-black.vercel.app (Vercel `nexora-app`, branch `claude/exciting-einstein-n62o9a`).
+- Supabase hospedado `fivkekfnztaaexhvorgj` (us-east-1): migrations 0001–0010 aplicadas via Management API e registradas em `supabase_migrations.schema_migrations`.
+- Asaas **sandbox** configurado: `ASAAS_API_KEY` na Vercel, webhook "NEXORA" com 19 eventos e token compartilhado. Teste real (cobrança PIX de R$ 5 criada e excluída) chegou ao webhook e foi persistido.
+- Cobranças avulsas (sem assinatura nem externalReference) agora são `ignored`, não `failed`.
+- Pendente: chave Anthropic, homologação Asaas produção, domínio próprio + wildcard.

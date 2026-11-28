@@ -128,7 +128,12 @@ export async function processAsaasEvent(evt: AsaasWebhookEvent, repo: BillingRep
   if (!p) throw new ProcessingError("Evento de cobrança sem objeto payment");
 
   const sub = await resolveSubscription(p, repo);
-  if (!sub) throw new ProcessingError(`Cobrança ${p.id} sem assinatura correspondente`);
+  if (!sub) {
+    // Cobrança avulsa criada fora do NEXORA (sem assinatura e sem referência): não é nossa.
+    if (!p.subscription && !p.externalReference) return { status: "ignored", detail: `cobrança avulsa ${p.id} sem vínculo com o NEXORA` };
+    // Cobrança de assinatura ainda não conhecida: falha reprocessável (pode ser corrida no checkout).
+    throw new ProcessingError(`Cobrança ${p.id} sem assinatura correspondente`);
+  }
 
   const previous = await repo.getTransactionStatus(p.id);
   let status = mapPaymentStatus(p.status, p.deleted);
