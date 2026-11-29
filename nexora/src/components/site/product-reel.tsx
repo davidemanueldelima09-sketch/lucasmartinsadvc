@@ -586,12 +586,14 @@ const NAV = [
   [Factory, "Produção"], [Wrench, "Serviços"], [ListChecks, "Tarefas"], [IdCard, "Pessoas"], [ChartColumn, "Relatórios"],
 ] as const;
 
-export function ProductReel({ className, captions = true }: { className?: string; captions?: boolean }) {
+export function ProductReel({ className, captions = true, sceneIndex }: { className?: string; captions?: boolean; sceneIndex?: number }) {
   const box = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.5);
   const reduce = useReducedMotion();
   const inView = useInView(box, { margin: "100px" });
-  const [i, setI] = useState(0);
+  const [own, setI] = useState(0);
+  const controlled = sceneIndex !== undefined;
+  const i = controlled ? sceneIndex % SCENES.length : own;
   const [cycle, setCycle] = useState(0);
   const scene = SCENES[i];
 
@@ -604,10 +606,10 @@ export function ProductReel({ className, captions = true }: { className?: string
   }, []);
 
   useEffect(() => {
-    if (reduce || !inView) return;
+    if (controlled || reduce || !inView) return;
     const t = setTimeout(() => { if (i + 1 >= SCENES.length) setCycle((c) => c + 1); setI((i + 1) % SCENES.length); }, scene.d * 1000);
     return () => clearTimeout(t);
-  }, [i, reduce, inView, scene.d]);
+  }, [i, reduce, inView, scene.d, controlled]);
 
   const cams = scene.cam.map(camTo);
   const Body = scene.Body;
