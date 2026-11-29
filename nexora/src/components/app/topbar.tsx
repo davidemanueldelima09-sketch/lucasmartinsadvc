@@ -80,7 +80,7 @@ export function Topbar({
         <Dropdown onOpenChange={(o) => { if (!o && unread) void markNotificationsRead(); }}>
           <DropdownTrigger asChild>
             <Button variant="ghost" size="icon-sm" aria-label={`Notificações${unread ? ` (${unread} novas)` : ""}`} className="relative">
-              <Bell />
+              <Bell className={unread > 0 ? "animate-wiggle" : undefined} />
               {unread > 0 && <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary ring-2 ring-background" />}
             </Button>
           </DropdownTrigger>

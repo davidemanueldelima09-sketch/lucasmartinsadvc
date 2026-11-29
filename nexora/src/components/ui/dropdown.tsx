@@ -12,7 +12,7 @@ export function DropdownContent({ className, align = "end", ...props }: DM.Dropd
       <DM.Content
         align={align}
         sideOffset={6}
-        className={cn("z-50 min-w-48 rounded-lg border border-border bg-surface p-1 shadow-pop data-[state=open]:animate-fade-in", className)}
+        className={cn("z-50 min-w-48 rounded-lg border border-border bg-surface p-1 shadow-pop data-[state=open]:animate-pop-in", className)}
         {...props}
       />
     </DM.Portal>

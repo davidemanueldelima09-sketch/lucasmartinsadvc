@@ -12,7 +12,7 @@ export function THead(props: React.HTMLAttributes<HTMLTableSectionElement>) {
   return <thead className="[&_tr]:border-b [&_tr]:border-border" {...props} />;
 }
 export function TBody(props: React.HTMLAttributes<HTMLTableSectionElement>) {
-  return <tbody className="[&_tr:last-child]:border-0" {...props} />;
+  return <tbody className="rows-enter [&_tr:last-child]:border-0" {...props} />;
 }
 export function TR({ className, ...props }: React.HTMLAttributes<HTMLTableRowElement>) {
   return <tr className={cn("border-b border-border transition-colors hover:bg-surface-2/60", className)} {...props} />;

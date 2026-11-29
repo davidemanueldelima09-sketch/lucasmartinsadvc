@@ -7,7 +7,7 @@ export function EmptyState({
   return (
     <div className={cn("flex flex-col items-center justify-center px-6 py-14 text-center", className)}>
       {icon && (
-        <div className="mb-4 grid size-11 place-items-center rounded-xl border border-border bg-surface-2 text-muted [&_svg]:size-5">
+        <div className="mb-4 grid size-11 animate-float place-items-center rounded-xl border border-border bg-surface-2 text-muted [&_svg]:size-5">
           {icon}
         </div>
       )}

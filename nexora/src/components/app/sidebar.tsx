@@ -8,6 +8,7 @@ import { Logo } from "@/components/brand/logo";
 import { Icon } from "./icon";
 import type { NavSection } from "@/lib/navigation";
 import { cn } from "@/lib/utils/cn";
+import { motion } from "motion/react";
 
 export function Sidebar({
   sections, isSuperadmin, planName, trialDaysLeft, onNavigate,
@@ -45,15 +46,16 @@ export function Sidebar({
                         href={item.href}
                         onClick={onNavigate}
                         className={cn(
-                          "group flex flex-1 items-center gap-2.5 rounded-md px-2.5 py-[7px] text-[13.5px] transition-colors hover:bg-white/60 hover:text-sidebar-fg dark:hover:bg-white/[0.06]",
-                          active && "bg-white font-medium text-sidebar-fg shadow-card dark:bg-white/[0.08]",
+                          "group relative flex flex-1 items-center gap-2.5 rounded-md px-2.5 py-[7px] text-[13.5px] transition-colors hover:bg-white/60 hover:text-sidebar-fg dark:hover:bg-white/[0.06]",
+                          active && "font-medium text-sidebar-fg hover:bg-transparent",
                         )}
                         aria-current={active ? "page" : undefined}
                       >
-                        <span className={cn("relative grid size-5 place-items-center", active && "text-[#ff168d]")}>
+                        {active && <motion.span layoutId="nav-active" className="absolute inset-0 rounded-md bg-white shadow-card dark:bg-white/[0.08]" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+                        <span className={cn("relative grid size-5 place-items-center transition-transform duration-300 group-hover:scale-110", active && "text-[#ff168d]")}>
                           <Icon name={item.icon} className="size-[17px]" />
                         </span>
-                        <span className="truncate">{item.label}</span>
+                        <span className="relative truncate">{item.label}</span>
                       </Link>
                       {item.children && (
                         <button
@@ -68,7 +70,7 @@ export function Sidebar({
                       )}
                     </div>
                     {item.children && expanded && (
-                      <ul className="ml-[21px] mt-0.5 space-y-0.5 border-l border-sidebar-fg/10 pl-2.5">
+                      <ul className="rows-enter ml-[21px] mt-0.5 space-y-0.5 border-l border-sidebar-fg/10 pl-2.5">
                         {item.children.map((c) => (
                           <li key={c.href}>
                             <Link
@@ -115,7 +117,7 @@ export function Sidebar({
             {trialDaysLeft !== null && trialDaysLeft !== undefined && (
               <>
                 <div className="mt-2 h-1 overflow-hidden rounded-full bg-sidebar-fg/10">
-                  <div className="h-full rounded-full bg-[#ff168d]" style={{ width: `${Math.max(4, Math.min(100, (trialDaysLeft / 14) * 100))}%` }} />
+                  <div className="bar-grow h-full rounded-full bg-[#ff168d]" style={{ width: `${Math.max(4, Math.min(100, (trialDaysLeft / 14) * 100))}%` }} />
                 </div>
                 <p className="mt-1.5 text-[11.5px] text-sidebar-fg/60">
                   {trialDaysLeft > 0 ? `${trialDaysLeft} dia${trialDaysLeft === 1 ? "" : "s"} de avaliação` : "Avaliação encerrada"}
