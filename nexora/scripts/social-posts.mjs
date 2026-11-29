@@ -12,6 +12,7 @@ const { chromium } = require("playwright");
 // Fontes embutidas (data URL): página gerada em about:blank não carrega file://
 const F = (p) => `data:font/woff2;base64,${readFileSync(path.resolve("node_modules/@fontsource-variable", p)).toString("base64")}`;
 const SITE = "nexora-app-black.vercel.app";
+const LOGO = readFileSync("public/brand/nexora-logo.svg", "utf8").replace("<svg ", '<svg style="height:64px;width:auto" ');
 
 export const POSTS = [
   { id: "01", tag: "Gestão", h: ["Sua empresa em", "5 planilhas?", "Coloque tudo", "num lugar só."], acc: 3, sub: "Vendas, estoque, financeiro, clientes e equipe conectados no NEXORA.", ui: { t: "chips", items: ["Vendas", "Estoque", "Financeiro", "CRM", "Compras", "Equipe", "Relatórios"] } },
@@ -63,7 +64,7 @@ p.sub{position:relative;margin-top:40px;font-size:38px;line-height:1.35;color:#0
 .foot{position:absolute;left:0;right:0;bottom:0;height:130px;background:#0f2942;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 84px}
 .foot b{font-family:Sora;font-size:34px}.foot span{background:#ff168d;padding:18px 30px;border-radius:99px;font-weight:700;font-size:28px}
 </style></head><body><div class="dots"></div>
-<div class="top"><div class="logo"><i>N</i>NEXORA</div><div class="tag">${p.tag}</div></div>
+<div class="top"><div class="logo">${LOGO}</div><div class="tag">${p.tag}</div></div>
 <h1>${lines}</h1><p class="sub">${p.sub}</p><div class="ui">${uiHtml(p.ui)}</div>
 <div class="foot"><b>${p.url ?? SITE}</b><span>Teste grátis</span></div></body></html>`;
 }
