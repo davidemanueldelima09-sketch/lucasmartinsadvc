@@ -52,3 +52,51 @@ Testes por plano: Start 7 dias · Pro 3 dias · Business 1 dia.
 ## 6. Resposta a pedido de contato do site
 
 > Oi, [Nome]! Aqui é o David, do NEXORA. Recebi sua mensagem pelo site — obrigado pelo interesse! Como posso te ajudar? Se quiser, marcamos uma conversa rápida para eu te mostrar o sistema funcionando.
+
+---
+
+# Versão alternativa (mantida do merge de 29/11)
+
+Textos para o **David** copiar e enviar (WhatsApp ou e-mail). Troque `[Nome]` pelo primeiro nome e `[Empresa]` pelo nome da empresa. Nunca colar CPF/CNPJ nem outros dados pessoais.
+
+### 1. Boas-vindas (no dia do cadastro)
+
+**WhatsApp**
+> Oi, [Nome]! Aqui é o David, da NEXORA 👋 Vi que você criou a [Empresa] no sistema — seja bem-vindo(a)! Se quiser, te mostro em 10 minutos como deixar tudo pronto (clientes, produtos e financeiro). É só responder aqui. 🙂
+
+**E-mail** — Assunto: *Bem-vindo(a) à NEXORA, [Nome]!*
+> Oi, [Nome]!
+>
+> Que bom ter a [Empresa] na NEXORA. Para aproveitar bem o seu teste, sugiro começar por três coisas: cadastrar seus clientes, cadastrar seus produtos ou serviços e lançar as contas do mês no financeiro.
+>
+> Se travar em qualquer passo, é só responder este e-mail que eu te ajudo pessoalmente.
+>
+> Abraço,
+> David — NEXORA
+
+### 2. "Seu teste acaba amanhã"
+
+**WhatsApp**
+> Oi, [Nome]! Passando para lembrar que o teste da [Empresa] na NEXORA termina amanhã. Para não perder o acesso nem o que você já cadastrou, é só escolher a forma de pagamento em *Configurações → Assinatura*. Ficou alguma dúvida ou quer ajuda para decidir o plano? Me chama aqui. 🙂
+
+**E-mail** — Assunto: *Seu teste da NEXORA termina amanhã*
+> Oi, [Nome]!
+>
+> O teste da [Empresa] termina amanhã. Tudo o que você cadastrou continua salvo: para seguir usando, basta ativar a assinatura em Configurações → Assinatura.
+>
+> Se ainda não deu tempo de testar o que queria, me responde contando — eu te ajudo a ver se a NEXORA serve para você.
+>
+> Abraço,
+> David — NEXORA
+
+### 3. Parou no cadastro (onboarding não concluído)
+
+> Oi, [Nome]! Aqui é o David, da NEXORA. Vi que você começou o cadastro da [Empresa] mas não terminou — aconteceu alguma coisa? Se quiser, te ajudo a concluir em 2 minutinhos. 🙂
+
+### 4. Pagamento pendente / em atraso
+
+> Oi, [Nome]! Tudo bem? Aqui é o David, da NEXORA. Notei que o pagamento da assinatura da [Empresa] ainda está em aberto. Se teve algum problema com o boleto, PIX ou cartão, me avisa que eu te ajudo a resolver — sem pressa. 🙂
+
+### 5. Resposta a pedido de contato do site
+
+> Oi, [Nome]! Aqui é o David, da NEXORA. Recebi sua mensagem pelo site — obrigado pelo contato! [responder a dúvida]. Se preferir, posso te mostrar o sistema por vídeo em 15 minutos. Qual o melhor horário para você?
