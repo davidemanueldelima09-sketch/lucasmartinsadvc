@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, FileLock2, History, Layers3, Lock, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileLock2, History, Lock, ShieldCheck } from "lucide-react";
 import { Container, Eyebrow, SectionTitle } from "@/components/site/section";
-import { ProductPreview } from "@/components/site/product-preview";
 import { HeroStudio, type HeroSegment } from "@/components/site/hero-studio";
-import { Counter, Magnetic, Marquee, Reveal, Stagger, StaggerItem, Tilt } from "@/components/site/motion";
+import { HeroFilm, ZoomSection } from "@/components/site/hero-film";
+import { Counter, Magnetic, Marquee, Reveal, Stagger, StaggerItem } from "@/components/site/motion";
 import { CyclingDomain, FlowSteps, GrowBars } from "@/components/site/bento-motion";
 import { HowItWorks } from "@/components/site/how-it-works";
-import { Icon } from "@/components/app/icon";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
@@ -44,25 +43,11 @@ export default async function Home() {
 
   return (
     <>
-      <HeroStudio segments={heroSegments} trialDays={trialDays || 14} />
+      <HeroFilm trialDays={trialDays || 14} />
 
-      {/* PRODUTO REAL */}
-      <section className="relative overflow-hidden bg-white pt-16 sm:pt-24">
-        <Container className="relative">
-          <Reveal className="mb-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
-            <SectionTitle className="max-w-2xl">Um painel só. <span className="font-serif-accent text-[#ff168d]">Tudo</span> no lugar.</SectionTitle>
-            <p className="max-w-sm text-[15px] leading-relaxed text-muted">Indicadores, vendas, caixa e estoque em uma tela — atualizados a cada pedido confirmado.</p>
-          </Reveal>
-          <Reveal y={60}>
-            <Tilt max={4} className="mx-auto max-w-[1080px]">
-              <ProductPreview />
-            </Tilt>
-          </Reveal>
-        </Container>
-        <div className="relative mt-16 border-y border-border bg-[#f3faff] py-6">
-          <Marquee items={moduleNames} />
-        </div>
-      </section>
+      <div className="relative border-y border-border bg-[#f3faff] py-6">
+        <Marquee items={moduleNames} />
+      </div>
 
       {/* NÚMEROS REAIS DO PRODUTO */}
       <section className="border-b border-border">
@@ -82,6 +67,7 @@ export default async function Home() {
       </section>
 
       {/* BENTO */}
+      <ZoomSection>
       <section className="relative py-24 sm:py-32">
         <div className="site-grid-light pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,black,transparent)]" aria-hidden />
         <Container className="relative">
@@ -137,8 +123,15 @@ export default async function Home() {
           </Reveal>
         </Container>
       </section>
+      </ZoomSection>
+
+      {/* SOB MEDIDA */}
+      <ZoomSection>
+        <HeroStudio segments={heroSegments} trialDays={trialDays || 14} />
+      </ZoomSection>
 
       {/* COMO FUNCIONA */}
+      <ZoomSection>
       <section className="relative bg-white py-24 sm:py-32">
         <div className="site-noise pointer-events-none absolute inset-0" aria-hidden />
         <Container className="relative">
@@ -153,38 +146,12 @@ export default async function Home() {
           </div>
         </Container>
       </section>
+      </ZoomSection>
 
 
-      {/* SEGMENTOS */}
-      <section className="py-24 sm:py-32">
-        <Container>
-          <Reveal className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-            <div>
-              <Eyebrow>Segmentos</Eyebrow>
-              <SectionTitle className="mt-5 max-w-2xl">Uma plataforma. <span className="font-serif-accent text-primary-ink">Todos</span> os negócios.</SectionTitle>
-            </div>
-            <Link href="/segmentos" className="group inline-flex items-center gap-1.5 text-[14.5px] font-medium">
-              Ver recomendações por segmento <ArrowUpRight className="size-4 text-primary transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-            </Link>
-          </Reveal>
-          <Stagger className="mt-14 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4" gap={0.04}>
-            {[
-              ...(segments ?? []).map((s) => (
-                <Link key={s.code} href={`/segmentos#${s.code}`} className="group flex h-full items-center gap-3.5 rounded-2xl border border-border bg-surface px-4 py-4 transition-all hover:-translate-y-0.5 hover:border-border-strong hover:shadow-pop">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-foreground transition-colors group-hover:bg-[#ff168d] group-hover:text-white"><Icon name={s.icon} className="size-[18px]" /></span>
-                  <span className="text-[14.5px] font-medium">{s.name}</span>
-                </Link>
-              )),
-              <Link key="outro" href="/contato" className="flex h-full items-center gap-3.5 rounded-2xl border border-dashed border-border-strong px-4 py-4 text-[14.5px] text-muted hover:text-foreground">
-                <span className="grid size-10 shrink-0 place-items-center rounded-xl border border-dashed border-border-strong"><Layers3 className="size-[18px]" /></span>
-                Outro segmento? Fale conosco
-              </Link>,
-            ]}
-          </Stagger>
-        </Container>
-      </section>
 
       {/* SEGURANÇA */}
+      <ZoomSection>
       <section className="border-t border-border bg-[#f3faff] py-24 sm:py-32">
         <Container className="grid gap-14 lg:grid-cols-[1fr_1.35fr]">
           <Reveal>
@@ -203,8 +170,10 @@ export default async function Home() {
           </Stagger>
         </Container>
       </section>
+      </ZoomSection>
 
       {/* CTA */}
+      <ZoomSection>
       <section className="site-sky relative overflow-hidden">
         <div className="site-grid absolute inset-0 [mask-image:radial-gradient(ellipse_60%_80%_at_50%_100%,black,transparent)]" aria-hidden />
         <div className="pointer-events-none absolute bottom-[-40%] left-1/2 h-[460px] w-[900px] max-w-[160vw] -translate-x-1/2 rounded-[50%] bg-[#ff168d] opacity-[0.12] blur-[140px]" aria-hidden />
@@ -225,6 +194,7 @@ export default async function Home() {
           </Reveal>
         </Container>
       </section>
+      </ZoomSection>
     </>
   );
 }

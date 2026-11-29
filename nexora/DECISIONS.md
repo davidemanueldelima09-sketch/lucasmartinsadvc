@@ -67,3 +67,6 @@ O "N" 3D (three/R3F) foi removido junto com as dependências. A abertura da pág
 
 ## 2026-11-29 — NEXORA AI removida
 O dono decidiu retirar a IA (custo por uso da API). Código, rotas, telas, dependência `@anthropic-ai/sdk`, skill `nexora-ai` e textos do site/planos removidos; migration `20261129000001_remove_ai.sql` remove o módulo, a permissão `ai.use` e os textos de plano. Tabelas `ai_*` e colunas `plans.ai_messages_month` / `organization_settings.ai_enabled` mantidas sem uso (dados antigos/LGPD).
+
+## 2026-11-29 — Abertura cinematográfica
+A página inicial abre com `HeroFilm` (src/components/site/hero-film.tsx): título sobre um "filme" do painel feito em HTML/motion (`product-film.tsx`, canvas virtual 1280×800 escalado, sem arquivo de vídeo) que, ao rolar, endireita e dá zoom até ocupar a tela. Seções seguintes entram com `ZoomSection`. A vitrine por segmento (`HeroStudio`) virou a seção "sob medida".

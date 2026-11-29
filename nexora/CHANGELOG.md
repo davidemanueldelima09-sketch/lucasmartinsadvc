@@ -19,3 +19,4 @@
 - Site: paleta azul bebê/branco/rosa; nova abertura interativa por segmento (sem 3D); novas aberturas das páginas internas.
 - Painel: paleta azul bebê/branco/rosa, barra lateral clara, IA em azul.
 - NEXORA AI removida do produto (painel, site, superadmin, planos, banco).
+- Site: abertura cinematográfica com o painel animado ao fundo e zoom ao rolar; seções entram com zoom.

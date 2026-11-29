@@ -107,14 +107,14 @@ export function HeroStudio({ segments, trialDays }: { segments: HeroSegment[]; t
       <div className="site-dots pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_75%_65%_at_65%_35%,black,transparent)]" aria-hidden />
       <div className="pointer-events-none absolute -right-40 top-10 h-[520px] w-[520px] rounded-full bg-white/70 blur-[100px]" aria-hidden />
 
-      <div className="relative mx-auto grid w-full max-w-[1240px] gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-14 lg:grid-cols-[1.02fr_1fr] lg:gap-8 lg:pb-24 lg:pt-20">
+      <div className="relative mx-auto grid w-full max-w-[1240px] gap-12 px-4 pb-20 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-[1.02fr_1fr] lg:gap-8 lg:pb-28 lg:pt-28">
         {/* Texto */}
         <div className="relative z-10 min-w-0">
           <p className="rise-word inline-flex items-center gap-2 rounded-full bg-white/80 py-1 pl-1 pr-3 text-[12.5px] text-navy/75 shadow-[0_8px_30px_-12px_rgba(28,110,164,0.45)]">
             <span className="rounded-full bg-[#ff168d] px-2 py-0.5 text-[11px] font-semibold text-white">Sob medida</span>
             {segments.length} segmentos, um sistema
           </p>
-          <h1 className="font-display mt-7 text-[44px] font-semibold leading-[0.95] tracking-[-0.05em] text-navy sm:text-[76px] lg:text-[84px]">
+          <h2 className="font-display mt-7 text-[44px] font-semibold leading-[0.95] tracking-[-0.05em] text-navy sm:text-[76px] lg:text-[84px]">
             <span className="rise-word">Gestão</span>{" "}
             <span className="rise-word" style={{ animationDelay: "70ms" }}>que veste</span>
             <br />
@@ -135,7 +135,7 @@ export function HeroStudio({ segments, trialDays }: { segments: HeroSegment[]; t
               </AnimatePresence>
               <span className="invisible font-serif-accent pr-3 text-[1.08em]">transportadoras.</span>
             </span>
-          </h1>
+          </h2>
           <p className="rise-word mt-6 max-w-[33rem] text-pretty text-[17px] leading-relaxed text-navy/70 sm:text-[18.5px]" style={{ animationDelay: "300ms" }}>
             Escolha o seu segmento e veja o NEXORA se montar para ele: os módulos certos, os números que importam e os lembretes do dia a dia.
           </p>
