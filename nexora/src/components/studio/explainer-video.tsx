@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useMotionValue, useMotionValueEvent, useTime, useTransform } from "motion/react";
+import { AnimatePresence, animate, motion, useMotionValue, useMotionValueEvent, useTime, useTransform } from "motion/react";
 import {
   BookOpen, CalendarHeart, Car, Check, FileSpreadsheet, GraduationCap, HardHat, Mail, MessageCircle, NotebookPen, Route,
   Scissors, ShieldCheck, Sparkles, Stethoscope, Store, Utensils, Briefcase, Factory, X,
 } from "lucide-react";
 import { ProductReel, SCENES } from "@/components/site/product-reel";
+import timeline from "./timeline.json";
 import { cn } from "@/lib/utils/cn";
 
 /**
@@ -16,7 +17,7 @@ import { cn } from "@/lib/utils/cn";
  */
 export const VIDEO_W = 1920;
 export const VIDEO_H = 1080;
-export const VIDEO_SECONDS = 90;
+export const VIDEO_SECONDS = (timeline as { total: number }).total;
 const EASE = [0.22, 1, 0.36, 1] as const;
 const NAVY = "#0f2942";
 const PINK = "#ff168d";
@@ -35,17 +36,16 @@ const FEATURES: Feature[] = [
   { reel: "seguranca", title: "Segurança e LGPD", text: "Dados isolados por empresa, 5 papéis de acesso, auditoria de tudo e exportação LGPD.", chips: ["Auditoria", "Papéis e permissões", "Várias empresas"] },
 ];
 
-// Linha do tempo (segundos)
-const T = { intro: 0, problem: 6, solution: 14, features: 20, featureLen: 5, segments: 70, plans: 76, cta: 83 } as const;
+// Linha do tempo gerada a partir da duração real das falas (scripts/build-video-timeline.mjs)
+type TL = { total: number; sections: { key: string; start: number; dur: number; voiceAt: number; voiceDur: number | null; text: string }[] };
+const TIMELINE = timeline as TL;
 type Section = "intro" | "problem" | "solution" | "features" | "segments" | "plans" | "cta";
-function sectionAt(t: number): Section {
-  if (t < T.problem) return "intro";
-  if (t < T.solution) return "problem";
-  if (t < T.features) return "solution";
-  if (t < T.segments) return "features";
-  if (t < T.plans) return "segments";
-  if (t < T.cta) return "plans";
-  return "cta";
+function sectionAt(t: number) {
+  const list = TIMELINE.sections;
+  let cur = list[0];
+  for (const s of list) if (t >= s.start) cur = s;
+  const isFeature = /^f\d+$/.test(cur.key);
+  return { cur, section: (isFeature ? "features" : cur.key) as Section, feat: isFeature ? Number(cur.key.slice(1)) - 1 : 0 };
 }
 
 // ---------------------------------------------------------------------------
@@ -90,6 +90,17 @@ function Words({ text, delay = 0, className, stagger = 0.08 }: { text: string; d
   );
 }
 
+function CountUp({ to, delay = 0 }: { to: number; delay?: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const c = animate(0, to, { duration: 1.4, delay, ease: EASE, onUpdate: (v) => (el.textContent = String(Math.round(v))) });
+    return () => c.stop();
+  }, [to, delay]);
+  return <span ref={ref}>0</span>;
+}
+
 const sectionMotion = {
   initial: { opacity: 0, scale: 0.92, filter: "blur(14px)" },
   animate: { opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.9, ease: EASE } },
@@ -102,8 +113,13 @@ const sectionMotion = {
 function Intro() {
   return (
     <motion.div {...sectionMotion} className="absolute inset-0 flex flex-col items-center justify-center">
-      <LogoMark size={190} />
-      <div className="font-display mt-12 flex text-[150px] font-bold leading-none tracking-[0.06em] text-navy">
+      {[0, 1, 2].map((k) => (
+        <motion.span key={k} className="absolute left-1/2 top-[300px] size-[220px] -translate-x-1/2 rounded-full border-2 border-[#ff168d]/40"
+          initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: [0.6, 3.2], opacity: [0, 0.7, 0] }} transition={{ duration: 3.2, delay: 0.6 + k * 0.9, repeat: Infinity, repeatDelay: 0.5, ease: "easeOut" }} />
+      ))}
+      <motion.div animate={{ rotate: [0, -4, 4, 0], y: [0, -8, 0] }} transition={{ duration: 4, repeat: Infinity, ease: "easeInOut", delay: 2 }}><LogoMark size={190} /></motion.div>
+      <div className="font-display relative mt-12 flex overflow-hidden text-[150px] font-bold leading-none tracking-[0.06em] text-navy">
+        <motion.span className="pointer-events-none absolute inset-y-0 z-10 w-40 -skew-x-12 bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.85),transparent)]" initial={{ x: -300 }} animate={{ x: 1100 }} transition={{ duration: 1.4, delay: 2.6, ease: "easeInOut" }} />
         {"NEXORA".split("").map((c, i) => (
           <span key={i} className="inline-block overflow-hidden">
             <motion.span className="inline-block" initial={{ y: "110%" }} animate={{ y: "0%" }} transition={{ duration: 0.9, ease: EASE, delay: 1.7 + i * 0.07 }}>{c}</motion.span>
@@ -176,6 +192,17 @@ function Solution() {
           <ProductReel sceneIndex={0} captions={false} />
         </motion.div>
       </div>
+      {["CRM", "Vendas", "Financeiro", "Estoque", "Compras", "Produção", "Serviços", "Equipe"].map((m, i) => {
+        const a = (i / 8) * Math.PI * 2;
+        return (
+          <motion.span key={m} className="absolute left-1/2 top-[58%] z-20 rounded-full bg-white px-6 py-2.5 text-[24px] font-semibold text-navy shadow-[0_16px_40px_-16px_rgba(15,41,66,0.55)]"
+            initial={{ opacity: 0, x: 0, y: 0, scale: 0.4 }}
+            animate={{ opacity: [0, 1, 1], scale: 1, x: [0, Math.cos(a) * 760, Math.cos(a + 0.6) * 780], y: [0, Math.sin(a) * 330, Math.sin(a + 0.6) * 340] }}
+            transition={{ duration: 5, delay: 1.4 + i * 0.08, ease: EASE, times: [0, 0.35, 1] }}>
+            <span className="mr-2 inline-block size-2.5 rounded-full bg-[#ff168d] align-middle" />{m}
+          </motion.span>
+        );
+      })}
     </motion.div>
   );
 }
@@ -185,14 +212,21 @@ function Features({ idx }: { idx: number }) {
   const reelIndex = SCENES.findIndex((s) => s.key === f.reel);
   return (
     <motion.div {...sectionMotion} className="absolute inset-0">
+      <AnimatePresence mode="popLayout">
+        <motion.span key={`n${idx}`} className="font-display pointer-events-none absolute -left-10 top-[60px] text-[520px] font-bold leading-none text-transparent [-webkit-text-stroke:3px_rgba(15,41,66,0.07)]"
+          initial={{ opacity: 0, x: -120 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 120 }} transition={{ duration: 1.2, ease: EASE }}>
+          {String(idx + 1).padStart(2, "0")}
+        </motion.span>
+      </AnimatePresence>
       {/* texto */}
-      <div className="absolute left-[110px] top-0 flex h-full w-[640px] flex-col justify-center">
+      <div className="absolute left-[110px] top-0 flex h-full w-[640px] flex-col justify-center pb-24">
         <AnimatePresence mode="wait">
           <motion.div key={idx} initial={{ opacity: 1 }} animate={{ opacity: 1 }} exit={{ opacity: 0, x: -40, filter: "blur(8px)", transition: { duration: 0.35 } }}>
             <motion.p initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.6, ease: EASE }} className="flex items-center gap-4 font-mono text-[24px] tracking-[0.2em] text-[#c20068]">
               <span className="h-[3px] w-14 rounded-full bg-[#ff168d]" />{String(idx + 1).padStart(2, "0")} / {FEATURES.length}
             </motion.p>
             <h2 className="font-display mt-6 text-[78px] font-bold leading-[1] tracking-[-0.045em] text-navy"><Words text={f.title} delay={0.1} stagger={0.06} /></h2>
+            <motion.span className="mt-5 block h-[6px] w-40 origin-left rounded-full bg-[linear-gradient(90deg,#4aa8e0,#ff168d)]" initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 0.9, delay: 0.45, ease: EASE }} />
             <motion.p initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.5 }} className="mt-7 text-[32px] leading-[1.4] text-navy/70">{f.text}</motion.p>
             <div className="mt-10 flex flex-wrap gap-3">
               {f.chips.map((c, i) => (
@@ -213,7 +247,7 @@ function Features({ idx }: { idx: number }) {
         </motion.div>
       </div>
       {/* trilha de módulos */}
-      <div className="absolute bottom-[54px] left-[110px] flex gap-2">
+      <div className="absolute left-[110px] top-[120px] flex gap-2">
         {FEATURES.map((_, k) => (
           <span key={k} className={cn("h-2 rounded-full transition-all duration-500", k === idx ? "w-16 bg-[#ff168d]" : k < idx ? "w-6 bg-navy/40" : "w-6 bg-navy/15")} />
         ))}
@@ -260,7 +294,7 @@ function Plans() {
               className={cn("relative w-[460px] overflow-hidden rounded-[34px] p-10 shadow-[0_50px_100px_-40px_rgba(15,41,66,0.55)]", hi ? "bg-navy text-white" : "bg-white text-navy")}>
               {hi && <span className="absolute right-8 top-9 rounded-full bg-[#ff168d] px-4 py-1.5 text-[18px] font-semibold">Mais escolhido</span>}
               <p className="font-display text-[44px] font-bold">{n}</p>
-              <p className="mt-6 flex items-baseline gap-2"><span className="text-[30px]">R$</span><span className="font-display text-[100px] font-bold leading-none tracking-[-0.05em]">{p}</span><span className={cn("text-[26px]", hi ? "text-white/60" : "text-navy/50")}>/mês</span></p>
+              <p className="mt-6 flex items-baseline gap-2"><span className="text-[30px]">R$</span><span className="font-display text-[100px] font-bold leading-none tracking-[-0.05em] tabular-nums"><CountUp to={Number(p)} delay={0.9 + i * 0.18} /></span><span className={cn("text-[26px]", hi ? "text-white/60" : "text-navy/50")}>/mês</span></p>
               <p className={cn("mt-6 text-[23px] leading-snug", hi ? "text-white/75" : "text-navy/65")}>{d}</p>
             </motion.div>
           );
@@ -276,6 +310,12 @@ function Plans() {
 function Cta() {
   return (
     <motion.div {...sectionMotion} className="absolute inset-0 flex flex-col items-center justify-center text-center">
+      {Array.from({ length: 26 }, (_, k) => {
+        const a = (k / 26) * Math.PI * 2;
+        return <motion.span key={k} className="absolute left-1/2 top-[260px] size-4 rounded-full" style={{ background: k % 2 ? "#ff168d" : "#4aa8e0" }}
+          initial={{ x: 0, y: 0, opacity: 0, scale: 0.5 }} animate={{ x: Math.cos(a) * (420 + (k % 4) * 90), y: Math.sin(a) * (260 + (k % 3) * 70), opacity: [0, 1, 0], scale: [0.5, 1.2, 0.6] }}
+          transition={{ duration: 2.2, delay: 0.5, ease: [0.16, 1, 0.3, 1] }} />;
+      })}
       <LogoMark size={130} />
       <h2 className="font-display mt-12 text-[120px] font-bold leading-[0.95] tracking-[-0.05em] text-navy">
         <Words text="Sua empresa" delay={0.5} /><br /><span className="font-serif-accent text-[1.12em] text-[#ff168d]"><Words text="em movimento." delay={0.8} /></span>
@@ -291,6 +331,43 @@ function Cta() {
 }
 
 // ---------------------------------------------------------------------------
+/** Partículas que sobem devagar o tempo todo (sensação de movimento contínuo). */
+const PARTICLES = Array.from({ length: 34 }, (_, i) => ({ x: (i * 197) % 1920, size: 6 + ((i * 7) % 18), dur: 14 + ((i * 5) % 12), delay: -((i * 3.7) % 20), pink: i % 3 === 0 }));
+function Particles() {
+  return (
+    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+      {PARTICLES.map((p, i) => (
+        <motion.span key={i} className="absolute rounded-full" style={{ left: p.x, width: p.size, height: p.size, background: p.pink ? "rgba(255,22,141,0.35)" : "rgba(74,168,224,0.35)", filter: "blur(1px)" }}
+          initial={{ y: 1180, opacity: 0 }} animate={{ y: -80, opacity: [0, 1, 1, 0], x: [0, 30, -20, 10] }}
+          transition={{ duration: p.dur, delay: p.delay, repeat: Infinity, ease: "linear" }} />
+      ))}
+    </div>
+  );
+}
+
+/** Cortina diagonal (rosa → azul) que varre a tela a cada troca de bloco. */
+function Wipe() {
+  return (
+    <motion.div className="pointer-events-none absolute inset-0 z-40" initial={{ x: "-130%" }} animate={{ x: "130%" }} transition={{ duration: 1.1, ease: [0.65, 0, 0.35, 1] }}>
+      <div className="absolute inset-y-[-20%] left-1/2 w-[70%] -translate-x-1/2 -skew-x-12" style={{ background: "linear-gradient(90deg, rgba(74,168,224,0) 0%, rgba(74,168,224,0.85) 25%, #ff168d 50%, rgba(74,168,224,0.85) 75%, rgba(74,168,224,0) 100%)" }} />
+    </motion.div>
+  );
+}
+
+/** Legenda da narração (para quem assiste sem som). */
+function Subtitle({ text, show }: { text: string; show: boolean }) {
+  return (
+    <AnimatePresence mode="wait">
+      {show && (
+        <motion.div key={text} className="pointer-events-none absolute inset-x-0 bottom-[70px] z-30 flex justify-center px-40"
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -10 }} transition={{ duration: 0.45, ease: EASE }}>
+          <p className="max-w-[1500px] rounded-2xl bg-navy/88 px-8 py-3.5 text-center text-[30px] font-medium leading-snug text-white shadow-[0_20px_50px_-20px_rgba(15,41,66,0.7)] backdrop-blur">{text}</p>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function ExplainerVideo() {
   const capture = typeof window !== "undefined" && new URLSearchParams(window.location.search).has("capture");
   const [started, setStarted] = useState(!capture);
@@ -300,6 +377,9 @@ export function ExplainerVideo() {
   const [section, setSection] = useState<Section>("intro");
   const [feat, setFeat] = useState(0);
   const [phase, setPhase] = useState<ProblemPhase>("chaos");
+  const [sub, setSub] = useState<{ text: string; show: boolean }>({ text: "", show: false });
+  const [wipeKey, setWipeKey] = useState(0);
+  const lastSection = useRef<Section>("intro");
 
   useEffect(() => {
     if (!capture) return;
@@ -314,42 +394,57 @@ export function ExplainerVideo() {
     if (t0.current === null) t0.current = ms;
     const t = (ms - t0.current) / 1000;
     tSec.set(t);
-    const s = sectionAt(t);
-    setSection((cur) => (cur === s ? cur : s));
-    if (s === "problem") {
-      const ph: ProblemPhase = t < T.problem + 3 ? "chaos" : t < T.problem + 5 ? "crossed" : "question";
-      setPhase((cur) => (cur === ph ? cur : ph));
+    const { cur, section: s, feat: k } = sectionAt(t);
+    if (lastSection.current !== s) { lastSection.current = s; if (t > 0.5) setWipeKey((w) => w + 1); setSection(s); }
+    setFeat((prev) => (prev === k ? prev : k));
+    if (s === "problem" && cur.voiceDur) {
+      const rel = (t - cur.voiceAt) / cur.voiceDur;
+      const ph: ProblemPhase = rel < 0.47 ? "chaos" : rel < 0.68 ? "crossed" : "question";
+      setPhase((p) => (p === ph ? p : ph));
     }
-    if (s === "features") {
-      const k = Math.min(FEATURES.length - 1, Math.floor((t - T.features) / T.featureLen));
-      setFeat((cur) => (cur === k ? cur : k));
-    }
+    const speaking = cur.voiceDur !== null && t >= cur.voiceAt - 0.1 && t <= cur.voiceAt + cur.voiceDur + 0.25;
+    // legenda frase a frase, com tempo proporcional ao tamanho de cada frase
+    const parts = cur.text.match(/[^.?!…:]+[.?!…:]*/g)?.map((x) => x.trim()).filter(Boolean) ?? [cur.text];
+    const total = parts.reduce((a, x) => a + x.length, 0);
+    const rel = cur.voiceDur ? Math.min(0.999, Math.max(0, (t - cur.voiceAt) / cur.voiceDur)) : 0;
+    let acc = 0, chunk = parts[0];
+    for (const x of parts) { if (rel * total < acc + x.length) { chunk = x; break; } acc += x.length; chunk = x; }
+    setSub((p) => (p.text === chunk && p.show === speaking ? p : { text: chunk, show: speaking }));
   });
   const progress = useTransform(tSec, [0, VIDEO_SECONDS], [0, 1]);
+  // câmera que nunca para: leve "respiração" e deriva contínua
+  const camScale = useTransform(tSec, (v) => 1.015 + Math.sin(v * 0.35) * 0.015);
+  const camX = useTransform(tSec, (v) => Math.sin(v * 0.21) * 14);
+  const camY = useTransform(tSec, (v) => Math.cos(v * 0.17) * 10);
 
   return (
     <div className="relative overflow-hidden font-[family-name:var(--font-site)] text-navy" style={{ width: VIDEO_W, height: VIDEO_H }}>
       <Backdrop />
-      {started && (
-        <AnimatePresence>
-          {section === "intro" && <Intro key="intro" />}
-          {section === "problem" && <Problem key="problem" phase={phase} />}
-          {section === "solution" && <Solution key="solution" />}
-          {section === "features" && <Features key="features" idx={feat} />}
-          {section === "segments" && <Segments key="segments" />}
-          {section === "plans" && <Plans key="plans" />}
-          {section === "cta" && <Cta key="cta" />}
-        </AnimatePresence>
-      )}
+      <Particles />
+      <motion.div className="absolute inset-0" style={{ scale: camScale, x: camX, y: camY }}>
+        {started && (
+          <AnimatePresence>
+            {section === "intro" && <Intro key="intro" />}
+            {section === "problem" && <Problem key="problem" phase={phase} />}
+            {section === "solution" && <Solution key="solution" />}
+            {section === "features" && <Features key="features" idx={feat} />}
+            {section === "segments" && <Segments key="segments" />}
+            {section === "plans" && <Plans key="plans" />}
+            {section === "cta" && <Cta key="cta" />}
+          </AnimatePresence>
+        )}
+      </motion.div>
+      {wipeKey > 0 && <Wipe key={wipeKey} />}
+      <Subtitle text={sub.text} show={started && sub.show} />
       {/* marca d'água e progresso */}
       <AnimatePresence>
         {started && section !== "intro" && section !== "cta" && section !== "solution" && (
-          <motion.div key="wm" initial={{ opacity: 0 }} animate={{ opacity: 0.85 }} exit={{ opacity: 0 }} className="absolute right-12 top-10 flex items-center gap-3">
+          <motion.div key="wm" initial={{ opacity: 0 }} animate={{ opacity: 0.85 }} exit={{ opacity: 0 }} className="absolute right-12 top-10 z-30 flex items-center gap-3">
             <LogoMark size={40} draw={false} /><span className="font-display text-[22px] font-bold tracking-[0.14em]">NEXORA</span>
           </motion.div>
         )}
       </AnimatePresence>
-      <motion.div className="absolute bottom-0 left-0 h-[6px] w-full origin-left" style={{ scaleX: progress, background: `linear-gradient(90deg,#4aa8e0,${PINK})` }} />
+      <motion.div className="absolute bottom-0 left-0 z-30 h-[6px] w-full origin-left" style={{ scaleX: progress, background: `linear-gradient(90deg,#4aa8e0,${PINK})` }} />
     </div>
   );
 }

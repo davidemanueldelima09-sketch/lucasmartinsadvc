@@ -5,10 +5,13 @@ import { createRequire } from "node:module";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright");
 
-const [base = "http://localhost:3200", out = "nexora.mp4", secArg = "90", startArg = "0"] = process.argv.slice(2);
+const [base = "http://localhost:3200", out = "nexora.mp4", secArg = "auto", startArg = "0"] = process.argv.slice(2);
 const shotsIdx = process.argv.indexOf("--shots");
 const shots = shotsIdx > 0 ? process.argv[shotsIdx + 1].split(",").map(Number) : null;
-const FPS = 30, SECONDS = Number(secArg), START = Number(startArg);
+import { readFileSync } from "node:fs";
+const TL = JSON.parse(readFileSync(new URL("../src/components/studio/timeline.json", import.meta.url)));
+const FPS = Number(process.env.FPS ?? 60);
+const SECONDS = secArg === "auto" ? Math.ceil(TL.total * 10) / 10 : Number(secArg), START = Number(startArg);
 
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 });
@@ -31,7 +34,7 @@ if (shots) {
 }
 
 const ff = spawn("ffmpeg", ["-y", "-loglevel", "error", "-f", "image2pipe", "-framerate", String(FPS), "-i", "-",
-  "-c:v", "libx264", "-preset", "slow", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
+  "-c:v", "libx264", "-preset", "medium", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart", out], { stdio: ["pipe", "inherit", "inherit"] });
 await advanceTo(START * 1000);
 const total = SECONDS * FPS;
 const t0 = Date.now();
@@ -39,7 +42,7 @@ for (let f = 0; f < total; f++) {
   await advanceTo(START * 1000 + (f * 1000) / FPS);
   const buf = await page.screenshot({ type: "jpeg", quality: 92 });
   if (!ff.stdin.write(buf)) await new Promise((r) => ff.stdin.once("drain", r));
-  if (f % 150 === 0) console.log(`quadro ${f}/${total} · ${((Date.now() - t0) / 1000).toFixed(0)}s`);
+  if (f % (FPS * 5) === 0) console.log(`quadro ${f}/${total} · ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 }
 ff.stdin.end();
 await new Promise((r) => ff.on("close", r));
