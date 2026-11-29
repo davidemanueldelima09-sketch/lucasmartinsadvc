@@ -1,9 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { REF_COOKIE, parseRefCode, refCookieOptions } from "@/lib/referral";
 import { createServerClient } from "@supabase/ssr";
 import { orgSlugFromHost } from "@/lib/tenant";
 import { buildCsp } from "@/lib/csp";
 
-const PROTECTED = ["/app", "/admin", "/onboarding", "/checkout"];
+const PROTECTED = ["/app", "/admin", "/onboarding", "/checkout", "/parceiro"];
 
 export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
@@ -66,6 +67,10 @@ export async function proxy(request: NextRequest) {
       return NextResponse.redirect(verify);
     }
   }
+
+  // ?ref=código em qualquer página do site: guarda a indicação para o onboarding
+  const ref = parseRefCode(request.nextUrl.searchParams.get("ref"));
+  if (ref && !data.user) response.cookies.set(REF_COOKIE, ref, refCookieOptions);
 
   if (data.user && (path === "/login" || path === "/cadastro")) {
     const app = request.nextUrl.clone();

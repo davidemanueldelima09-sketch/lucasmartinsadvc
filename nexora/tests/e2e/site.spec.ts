@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/funcionalidades", "/segmentos", "/planos", "/sobre", "/contato", "/termos", "/privacidade"]) {
+for (const path of ["/", "/funcionalidades", "/segmentos", "/planos", "/sobre", "/contato", "/termos", "/privacidade", "/parceiros"]) {
   test(`página pública ${path} carrega sem erros`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));

@@ -981,6 +981,52 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"partner_commissions": {
+                  Row: {
+                    "amount": number,"base_value": number,"created_at": string,"id": string,"paid_at": string | null,"partner_user_id": string,"payment_transaction_id": string,"referral_id": string,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount": number,"base_value": number,"created_at"?: string,"id"?: string,"paid_at"?: string | null,"partner_user_id": string,"payment_transaction_id": string,"referral_id": string,"status"?: string
+                  }
+                  Update: {
+                    "amount"?: number,"base_value"?: number,"created_at"?: string,"id"?: string,"paid_at"?: string | null,"partner_user_id"?: string,"payment_transaction_id"?: string,"referral_id"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "partner_commissions_partner_user_id_fkey"
+      columns: ["partner_user_id"]
+isOneToOne: false
+      referencedRelation: "partners"
+      referencedColumns: ["user_id"]
+    },{
+      foreignKeyName: "partner_commissions_payment_transaction_id_fkey"
+      columns: ["payment_transaction_id"]
+isOneToOne: true
+      referencedRelation: "payment_transactions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "partner_commissions_referral_id_fkey"
+      columns: ["referral_id"]
+isOneToOne: false
+      referencedRelation: "referrals"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"partners": {
+                  Row: {
+                    "commission_rate": number,"created_at": string,"decided_at": string | null,"document": string,"name": string,"phone": string | null,"pix_key": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document": string,"name": string,"phone"?: string | null,"pix_key": string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document"?: string,"name"?: string,"phone"?: string | null,"pix_key"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"payment_transactions": {
                   Row: {
                     "asaas_payment_id": string,"billing_type": string | null,"created_at": string,"description": string | null,"due_date": string | null,"id": string,"invoice_url": string | null,"net_value": number | null,"organization_id": string,"paid_at": string | null,"raw_status": string,"status": string,"subscription_id": string | null,"updated_at": string,"value": number
@@ -1333,6 +1379,52 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"referral_codes": {
+                  Row: {
+                    "code": string,"created_at": string,"id": string,"kind": string,"organization_id": string | null,"owner_user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"created_at"?: string,"id"?: string,"kind": string,"organization_id"?: string | null,"owner_user_id": string
+                  }
+                  Update: {
+                    "code"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"organization_id"?: string | null,"owner_user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "referral_codes_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"referrals": {
+                  Row: {
+                    "code_id": string,"converted_at": string | null,"created_at": string,"id": string,"referred_org_id": string,"reward_status": string,"rewarded_at": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code_id": string,"converted_at"?: string | null,"created_at"?: string,"id"?: string,"referred_org_id": string,"reward_status"?: string,"rewarded_at"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "code_id"?: string,"converted_at"?: string | null,"created_at"?: string,"id"?: string,"referred_org_id"?: string,"reward_status"?: string,"rewarded_at"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "referrals_code_id_fkey"
+      columns: ["code_id"]
+isOneToOne: false
+      referencedRelation: "referral_codes"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "referrals_referred_org_id_fkey"
+      columns: ["referred_org_id"]
+isOneToOne: true
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"role_permissions": {
                   Row: {
                     "permission_key": string,"role": Database["public"]['Enums']["org_role"]
@@ -1645,7 +1737,10 @@ isOneToOne: false
                 }
           }
           Functions: {
-            "_require_permission":
+            "_new_referral_code":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"_require_permission":
 { Args: { "p_org": string,"p_perm": string }; Returns: undefined
                            },
 "accept_invitation":
@@ -1653,6 +1748,12 @@ isOneToOne: false
                            },
 "apply_inventory_count":
 { Args: { "p_count": string,"p_org": string }; Returns: number
+                           },
+"apply_partner":
+{ Args: { "p_document": string,"p_name": string,"p_phone"?: string,"p_pix": string }; Returns: undefined
+                           },
+"attach_referral":
+{ Args: { "p_code": string,"p_org": string }; Returns: boolean
                            },
 "cancel_order":
 { Args: { "p_order": string,"p_org": string }; Returns: undefined
@@ -1706,13 +1807,25 @@ isOneToOne: false
 "is_superadmin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"mfa_ok":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "monthly_cashflow":
 { Args: { "p_months"?: number,"p_org": string }; Returns: {
               "expense": number,"income": number,"month": string,"sales": number
             }[]
                            },
+"my_partner_code":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_referral_code":
+{ Args: { "p_org": string }; Returns: string
+                           },
 "next_document_number":
 { Args: { "p_kind": string,"p_org": string }; Returns: number
+                           },
+"org_can_write":
+{ Args: { "org": string }; Returns: boolean
                            },
 "org_has_module":
 { Args: { "module_key": string,"org": string }; Returns: boolean

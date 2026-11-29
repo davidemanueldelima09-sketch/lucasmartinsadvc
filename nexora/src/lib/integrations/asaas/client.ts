@@ -102,6 +102,10 @@ export class AsaasClient {
     return this.request<AsaasSubscription>("PUT", `/subscriptions/${encodeURIComponent(id)}`, input);
   }
 
+  getSubscription(id: string) {
+    return this.request<AsaasSubscription>("GET", `/subscriptions/${encodeURIComponent(id)}`);
+  }
+
   cancelSubscription(id: string) {
     return this.request<{ deleted: boolean; id: string }>("DELETE", `/subscriptions/${encodeURIComponent(id)}`);
   }
@@ -113,6 +117,11 @@ export class AsaasClient {
   // ---------------- Cobranças ----------------
   getPayment(id: string) {
     return this.request<AsaasPayment>("GET", `/payments/${encodeURIComponent(id)}`);
+  }
+
+  /** Muda o vencimento de uma cobrança ainda não paga. */
+  updatePaymentDueDate(id: string, dueDate: string) {
+    return this.request<AsaasPayment>("PUT", `/payments/${encodeURIComponent(id)}`, { dueDate });
   }
 
   /** Estorna uma cobrança paga (total). */

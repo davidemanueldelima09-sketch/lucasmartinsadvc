@@ -10,6 +10,8 @@ import { BUY_NOW_COOKIE } from "@/lib/plan-intent";
 import { isValidDocument, onlyDigits } from "@/lib/utils/document";
 import { recordAcceptance } from "@/lib/legal";
 import { isValidSlug } from "@/lib/utils/slug";
+import { createAdminClient } from "@/lib/supabase/admin";
+import { REF_COOKIE, parseRefCode } from "@/lib/referral";
 
 export type OnboardingState = { error?: string; fields?: Record<string, string> };
 
@@ -46,7 +48,14 @@ export async function createOrganization(_: OnboardingState, fd: FormData): Prom
     if (error.code === "23514") return { error: "Este endereço é reservado.", fields: { slug: "Endereço reservado" } };
     return { error: friendlyDbError(error) };
   }
-  (await cookies()).set(ORG_COOKIE, data as string, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
+  const jar = await cookies();
+  // Indicação: o banco valida tudo (auto-indicação, parceiro aprovado, empresa em avaliação)
+  const ref = parseRefCode(jar.get(REF_COOKIE)?.value);
+  if (ref) {
+    await createAdminClient().rpc("attach_referral", { p_org: data as string, p_code: ref });
+    jar.delete(REF_COOKIE);
+  }
+  jar.set(ORG_COOKIE, data as string, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
   redirect("/onboarding/modulos");
 }
 

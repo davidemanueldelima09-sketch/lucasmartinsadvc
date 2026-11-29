@@ -1,0 +1,95 @@
+-- =====================================================================
+-- Programa de indicação e parceiros: bônus, conversão, comissões e anti-burla.
+-- =====================================================================
+\set ON_ERROR_STOP on
+\o /dev/null
+begin;
+create temporary table _results (name text, ok boolean, detail text) on commit drop;
+create temporary table _ctx (k text primary key, v text) on commit drop;
+grant all on _results, _ctx to authenticated, anon;
+create or replace function pg_temp.login(p_user uuid) returns void language plpgsql as $$
+begin
+  perform set_config('request.jwt.claims', json_build_object('sub', p_user, 'role', 'authenticated')::text, true);
+  perform set_config('request.jwt.claim.sub', p_user::text, true);
+  execute 'set local role authenticated';
+end; $$;
+create or replace function pg_temp.logout() returns void language plpgsql as $$
+begin execute 'reset role'; perform set_config('request.jwt.claims', '', true); perform set_config('request.jwt.claim.sub', '', true); end; $$;
+create or replace function pg_temp.expect_denied(p_name text, p_sql text) returns void language plpgsql as $$
+begin
+  begin execute p_sql; insert into _results values (p_name, false, 'executou sem erro');
+  exception when others then insert into _results values (p_name, true, sqlerrm); end;
+end; $$;
+
+insert into auth.users (id, email, raw_user_meta_data, aud, role) values
+  ('00000000-0000-0000-0000-0000000000d1', 'indica@test.local', '{"full_name":"Quem Indica"}', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000d2', 'indicado@test.local', '{"full_name":"Indicado"}', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000d3', 'contador@test.local', '{"full_name":"Contador"}', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-0000000000d4', 'cliente-contador@test.local', '{"full_name":"Cliente do Contador"}', 'authenticated', 'authenticated');
+insert into public.legal_acceptances (user_id, document, version) select id, d, '2026-11-29' from auth.users, unnest(array['terms','privacy']) d where id::text like '00000000-0000-0000-0000-0000000000d%';
+
+-- Cliente A cria empresa e pega seu código
+select pg_temp.login('00000000-0000-0000-0000-0000000000d1');
+insert into _ctx values ('orgA', public.create_organization('Indica Ltda', 'indica-ltda', 'retail', null, '{}')::text);
+insert into _ctx select 'codeA', public.my_referral_code((select v::uuid from _ctx where k='orgA'));
+insert into _results select 'código de indicação é gerado e estável', (select public.my_referral_code((select v::uuid from _ctx where k='orgA'))) = (select v from _ctx where k='codeA'), null;
+-- auto-indicação: segunda empresa de A não vincula
+insert into _ctx values ('orgA2', public.create_organization('Indica Filial', 'indica-filial', 'retail', null, '{}')::text);
+select pg_temp.logout();
+insert into _results select 'auto-indicação é recusada', public.attach_referral((select v::uuid from _ctx where k='orgA2'), (select v from _ctx where k='codeA')) = false, null;
+
+-- B cria empresa pelo link de A
+select pg_temp.login('00000000-0000-0000-0000-0000000000d2');
+insert into _ctx values ('orgB', public.create_organization('Indicada SA', 'indicada-sa', 'retail', null, '{}')::text);
+select pg_temp.expect_denied('usuário não cria indicação pela API', format($q$select public.attach_referral(%L, %L)$q$, (select v from _ctx where k='orgB'), (select v from _ctx where k='codeA')));
+select pg_temp.expect_denied('usuário não grava na tabela de indicações', format($q$insert into public.referrals (code_id, referred_org_id) select id, %L from public.referral_codes limit 1$q$, (select v from _ctx where k='orgB')));
+select pg_temp.logout();
+insert into _results select 'indicação válida é vinculada', public.attach_referral((select v::uuid from _ctx where k='orgB'), (select v from _ctx where k='codeA')), null;
+insert into _results select 'indicado ganha 30 dias de avaliação',
+  (select trial_ends_at::date - created_at::date from public.subscriptions where organization_id = (select v::uuid from _ctx where k='orgB')) = 30, null;
+insert into _results select 'a mesma empresa não é vinculada duas vezes', public.attach_referral((select v::uuid from _ctx where k='orgB'), (select v from _ctx where k='codeA')) = false, null;
+
+-- Pagamento confirmado de B → conversão e recompensa pendente para A
+insert into public.payment_transactions (organization_id, asaas_payment_id, status, value, raw_status, paid_at)
+values ((select v::uuid from _ctx where k='orgB'), 'pay_ref_b1', 'received', 289, 'RECEIVED', now());
+insert into _results select 'pagamento converte a indicação e libera o mês grátis',
+  (select status = 'converted' and reward_status = 'pending' from public.referrals where referred_org_id = (select v::uuid from _ctx where k='orgB')), null;
+select pg_temp.login('00000000-0000-0000-0000-0000000000d1');
+insert into _results select 'quem indicou vê a indicação', (select count(*) from public.referrals) = 1, null;
+select pg_temp.logout();
+
+-- Parceiro: cadastro pendente não gera código
+select pg_temp.login('00000000-0000-0000-0000-0000000000d3');
+select public.apply_partner('Contabilidade Teste', '12345678000195', 'pix@contabil.test', '11999990000');
+select pg_temp.expect_denied('parceiro pendente não recebe link', $q$select public.my_partner_code()$q$);
+select pg_temp.expect_denied('parceiro não se aprova sozinho', $q$update public.partners set status = 'approved'$q$);
+select pg_temp.logout();
+insert into _results select 'parceiro continua pendente', (select status from public.partners where user_id = '00000000-0000-0000-0000-0000000000d3') = 'pending', null;
+update public.partners set status = 'approved', decided_at = now() where user_id = '00000000-0000-0000-0000-0000000000d3';
+select pg_temp.login('00000000-0000-0000-0000-0000000000d3');
+insert into _ctx select 'codeP', public.my_partner_code();
+select pg_temp.logout();
+
+-- Cliente do contador paga duas vezes → duas comissões de 20%; repetir o evento não duplica
+select pg_temp.login('00000000-0000-0000-0000-0000000000d4');
+insert into _ctx values ('orgC', public.create_organization('Cliente do Contador', 'cliente-contador', 'retail', null, '{}')::text);
+select pg_temp.logout();
+select public.attach_referral((select v::uuid from _ctx where k='orgC'), (select v from _ctx where k='codeP'));
+insert into public.payment_transactions (organization_id, asaas_payment_id, status, value, raw_status, paid_at) values
+  ((select v::uuid from _ctx where k='orgC'), 'pay_ref_c1', 'received', 649, 'RECEIVED', now()),
+  ((select v::uuid from _ctx where k='orgC'), 'pay_ref_c2', 'pending', 649, 'PENDING', null);
+update public.payment_transactions set status = 'confirmed', paid_at = now() where asaas_payment_id = 'pay_ref_c2';
+update public.payment_transactions set status = 'received' where asaas_payment_id = 'pay_ref_c2';
+insert into _results select 'comissão recorrente de 20% por pagamento, sem duplicar',
+  (select count(*) = 2 and sum(amount) = 259.60 from public.partner_commissions where partner_user_id = '00000000-0000-0000-0000-0000000000d3'), null;
+update public.payment_transactions set status = 'refunded' where asaas_payment_id = 'pay_ref_c2';
+insert into _results select 'estorno cancela a comissão pendente',
+  (select pc.status from public.partner_commissions pc join public.payment_transactions t on t.id = pc.payment_transaction_id where t.asaas_payment_id = 'pay_ref_c2') = 'canceled', null;
+select pg_temp.login('00000000-0000-0000-0000-0000000000d1');
+insert into _results select 'outro usuário não vê comissões do parceiro', (select count(*) from public.partner_commissions) = 0, null;
+select pg_temp.logout();
+
+\o
+select name, case when ok then 'ok' else 'FALHOU' end as resultado, detail from _results order by ok, name;
+do $$ begin if exists (select 1 from _results where not ok) then raise exception 'Testes do programa de indicação falharam'; end if; end $$;
+rollback;

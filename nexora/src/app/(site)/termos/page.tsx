@@ -26,6 +26,7 @@ export default function TermsPage() {
       <section>
         <h2>3. Avaliação gratuita</h2>
         <p>Novas empresas recebem um período de avaliação gratuita, informado na página de planos, sem cobrança e sem necessidade de cartão. Ao final, o uso continua apenas com a contratação de um plano; nada é cobrado automaticamente ao término da avaliação.</p>
+        <p>Empresas criadas pelo link de indicação de um cliente ou parceiro têm avaliação de 30 dias. Quem indicou pode receber benefícios conforme as <Link href="/parceiros#regras">regras do programa de indicação e parceiros</Link>, que fazem parte destes Termos. Benefícios obtidos com fraude, auto-indicação ou contas criadas só para isso são cancelados.</p>
       </section>
 
       <section>

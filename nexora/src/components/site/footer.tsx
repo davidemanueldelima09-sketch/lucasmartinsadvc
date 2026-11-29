@@ -6,7 +6,7 @@ import { LEGAL } from "@/lib/legal";
 
 const COLS = [
   { title: "Produto", links: [["Funcionalidades", "/funcionalidades"], ["Segmentos", "/segmentos"], ["Planos", "/planos"]] },
-  { title: "Empresa", links: [["Sobre", "/sobre"], ["Contato", "/contato"]] },
+  { title: "Empresa", links: [["Sobre", "/sobre"], ["Parceiros", "/parceiros"], ["Contato", "/contato"]] },
   { title: "Legal", links: [["Termos de uso", "/termos"], ["Privacidade e LGPD", "/privacidade"]] },
   { title: "Conta", links: [["Entrar", "/login"], ["Criar conta", "/cadastro"]] },
 ];

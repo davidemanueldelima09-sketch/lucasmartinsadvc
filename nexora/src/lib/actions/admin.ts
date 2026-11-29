@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { asaas } from "@/lib/integrations/asaas";
 import { processStoredEvent } from "@/lib/integrations/asaas/webhook";
 import { webhookEventSchema } from "@/lib/integrations/asaas/events";
 import { supabaseEventStore } from "@/lib/integrations/asaas/store";
@@ -112,4 +113,77 @@ export async function runExpiration() {
   const { data } = await createAdminClient().rpc("expire_subscriptions");
   await audit(admin.id, `Expiração de assinaturas executada (${data ?? 0} alteradas)`, "subscriptions");
   back("/admin/assinaturas");
+}
+
+// ---------------- Programa de indicação e parceiros ----------------
+
+export async function decidePartner(fd: FormData) {
+  const admin = await requireSuperadmin();
+  const userId = UUID.parse(fd.get("user_id"));
+  const status = z.enum(["approved", "rejected"]).parse(fd.get("status"));
+  const { error } = await createAdminClient().from("partners").update({ status, decided_at: new Date().toISOString() }).eq("user_id", userId);
+  if (error) back("/admin/parceiros", "Falha ao atualizar o parceiro.");
+  await audit(admin.id, `Parceiro ${status === "approved" ? "aprovado" : "recusado"}`, "partners", userId);
+  back("/admin/parceiros");
+}
+
+/** Comissão paga por fora (PIX) — aqui só registra. */
+export async function markCommissionPaid(fd: FormData) {
+  const admin = await requireSuperadmin();
+  const id = UUID.parse(fd.get("id"));
+  const { data, error } = await createAdminClient().from("partner_commissions")
+    .update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("amount").maybeSingle();
+  if (error || !data) back("/admin/parceiros", "Comissão não encontrada ou já processada.");
+  await audit(admin.id, `Comissão de parceiro marcada como paga (R$ ${data.amount})`, "partner_commissions", id);
+  back("/admin/parceiros");
+}
+
+function addOneMonth(isoDate: string) {
+  const [y, m, d] = isoDate.slice(0, 10).split("-").map(Number);
+  const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+  return new Date(Date.UTC(y, m, Math.min(d, last))).toISOString().slice(0, 10);
+}
+
+/**
+ * Concede o mês grátis a quem indicou: se a empresa paga pelo Asaas, adia em 1 mês a cobrança
+ * pendente e o próximo vencimento da assinatura; se ainda está em avaliação, estende o período em 30 dias.
+ */
+export async function grantReferralReward(fd: FormData) {
+  const admin = await requireSuperadmin();
+  const id = UUID.parse(fd.get("id"));
+  const db = createAdminClient();
+  const { data: ref } = await db.from("referrals").select("id, reward_status, referral_codes!inner(kind, organization_id)").eq("id", id).maybeSingle();
+  const orgId = ref?.referral_codes.organization_id;
+  if (!ref || ref.reward_status !== "pending" || ref.referral_codes.kind !== "customer" || !orgId) back("/admin/parceiros", "Recompensa indisponível.");
+
+  const { data: sub } = await db.from("subscriptions").select("id, status, asaas_subscription_id, trial_ends_at, current_period_end").eq("organization_id", orgId).maybeSingle();
+  if (!sub) back("/admin/parceiros", "A empresa que indicou não tem assinatura.");
+  let how: string;
+
+  if (sub.asaas_subscription_id && (sub.status === "active" || sub.status === "past_due")) {
+    const client = asaas();
+    if (!client) back("/admin/parceiros", "Integração Asaas não configurada.");
+    try {
+      const remote = await client.getSubscription(sub.asaas_subscription_id);
+      const payments = await client.listSubscriptionPayments(sub.asaas_subscription_id);
+      for (const p of payments.data.filter((p) => p.status === "PENDING" && !p.deleted)) {
+        await client.updatePaymentDueDate(p.id, addOneMonth(p.dueDate));
+      }
+      await client.updateSubscription(sub.asaas_subscription_id, { nextDueDate: addOneMonth(remote.nextDueDate) });
+    } catch {
+      back("/admin/parceiros", "O Asaas recusou a alteração. Nada foi marcado como concedido.");
+    }
+    if (sub.current_period_end) await db.from("subscriptions").update({ current_period_end: addOneMonth(sub.current_period_end) }).eq("id", sub.id);
+    how = "vencimento adiado em 1 mês no Asaas";
+  } else if (sub.status === "trialing" && sub.trial_ends_at) {
+    const plus = (v: string | null) => (v ? new Date(new Date(v).getTime() + 30 * 86_400_000).toISOString() : v);
+    await db.from("subscriptions").update({ trial_ends_at: plus(sub.trial_ends_at), current_period_end: plus(sub.current_period_end) }).eq("id", sub.id);
+    how = "avaliação estendida em 30 dias";
+  } else {
+    back("/admin/parceiros", "A empresa que indicou não está ativa: conceda quando ela reativar o plano.");
+  }
+
+  await db.from("referrals").update({ reward_status: "granted", rewarded_at: new Date().toISOString() }).eq("id", id);
+  await audit(admin.id, `Mês grátis por indicação concedido (${how})`, "referrals", id, orgId);
+  back("/admin/parceiros");
 }
