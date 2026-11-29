@@ -275,7 +275,7 @@ function QuoteToOrder({ d }: { d: number }) {
           <p className="text-[13px] text-[#7d8fa1]">Status</p>
           <p className="mt-1 text-[18px] font-semibold"><Swap at={2.4} from={<span className={pill("yellow")}>Aprovado pelo cliente</span>} to={<span className={pill("green")}>Virou o pedido #1044</span>} /></p>
           <ul className="mt-5 space-y-2.5 text-[13px]">
-            {["Itens copiados para o pedido", "Estoque reservado", "Conta a receber criada", "Cliente avisado"].map((t, i) => (
+            {["Itens copiados para o pedido", "Cliente e valores mantidos", "Pronto para confirmar", "Ao confirmar: estoque e financeiro"].map((t, i) => (
               <motion.li key={t} initial={{ opacity: 0.25 }} animate={{ opacity: 1 }} transition={{ delay: 2.6 + i * 0.3 }} className="flex items-center gap-2">
                 <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ delay: 2.6 + i * 0.3, type: "spring" }} className="grid size-5 place-items-center rounded-full bg-[#0f9f6e] text-white"><Check className="size-3" /></motion.span>{t}
               </motion.li>
@@ -381,8 +381,7 @@ function Purchase({ d }: { d: number }) {
           <p className="mt-1"><Swap at={1.8} from={<span className={pill("sky")}>Pedido enviado</span>} to={<span className={pill("green")}>Recebido</span>} /></p>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.1 }} className="mt-5 space-y-2 text-[13px]">
             <p className="flex items-center gap-2"><Boxes className="size-4 text-[#1c6ea4]" /> +190 unidades no estoque</p>
-            <p className="flex items-center gap-2"><Wallet className="size-4 text-[#1c6ea4]" /> Conta a pagar em 30 dias</p>
-            <p className="flex items-center gap-2"><Truck className="size-4 text-[#1c6ea4]" /> Fornecedor avaliado</p>
+            <p className="flex items-center gap-2"><Truck className="size-4 text-[#1c6ea4]" /> Movimentação de entrada registrada</p>
           </motion.div>
         </Card>
       </div>
@@ -568,7 +567,7 @@ export const SCENES: Scene[] = [
   { key: "painel", nav: "Painel", title: "Painel", caption: "Tudo o que importa hoje, em uma tela.", d: 6, cam: [[1.75, 470, 230], [1.75, 470, 230], FULL, FULL], Body: Dashboard },
   { key: "funil", nav: "CRM", title: "Funil de vendas", caption: "Arraste a oportunidade. O funil se atualiza.", d: 6, cam: [[1.45, 520, 330], [1.45, 820, 330], [1.2, 900, 360], FULL], Body: Funnel },
   { key: "clientes", nav: "CRM", title: "Clientes e histórico", caption: "Cada ligação, reunião e WhatsApp registrado.", d: 5, cam: [FULL, [1.5, 1040, 420], [1.5, 1040, 420]], Body: Customers },
-  { key: "vendas", nav: "Vendas", title: "Orçamento vira pedido", caption: "Um clique: itens, estoque e cobrança prontos.", d: 5, cam: [FULL, [1.35, 1000, 260], [1.35, 1000, 330]], Body: QuoteToOrder },
+  { key: "vendas", nav: "Vendas", title: "Orçamento vira pedido", caption: "Um clique: o orçamento aprovado vira pedido.", d: 5, cam: [FULL, [1.35, 1000, 260], [1.35, 1000, 330]], Body: QuoteToOrder },
   { key: "financeiro", nav: "Financeiro", title: "Financeiro e DRE", caption: "Contas a pagar e receber, resultado do mês.", d: 6, cam: [[1.4, 600, 260], [1.4, 600, 260], [1.45, 1060, 420], [1.45, 1060, 460]], Body: Finance },
   { key: "estoque", nav: "Estoque", title: "Estoque por depósito", caption: "Transferências e alertas de reposição.", d: 5, cam: [FULL, [1.4, 1040, 330], [1.4, 1040, 380]], Body: Stock },
   { key: "compras", nav: "Compras", title: "Compras", caption: "Recebeu a mercadoria? O estoque já sabe.", d: 4, cam: [FULL, [1.4, 1020, 300]], Body: Purchase },

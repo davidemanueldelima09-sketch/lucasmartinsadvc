@@ -25,7 +25,7 @@ type Feature = { reel: string; title: string; text: string; chips: string[] };
 const FEATURES: Feature[] = [
   { reel: "painel", title: "Visão geral em tempo real", text: "Faturamento, despesas, contas a receber e saldo assim que você abre o sistema.", chips: ["Indicadores do mês", "Gráfico de 12 meses", "Alertas do dia"] },
   { reel: "funil", title: "CRM e funil de vendas", text: "Acompanhe cada oportunidade e arraste entre as etapas até fechar o negócio.", chips: ["Clientes e contatos", "Histórico de conversas", "WhatsApp em 1 clique"] },
-  { reel: "vendas", title: "Orçamentos viram pedidos", text: "Cliente aprovou? Um clique: itens copiados, estoque reservado e cobrança criada.", chips: ["Orçamentos", "Pedidos", "Contratos"] },
+  { reel: "vendas", title: "Orçamentos viram pedidos", text: "Cliente aprovou? Em um clique o orçamento vira pedido. Ao confirmar, o estoque baixa e a conta a receber é criada.", chips: ["Orçamentos", "Pedidos", "Contratos"] },
   { reel: "financeiro", title: "Financeiro e DRE", text: "Contas a pagar e a receber, fluxo de caixa e o resultado real do mês.", chips: ["Lançamentos", "Centros de custo", "DRE gerencial"] },
   { reel: "estoque", title: "Estoque e compras", text: "Saldo por depósito, transferências, inventário e entrada automática ao receber compras.", chips: ["Vários depósitos", "Alerta de reposição", "Movimentações"] },
   { reel: "producao", title: "Produção", text: "Ordens de produção com ficha técnica, consumo de insumos e custo por unidade.", chips: ["Fichas técnicas", "Consumo de insumos", "Custo real"] },
