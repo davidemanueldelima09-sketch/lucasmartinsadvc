@@ -13,6 +13,9 @@ registra "nada a fazer" em uma linha no diário e encerra, sem gastar mais.
 | 🤝 **Sucesso do Cliente** | Vê pedidos de contato, empresas paradas no onboarding, testes acabando e pagamentos com problema; prepara respostas para o David | todo dia 09:13 |
 | 💼 **Vendas** | Pesquisa empresas e escritórios de contabilidade (dados públicos), prepara mensagens e links wa.me para o David enviar | terças e quintas 15:37 |
 | 💰 **Financeiro** | MRR, cobranças, comissões e repasses de parceiros, saldo e pendências do Asaas | segundas 17:29 |
+| ✍️ **Conteúdo e SEO** | Seção "Dicas de gestão" no site e 1 artigo útil por semana para trazer visitas do Google | quartas 15:07 |
+| 🎨 **Design e Experiência** | Usa o sistema como um cliente novo (celular e computador), acha o que atrapalha o cadastro e o pagamento e abre tarefas | quintas 02:37 |
+| ⚖️ **Jurídico e Conformidade** | Confere se site, posts, Termos e Privacidade batem com o que o sistema faz; aponta riscos para o advogado | dia 1º de cada mês 16:19 |
 
 ## Regras de todos os agentes (inegociáveis)
 1. Trabalhar só no branch `claude/exciting-einstein-n62o9a`; antes de editar, `git pull`; ao terminar, commit + push (em conflito: `git pull --no-rebase` e resolver, nunca forçar).
