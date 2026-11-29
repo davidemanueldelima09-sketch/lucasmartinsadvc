@@ -1,5 +1,6 @@
-import "@fontsource-variable/bricolage-grotesque/opsz.css";
-import "@fontsource/instrument-serif/400-italic.css";
+import "@fontsource-variable/sora/index.css";
+import "@fontsource-variable/fraunces/full-italic.css";
+import "@fontsource-variable/plus-jakarta-sans/index.css";
 import { SiteHeader } from "@/components/site/header";
 import { SiteFooter } from "@/components/site/footer";
 

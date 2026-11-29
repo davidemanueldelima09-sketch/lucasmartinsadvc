@@ -70,3 +70,6 @@ O dono decidiu retirar a IA (custo por uso da API). Código, rotas, telas, depen
 
 ## 2026-11-29 — Abertura cinematográfica
 A página inicial abre com `HeroFilm` (src/components/site/hero-film.tsx): título sobre um "filme" do painel feito em HTML/motion (`product-film.tsx`, canvas virtual 1280×800 escalado, sem arquivo de vídeo) que, ao rolar, endireita e dá zoom até ocupar a tela. Seções seguintes entram com `ZoomSection`. A vitrine por segmento (`HeroStudio`) virou a seção "sob medida".
+
+## 2026-11-29 — Fontes do site
+Site e login/cadastro: títulos em Sora (700), destaques em Fraunces itálico (SOFT/WONK) e texto em Plus Jakarta Sans — via @fontsource-variable, hospedadas no próprio site. O painel continua em Geist.

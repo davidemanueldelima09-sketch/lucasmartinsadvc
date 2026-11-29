@@ -114,7 +114,7 @@ export function HeroStudio({ segments, trialDays }: { segments: HeroSegment[]; t
             <span className="rounded-full bg-[#ff168d] px-2 py-0.5 text-[11px] font-semibold text-white">Sob medida</span>
             {segments.length} segmentos, um sistema
           </p>
-          <h2 className="font-display mt-7 text-[44px] font-semibold leading-[0.95] tracking-[-0.05em] text-navy sm:text-[76px] lg:text-[84px]">
+          <h2 className="font-display mt-7 text-[44px] font-bold leading-[0.95] tracking-[-0.045em] text-navy sm:text-[76px] lg:text-[84px]">
             <span className="rise-word">Gestão</span>{" "}
             <span className="rise-word" style={{ animationDelay: "70ms" }}>que veste</span>
             <br />

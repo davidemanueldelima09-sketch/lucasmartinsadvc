@@ -20,3 +20,4 @@
 - Painel: paleta azul bebê/branco/rosa, barra lateral clara, IA em azul.
 - NEXORA AI removida do produto (painel, site, superadmin, planos, banco).
 - Site: abertura cinematográfica com o painel animado ao fundo e zoom ao rolar; seções entram com zoom.
+- Site: novas fontes (Sora, Fraunces, Plus Jakarta Sans) e títulos em peso 700.

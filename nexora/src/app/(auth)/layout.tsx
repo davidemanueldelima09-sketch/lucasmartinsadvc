@@ -1,3 +1,5 @@
+import "@fontsource-variable/sora/index.css";
+import "@fontsource-variable/plus-jakarta-sans/index.css";
 import Link from "next/link";
 import { Logo } from "@/components/brand/logo";
 

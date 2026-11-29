@@ -60,7 +60,7 @@ export function HeroFilm({ trialDays }: { trialDays: number }) {
             <span className="grid size-6 place-items-center rounded-full bg-[#ff168d] text-white"><Play className="size-3 fill-current" /></span>
             Veja o NEXORA funcionando
           </motion.p>
-          <h1 className="font-display mt-6 text-balance text-[44px] font-semibold leading-[0.92] tracking-[-0.055em] text-navy sm:text-[84px] lg:text-[104px]">
+          <h1 className="font-display mt-6 text-balance text-[44px] font-bold leading-[0.95] tracking-[-0.05em] text-navy sm:text-[84px] lg:text-[104px]">
             <motion.span className="block" initial={{ opacity: 0, y: 40, filter: "blur(10px)" }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} transition={{ duration: 1, ease: EASE, delay: 0.1 }}>
               Sua empresa
             </motion.span>

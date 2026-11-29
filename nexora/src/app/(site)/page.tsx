@@ -179,7 +179,7 @@ export default async function Home() {
         <div className="pointer-events-none absolute bottom-[-40%] left-1/2 h-[460px] w-[900px] max-w-[160vw] -translate-x-1/2 rounded-[50%] bg-[#ff168d] opacity-[0.12] blur-[140px]" aria-hidden />
         <Container className="relative flex flex-col items-center py-28 text-center sm:py-36">
           <Reveal>
-            <h2 className="font-display text-hero-gradient text-balance text-[42px] font-semibold leading-[0.95] tracking-[-0.05em] sm:text-[80px]">
+            <h2 className="font-display text-hero-gradient text-balance text-[42px] font-bold leading-[0.95] tracking-[-0.045em] sm:text-[80px]">
               Teste o NEXORA completo <span className="font-serif-accent pr-2 text-[#ff168d] [-webkit-text-fill-color:#ff168d]">por {trialDays || 14} dias.</span>
             </h2>
             <p className="mx-auto mt-6 max-w-md text-[16px] text-navy/65">Sem cartão. Seus dados continuam seus se decidir não seguir.</p>
