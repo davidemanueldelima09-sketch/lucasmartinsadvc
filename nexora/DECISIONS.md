@@ -73,3 +73,6 @@ A página inicial abre com `HeroFilm` (src/components/site/hero-film.tsx): títu
 
 ## 2026-11-29 — Fontes do site
 Site e login/cadastro: títulos em Sora (700), destaques em Fraunces itálico (SOFT/WONK) e texto em Plus Jakarta Sans — via @fontsource-variable, hospedadas no próprio site. O painel continua em Geist.
+
+## 2026-11-29 — Vídeo longo na abertura
+`product-reel.tsx`: 13 cenas (~64 s) com câmera (zoom/pan), cursor, legendas e barra de progresso clicável, cobrindo painel, funil, clientes, orçamento→pedido, financeiro/DRE, estoque, compras, produção, agenda, tarefas/metas, marketing, relatórios e segurança. `HeroFilm` começa com o vídeo em tela cheia; a rolagem faz zoom-in, giro 3D com a frase, recuo do vídeo e "Tudo conectado." em zoom antes das seções.

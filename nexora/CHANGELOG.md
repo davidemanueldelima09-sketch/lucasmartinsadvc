@@ -21,3 +21,4 @@
 - NEXORA AI removida do produto (painel, site, superadmin, planos, banco).
 - Site: abertura cinematográfica com o painel animado ao fundo e zoom ao rolar; seções entram com zoom.
 - Site: novas fontes (Sora, Fraunces, Plus Jakarta Sans) e títulos em peso 700.
+- Site: abertura com vídeo do produto de ~1 min (13 cenas) em tela cheia e sequência de zoom/giro ao rolar.
