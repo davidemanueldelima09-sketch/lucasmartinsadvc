@@ -31,7 +31,7 @@ test("indicação: link → cadastro → empresa com 7 dias a mais de teste", as
   await expect(page.getByText("Nenhuma indicação ainda")).toBeVisible(); // a indicada não vê a indicação de quem a indicou
 });
 
-test("parceiro: cadastro fica pendente e, aprovado, recebe o link", async ({ page }) => {
+test("parceiro: cadastro aprovado na hora e recebe o link", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/parceiros");
   await expect(page.getByRole("heading", { name: "Regras do programa" })).toBeVisible();
@@ -46,12 +46,6 @@ test("parceiro: cadastro fica pendente e, aprovado, recebe o link", async ({ pag
   await page.fill("#pix", "pix@parceiro.test");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Quero ser parceiro" }).click();
-  await expect(page.getByText("Cadastro em análise")).toBeVisible();
-
-  const db = admin();
-  const { data: u } = await db.from("profiles").select("id").eq("email", email).single();
-  await db.from("partners").update({ status: "approved" }).eq("user_id", u!.id);
-  await page.reload();
   await expect(page.getByText("Seu link de parceiro")).toBeVisible();
   await expect(page.locator("code").first()).toContainText("/r/");
 });

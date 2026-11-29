@@ -7,7 +7,7 @@ import { Field, Input, Select } from "@/components/ui/input";
 
 export function PartnerForm({ defaults }: { defaults?: { name?: string; phone?: string } }) {
   const [state, action, pending] = useActionState<PartnerState, FormData>(applyPartner, {});
-  if (state.ok) return <p className="rounded-lg bg-success-soft px-4 py-3 text-[14px] text-success">Cadastro enviado. Avisaremos quando a parceria for aprovada.</p>;
+  if (state.ok) return <p className="rounded-lg bg-success-soft px-4 py-3 text-[14px] text-success">Cadastro aprovado! Seu link de parceiro já está disponível.</p>;
   return (
     <form action={action} className="grid gap-4 sm:grid-cols-2">
       <Field label="Nome ou razão social" htmlFor="name" required error={state.fields?.name} className="sm:col-span-2">

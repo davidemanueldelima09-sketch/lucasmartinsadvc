@@ -58,14 +58,12 @@ select pg_temp.login('00000000-0000-0000-0000-0000000000d1');
 insert into _results select 'quem indicou vê a indicação', (select count(*) from public.referrals) = 1, null;
 select pg_temp.logout();
 
--- Parceiro: cadastro pendente não gera código
+-- Parceiro: aprovado na hora, mas só recebe repasse 7 dias depois de cadastrar/trocar a chave PIX
 select pg_temp.login('00000000-0000-0000-0000-0000000000d3');
 select public.apply_partner('Contabilidade Teste', '12345678000195', 'pix@contabil.test', 'EMAIL', '11999990000');
-select pg_temp.expect_denied('parceiro pendente não recebe link', $q$select public.my_partner_code()$q$);
-select pg_temp.expect_denied('parceiro não se aprova sozinho', $q$update public.partners set status = 'approved'$q$);
+select pg_temp.expect_denied('parceiro não altera o próprio cadastro direto', $q$update public.partners set commission_rate = 0.5$q$);
 select pg_temp.logout();
-insert into _results select 'parceiro continua pendente', (select status from public.partners where user_id = '00000000-0000-0000-0000-0000000000d3') = 'pending', null;
-update public.partners set status = 'approved', decided_at = now() where user_id = '00000000-0000-0000-0000-0000000000d3';
+insert into _results select 'cadastro de parceiro é aprovado automaticamente', (select status from public.partners where user_id = '00000000-0000-0000-0000-0000000000d3') = 'approved', null;
 select pg_temp.login('00000000-0000-0000-0000-0000000000d3');
 insert into _ctx select 'codeP', public.my_partner_code();
 select pg_temp.logout();
@@ -86,6 +84,8 @@ update public.payment_transactions set status = 'refunded' where asaas_payment_i
 insert into _results select 'estorno cancela a comissão pendente',
   (select pc.status from public.partner_commissions pc join public.payment_transactions t on t.id = pc.payment_transaction_id where t.asaas_payment_id = 'pay_ref_c2') = 'canceled', null;
 -- Repasse automático (PIX)
+insert into _results select 'chave PIX recém-cadastrada não recebe repasse (7 dias)', not exists (select 1 from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, null)), null;
+update public.partners set pix_changed_at = now() - interval '8 days' where user_id = '00000000-0000-0000-0000-0000000000d3';
 insert into _results select 'comissão recente (< 30 dias) não entra no repasse', not exists (select 1 from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 30, null)), null;
 insert into _results select 'acima do limite fica para aprovação manual',
   (select over_limit and payout_id is null from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, 10)) and not exists (select 1 from public.partner_payouts where partner_user_id = '00000000-0000-0000-0000-0000000000d3'), null;
@@ -106,7 +106,15 @@ select pg_temp.expect_denied('parceiro não finaliza repasse pela API', format($
 insert into _results select 'parceiro vê os próprios repasses', (select count(*) from public.partner_payouts) = 2, null;
 select public.apply_partner('Contabilidade Teste', '12345678000195', 'outra@chave.test', 'EMAIL', '11999990000');
 select pg_temp.logout();
-insert into _results select 'trocar a chave PIX exige nova aprovação', (select status from public.partners where user_id = '00000000-0000-0000-0000-0000000000d3') = 'pending', null;
+insert into _results select 'trocar a chave PIX reinicia a espera de 7 dias', (select status = 'approved' and pix_changed_at > now() - interval '1 minute' from public.partners where user_id = '00000000-0000-0000-0000-0000000000d3'), null;
+
+-- Validação automática de transferência (webhook do Asaas)
+insert into _results select 'Asaas: aprova transferência criada pelo sistema', public.validate_partner_transfer('tra_test_1', 129.80, 'pix@contabil.test'), null;
+insert into _results select 'Asaas: não aprova a mesma transferência duas vezes', not public.validate_partner_transfer('tra_test_1', 129.80, 'pix@contabil.test'), null;
+insert into _results select 'Asaas: recusa transferência desconhecida', not public.validate_partner_transfer('tra_hacker', 5000, 'ladrao@x.test'), null;
+select pg_temp.login('00000000-0000-0000-0000-0000000000d3');
+select pg_temp.expect_denied('usuário não aprova transferência pela API', $q$select public.validate_partner_transfer('x', 1, 'y')$q$);
+select pg_temp.logout();
 
 select pg_temp.login('00000000-0000-0000-0000-0000000000d1');
 insert into _results select 'outro usuário não vê repasses do parceiro', (select count(*) from public.partner_payouts) = 0, null;

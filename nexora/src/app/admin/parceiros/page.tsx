@@ -30,13 +30,13 @@ export default async function AdminPartners() {
 
   return (
     <div className="space-y-4">
-      <PageHeader title="Parceiros e indicações" description="Aprove parceiros, registre o pagamento das comissões (PIX feito por fora) e conceda o mês grátis de quem indicou." />
+      <PageHeader title="Parceiros e indicações" description="Tudo roda sozinho: parceiros aprovados na hora, comissões pagas por PIX no dia 10 e mês grátis concedido automaticamente. Aqui você acompanha e pode intervir." />
 
       <Card className={cfg.enabled ? "border-success/40" : ""}>
         <CardBody className="flex flex-wrap items-center justify-between gap-4 pt-5">
           <div className="text-[13.5px] text-muted">
             <p className="font-medium text-foreground">Repasse automático via PIX (Asaas): {cfg.enabled ? <Badge tone="green" dot>Ligado</Badge> : <Badge dot>Desligado</Badge>}</p>
-            <p className="mt-1">Cada PIX criado pelo sistema precisa ser <strong className="text-foreground">autorizado por você no app/site do Asaas</strong> (ou libere a autorização automática nas configurações de segurança do Asaas). Transferências canceladas lá voltam a “a pagar” sozinhas.</p>
+            <p className="mt-1">Aprovação automática no Asaas: ative “validação de saque via webhook” com a URL <code>/api/webhooks/asaas-transfer</code> e o token <code>ASAAS_TRANSFER_VALIDATION_TOKEN</code> — o NEXORA aprova só os repasses que ele mesmo criou. Transferências canceladas no Asaas voltam a “a pagar” sozinhas.</p>
             <p className="mt-1">Todo dia {PAYOUT_DAY}, as comissões com {PAYOUT_HOLD_DAYS}+ dias (passado o prazo de estorno) são pagas do saldo Asaas para a chave PIX de cada parceiro. Acima de {money(cfg.max)} por parceiro, aguarda você.</p>
             {!cfg.enabled && <p className="mt-1 text-[12.5px]">Para ligar: variável <code>PARTNER_PAYOUT_ENABLED=1</code> na Vercel.</p>}
           </div>
@@ -125,7 +125,7 @@ export default async function AdminPartners() {
       </Card>
 
       <Card>
-        <CardHeader title="Mês grátis a conceder" description="Clientes cuja indicação virou pagante. Conceder adia em 1 mês a próxima cobrança no Asaas (ou estende a avaliação)." />
+        <CardHeader title="Mês grátis a conceder" description="Concedido automaticamente 8 dias após a indicada pagar (prazo de arrependimento). Use o botão só se quiser antecipar." />
         {rewards?.length ? (
           <Table>
             <THead><TR className="hover:bg-transparent"><TH>Quem indicou</TH><TH>Empresa indicada</TH><TH>Assinou em</TH><TH /></TR></THead>

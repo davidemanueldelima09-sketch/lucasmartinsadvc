@@ -25,7 +25,7 @@ export default function PartnersPage() {
       <Container className="py-16 sm:py-24">
         <div className="grid gap-4 md:grid-cols-3">
           {[
-            [Handshake, "1. Cadastre-se", "Crie sua conta e envie o cadastro de parceiro com CPF/CNPJ e chave PIX. A aprovação sai em até 2 dias úteis."],
+            [Handshake, "1. Cadastre-se", "Crie sua conta e preencha o cadastro com CPF/CNPJ e chave PIX. A aprovação é na hora e seu link aparece em seguida."],
             [Link2, "2. Compartilhe seu link", `Cada empresa que criar conta pelo seu link ganha ${R.referredExtraDays} dias a mais de teste grátis.`],
             [BadgePercent, `3. Receba ${R.partnerCommissionPct}% todo mês`, "A cada pagamento confirmado do cliente indicado, a comissão entra no seu painel e cai no seu PIX no dia 10."],
           ].map(([I, t, d]) => {
@@ -53,7 +53,7 @@ export default function PartnersPage() {
           <ul className="mt-6 space-y-4 text-[15px] leading-relaxed text-muted">
             {[
               [BadgePercent, <>Comissão de <strong className="text-foreground">{R.partnerCommissionPct}% sobre o valor de cada pagamento confirmado</strong> das empresas que criaram conta pelo seu link, enquanto a assinatura estiver ativa. Cupons e descontos reduzem a base de cálculo.</>],
-              [CalendarClock, <>Cada comissão é paga <strong className="text-foreground">automaticamente via PIX no dia 10</strong>, depois de 30 dias do pagamento do cliente (prazo para estornos), na chave informada no cadastro. Trocar a chave PIX exige nova análise. Cobranças estornadas, contestadas ou devolvidas no prazo de arrependimento cancelam a comissão correspondente.</>],
+              [CalendarClock, <>Cada comissão é paga <strong className="text-foreground">automaticamente via PIX no dia 10</strong>, depois de 30 dias do pagamento do cliente (prazo para estornos), na chave informada no cadastro. Por segurança, chave PIX nova ou trocada só recebe repasses 7 dias depois. Cobranças estornadas, contestadas ou devolvidas no prazo de arrependimento cancelam a comissão correspondente.</>],
               [Link2, <>A indicação vale para empresas <strong className="text-foreground">novas</strong>, criadas pelo seu link (o código fica guardado por 30 dias no navegador). Não vale para a sua própria empresa, empresas das quais você é membro nem empresas que já eram clientes.</>],
               [ShieldCheck, <>É proibido spam, anúncios usando a marca NEXORA como palavra-chave, promessas que o sistema não cumpre ou envio de mensagens em massa. O descumprimento encerra a parceria e cancela comissões pendentes.</>],
               [Handshake, <>A parceria não cria vínculo de emprego, sociedade ou representação. O parceiro é responsável pelos próprios tributos. As regras podem mudar com aviso prévio de 30 dias, preservadas as comissões já geradas.</>],

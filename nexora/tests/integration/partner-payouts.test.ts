@@ -46,7 +46,7 @@ beforeAll(async () => {
   const { data: u } = await db.auth.admin.createUser({ email: `parceiro-${stamp}@payout.test`, password: "SenhaForte123", email_confirm: true });
   partnerId = u.user!.id;
   const { data: owner } = await db.auth.admin.createUser({ email: `cliente-${stamp}@payout.test`, password: "SenhaForte123", email_confirm: true });
-  await db.from("partners").insert({ user_id: partnerId, name: "Contador Teste", document: "11222333000181", pix_key: "pix@parceiro.test", pix_key_type: "EMAIL", status: "approved" });
+  await db.from("partners").insert({ user_id: partnerId, name: "Contador Teste", document: "11222333000181", pix_key: "pix@parceiro.test", pix_key_type: "EMAIL", status: "approved", pix_changed_at: new Date(Date.now() - 10 * 86_400_000).toISOString() });
   const { data: code } = await db.from("referral_codes").insert({ code: `it${stamp}`.slice(0, 16), kind: "partner", owner_user_id: partnerId }).select("id").single();
   const { data: org } = await db.from("organizations").insert({ name: "Cliente Indicado", slug: `cli-${stamp}`, created_by: owner.user!.id }).select("id").single();
   orgId = org!.id;

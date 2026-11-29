@@ -1021,14 +1021,14 @@ isOneToOne: false
                   ]
                 },"partner_payouts": {
                   Row: {
-                    "amount": number,"asaas_transfer_id": string | null,"created_at": string,"error": string | null,"finished_at": string | null,"id": string,"partner_user_id": string,"pix_key": string,"pix_key_type": string,"status": string
+                    "amount": number,"asaas_transfer_id": string | null,"created_at": string,"error": string | null,"finished_at": string | null,"id": string,"partner_user_id": string,"pix_key": string,"pix_key_type": string,"status": string,"validated_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"asaas_transfer_id"?: string | null,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"partner_user_id": string,"pix_key": string,"pix_key_type": string,"status"?: string
+                    "amount": number,"asaas_transfer_id"?: string | null,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"partner_user_id": string,"pix_key": string,"pix_key_type": string,"status"?: string,"validated_at"?: string | null
                   }
                   Update: {
-                    "amount"?: number,"asaas_transfer_id"?: string | null,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"partner_user_id"?: string,"pix_key"?: string,"pix_key_type"?: string,"status"?: string
+                    "amount"?: number,"asaas_transfer_id"?: string | null,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"partner_user_id"?: string,"pix_key"?: string,"pix_key_type"?: string,"status"?: string,"validated_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1041,14 +1041,14 @@ isOneToOne: false
                   ]
                 },"partners": {
                   Row: {
-                    "commission_rate": number,"created_at": string,"decided_at": string | null,"document": string,"name": string,"phone": string | null,"pix_key": string,"pix_key_type": string | null,"status": string,"user_id": string
+                    "commission_rate": number,"created_at": string,"decided_at": string | null,"document": string,"name": string,"phone": string | null,"pix_changed_at": string,"pix_key": string,"pix_key_type": string | null,"status": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document": string,"name": string,"phone"?: string | null,"pix_key": string,"pix_key_type"?: string | null,"status"?: string,"user_id": string
+                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document": string,"name": string,"phone"?: string | null,"pix_changed_at"?: string,"pix_key": string,"pix_key_type"?: string | null,"status"?: string,"user_id": string
                   }
                   Update: {
-                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document"?: string,"name"?: string,"phone"?: string | null,"pix_key"?: string,"pix_key_type"?: string | null,"status"?: string,"user_id"?: string
+                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document"?: string,"name"?: string,"phone"?: string | null,"pix_changed_at"?: string,"pix_key"?: string,"pix_key_type"?: string | null,"status"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -1914,6 +1914,9 @@ isOneToOne: false
                            },
 "transfer_stock":
 { Args: { "p_from": string,"p_notes"?: string,"p_org": string,"p_product": string,"p_quantity": number,"p_to": string }; Returns: string
+                           },
+"validate_partner_transfer":
+{ Args: { "p_pix_key": string,"p_transfer_id": string,"p_value": number }; Returns: boolean
                            }
           }
           Enums: {

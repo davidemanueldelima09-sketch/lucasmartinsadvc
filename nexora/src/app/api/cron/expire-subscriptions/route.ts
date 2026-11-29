@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isCronAuthorized } from "@/lib/cron-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { autoGrantRewards } from "@/lib/billing/referral-rewards";
 
 /**
  * Job diário (Vercel Cron): encerra assinaturas canceladas ao fim do período
@@ -14,5 +15,7 @@ export async function GET(request: NextRequest) {
   const { data, error } = await admin.rpc("expire_subscriptions");
   if (error) return NextResponse.json({ error: "failed" }, { status: 500 });
   await admin.from("audit_logs").insert({ action: "billing", entity: "subscriptions", summary: `Cron de expiração: ${data ?? 0} assinatura(s) atualizada(s)` });
-  return NextResponse.json({ updated: data ?? 0 });
+  // Indicações: mês grátis automático para quem indicou (8 dias após a indicada pagar)
+  const rewards = await autoGrantRewards().catch(() => 0);
+  return NextResponse.json({ updated: data ?? 0, rewards });
 }

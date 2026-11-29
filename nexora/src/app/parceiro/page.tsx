@@ -34,7 +34,7 @@ export default async function PartnerPanel() {
         {partner?.status === "rejected" && (
           <p className="mb-4 flex items-center gap-2 rounded-lg bg-danger-soft px-4 py-3 text-[13.5px] text-danger"><XCircle className="size-4" /> Seu cadastro anterior não foi aprovado. Revise os dados e envie novamente.</p>
         )}
-        <Card><CardHeader title="Cadastro" description="Analisamos cada pedido em até 2 dias úteis." /><CardBody><PartnerForm defaults={{ name: partner?.name, phone: partner?.phone ?? undefined }} /></CardBody></Card>
+        <Card><CardHeader title="Cadastro" description="Aprovação na hora: seu link aparece assim que você enviar." /><CardBody><PartnerForm defaults={{ name: partner?.name, phone: partner?.phone ?? undefined }} /></CardBody></Card>
       </>
     );
   }
@@ -45,7 +45,7 @@ export default async function PartnerPanel() {
         {head}
         <Card><CardBody className="flex items-start gap-3 pt-5 text-[14px] text-muted">
           <Clock className="mt-0.5 size-5 shrink-0 text-ai" />
-          <p><strong className="text-foreground">Cadastro em análise.</strong> Assim que for aprovado, seu link de parceiro aparece aqui. Respondemos em até 2 dias úteis.</p>
+          <p><strong className="text-foreground">Cadastro em análise.</strong> Como sua parceria tinha sido encerrada, este novo pedido passa por análise manual.</p>
         </CardBody></Card>
       </>
     );
@@ -71,7 +71,7 @@ export default async function PartnerPanel() {
         <CardBody>{code ? <ShareLink link={referralLink(code)} message="Recomendo o NEXORA para a gestão da sua empresa. Pelo meu link você ganha 7 dias a mais de teste grátis:" /> : <p className="text-[13px] text-danger">Não foi possível gerar o link agora.</p>}</CardBody>
       </Card>
       <Card className="mt-4">
-        <CardHeader title="Comissões" description="Geradas a cada pagamento confirmado. Depois de 30 dias (prazo de estorno), caem na sua chave PIX no dia 10. Estornos cancelam a comissão." />
+        <CardHeader title="Comissões" description="Geradas a cada pagamento confirmado. Depois de 30 dias (prazo de estorno), caem na sua chave PIX no dia 10. Estornos cancelam a comissão. Chave PIX nova ou trocada só recebe após 7 dias." />
         {commissions?.length ? (
           <Table>
             <THead><TR className="hover:bg-transparent"><TH>Data</TH><TH>Pagamento do cliente</TH><TH>Comissão</TH><TH>Situação</TH></TR></THead>
