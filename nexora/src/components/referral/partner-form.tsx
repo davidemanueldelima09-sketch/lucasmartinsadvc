@@ -3,7 +3,7 @@ import { useActionState } from "react";
 import Link from "next/link";
 import { applyPartner, type PartnerState } from "@/lib/actions/referrals";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/input";
+import { Field, Input, Select } from "@/components/ui/input";
 
 export function PartnerForm({ defaults }: { defaults?: { name?: string; phone?: string } }) {
   const [state, action, pending] = useActionState<PartnerState, FormData>(applyPartner, {});
@@ -19,7 +19,14 @@ export function PartnerForm({ defaults }: { defaults?: { name?: string; phone?: 
       <Field label="WhatsApp" htmlFor="phone" error={state.fields?.phone}>
         <Input id="phone" name="phone" inputMode="tel" defaultValue={defaults?.phone} placeholder="(11) 99999-0000" />
       </Field>
-      <Field label="Chave PIX para receber as comissões" htmlFor="pix" required error={state.fields?.pix} className="sm:col-span-2" hint="De preferência no mesmo CPF/CNPJ informado.">
+      <Field label="Tipo da chave PIX" htmlFor="pix_type" required error={state.fields?.pix_type}>
+        <Select id="pix_type" name="pix_type" defaultValue="" required>
+          <option value="" disabled>Escolha</option>
+          <option value="CPF">CPF</option><option value="CNPJ">CNPJ</option><option value="EMAIL">E-mail</option>
+          <option value="PHONE">Celular</option><option value="EVP">Chave aleatória</option>
+        </Select>
+      </Field>
+      <Field label="Chave PIX para receber as comissões" htmlFor="pix" required error={state.fields?.pix} hint="De preferência no mesmo CPF/CNPJ informado.">
         <Input id="pix" name="pix" required maxLength={140} />
       </Field>
       <label className="flex items-start gap-2.5 text-[13px] text-muted sm:col-span-2">

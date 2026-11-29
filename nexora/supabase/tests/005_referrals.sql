@@ -60,7 +60,7 @@ select pg_temp.logout();
 
 -- Parceiro: cadastro pendente não gera código
 select pg_temp.login('00000000-0000-0000-0000-0000000000d3');
-select public.apply_partner('Contabilidade Teste', '12345678000195', 'pix@contabil.test', '11999990000');
+select public.apply_partner('Contabilidade Teste', '12345678000195', 'pix@contabil.test', 'EMAIL', '11999990000');
 select pg_temp.expect_denied('parceiro pendente não recebe link', $q$select public.my_partner_code()$q$);
 select pg_temp.expect_denied('parceiro não se aprova sozinho', $q$update public.partners set status = 'approved'$q$);
 select pg_temp.logout();
@@ -85,7 +85,31 @@ insert into _results select 'comissão recorrente de 20% por pagamento, sem dupl
 update public.payment_transactions set status = 'refunded' where asaas_payment_id = 'pay_ref_c2';
 insert into _results select 'estorno cancela a comissão pendente',
   (select pc.status from public.partner_commissions pc join public.payment_transactions t on t.id = pc.payment_transaction_id where t.asaas_payment_id = 'pay_ref_c2') = 'canceled', null;
+-- Repasse automático (PIX)
+insert into _results select 'comissão recente (< 30 dias) não entra no repasse', not exists (select 1 from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 30, null)), null;
+insert into _results select 'acima do limite fica para aprovação manual',
+  (select over_limit and payout_id is null from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, 10)) and not exists (select 1 from public.partner_payouts), null;
+insert into _ctx select 'payout', payout_id::text from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, null);
+insert into _results select 'repasse soma só comissões válidas (estornada fica fora)', (select amount from public.partner_payouts) = 129.80, null;
+insert into _results select 'repasse em andamento impede outro em paralelo', not exists (select 1 from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, null)), null;
+select public.finish_partner_payout((select v::uuid from _ctx where k='payout'), 'failed', null, 'saldo insuficiente');
+insert into _results select 'falha na transferência devolve a comissão para pendente',
+  (select count(*) from public.partner_commissions where status = 'pending' and payout_id is null and partner_user_id = '00000000-0000-0000-0000-0000000000d3') = 1, null;
+delete from _ctx where k = 'payout';
+insert into _ctx select 'payout', payout_id::text from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, null);
+select public.finish_partner_payout((select v::uuid from _ctx where k='payout'), 'sent', 'tra_test_1', null);
+insert into _results select 'transferência enviada marca a comissão como paga',
+  (select count(*) from public.partner_commissions where status = 'paid' and partner_user_id = '00000000-0000-0000-0000-0000000000d3') = 1, null;
+select pg_temp.login('00000000-0000-0000-0000-0000000000d3');
+select pg_temp.expect_denied('parceiro não dispara repasse pela API', $q$select * from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, null)$q$);
+select pg_temp.expect_denied('parceiro não finaliza repasse pela API', format($q$select public.finish_partner_payout(%L, 'sent')$q$, (select v from _ctx where k='payout')));
+insert into _results select 'parceiro vê os próprios repasses', (select count(*) from public.partner_payouts) = 2, null;
+select public.apply_partner('Contabilidade Teste', '12345678000195', 'outra@chave.test', 'EMAIL', '11999990000');
+select pg_temp.logout();
+insert into _results select 'trocar a chave PIX exige nova aprovação', (select status from public.partners where user_id = '00000000-0000-0000-0000-0000000000d3') = 'pending', null;
+
 select pg_temp.login('00000000-0000-0000-0000-0000000000d1');
+insert into _results select 'outro usuário não vê repasses do parceiro', (select count(*) from public.partner_payouts) = 0, null;
 insert into _results select 'outro usuário não vê comissões do parceiro', (select count(*) from public.partner_commissions) = 0, null;
 select pg_temp.logout();
 

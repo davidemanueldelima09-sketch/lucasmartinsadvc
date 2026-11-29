@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { timingSafeEqual } from "node:crypto";
+import { isCronAuthorized } from "@/lib/cron-auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 /**
@@ -8,11 +8,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
  * Protegido por CRON_SECRET (a Vercel envia "Authorization: Bearer <CRON_SECRET>").
  */
 export async function GET(request: NextRequest) {
-  const secret = process.env.CRON_SECRET;
-  const header = request.headers.get("authorization") ?? "";
-  const expected = `Bearer ${secret ?? ""}`;
-  const ok = Boolean(secret && secret.length >= 16) && header.length === expected.length && timingSafeEqual(Buffer.from(header), Buffer.from(expected));
-  if (!ok) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  if (!isCronAuthorized(request.headers.get("authorization"))) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
 
   const admin = createAdminClient();
   const { data, error } = await admin.rpc("expire_subscriptions");

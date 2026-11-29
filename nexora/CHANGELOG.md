@@ -28,3 +28,4 @@
 - Segurança: bloqueio no banco para assinatura vencida e módulos fora do plano, avaliação única, 2FA (TOTP), funções restritas, aceite obrigatório, senhas fortes, 0 vulnerabilidades.
 - Cobrança: botão de desistência em até 7 dias com reembolso automático.
 - Programa de indicação e parceiros: link `/r/código`, aba Indique e ganhe, painel `/parceiro`, página `/parceiros`, gestão em `/admin/parceiros`; migration 000004 (aplicada em produção); testes SQL 005 e E2E.
+- Repasse automático de comissões via PIX (Asaas), dia 10, com trava anti pagamento em dobro; migration 000005 em produção.

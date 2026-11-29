@@ -983,14 +983,14 @@ isOneToOne: false
                   ]
                 },"partner_commissions": {
                   Row: {
-                    "amount": number,"base_value": number,"created_at": string,"id": string,"paid_at": string | null,"partner_user_id": string,"payment_transaction_id": string,"referral_id": string,"status": string
+                    "amount": number,"base_value": number,"created_at": string,"id": string,"paid_at": string | null,"partner_user_id": string,"payment_transaction_id": string,"payout_id": string | null,"referral_id": string,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "amount": number,"base_value": number,"created_at"?: string,"id"?: string,"paid_at"?: string | null,"partner_user_id": string,"payment_transaction_id": string,"referral_id": string,"status"?: string
+                    "amount": number,"base_value": number,"created_at"?: string,"id"?: string,"paid_at"?: string | null,"partner_user_id": string,"payment_transaction_id": string,"payout_id"?: string | null,"referral_id": string,"status"?: string
                   }
                   Update: {
-                    "amount"?: number,"base_value"?: number,"created_at"?: string,"id"?: string,"paid_at"?: string | null,"partner_user_id"?: string,"payment_transaction_id"?: string,"referral_id"?: string,"status"?: string
+                    "amount"?: number,"base_value"?: number,"created_at"?: string,"id"?: string,"paid_at"?: string | null,"partner_user_id"?: string,"payment_transaction_id"?: string,"payout_id"?: string | null,"referral_id"?: string,"status"?: string
                   }
                   Relationships: [
                     {
@@ -1006,6 +1006,12 @@ isOneToOne: true
       referencedRelation: "payment_transactions"
       referencedColumns: ["id"]
     },{
+      foreignKeyName: "partner_commissions_payout_id_fkey"
+      columns: ["payout_id"]
+isOneToOne: false
+      referencedRelation: "partner_payouts"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "partner_commissions_referral_id_fkey"
       columns: ["referral_id"]
 isOneToOne: false
@@ -1013,16 +1019,36 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"partners": {
+                },"partner_payouts": {
                   Row: {
-                    "commission_rate": number,"created_at": string,"decided_at": string | null,"document": string,"name": string,"phone": string | null,"pix_key": string,"status": string,"user_id": string
+                    "amount": number,"asaas_transfer_id": string | null,"created_at": string,"error": string | null,"finished_at": string | null,"id": string,"partner_user_id": string,"pix_key": string,"pix_key_type": string,"status": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document": string,"name": string,"phone"?: string | null,"pix_key": string,"status"?: string,"user_id": string
+                    "amount": number,"asaas_transfer_id"?: string | null,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"partner_user_id": string,"pix_key": string,"pix_key_type": string,"status"?: string
                   }
                   Update: {
-                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document"?: string,"name"?: string,"phone"?: string | null,"pix_key"?: string,"status"?: string,"user_id"?: string
+                    "amount"?: number,"asaas_transfer_id"?: string | null,"created_at"?: string,"error"?: string | null,"finished_at"?: string | null,"id"?: string,"partner_user_id"?: string,"pix_key"?: string,"pix_key_type"?: string,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "partner_payouts_partner_user_id_fkey"
+      columns: ["partner_user_id"]
+isOneToOne: false
+      referencedRelation: "partners"
+      referencedColumns: ["user_id"]
+    }
+                  ]
+                },"partners": {
+                  Row: {
+                    "commission_rate": number,"created_at": string,"decided_at": string | null,"document": string,"name": string,"phone": string | null,"pix_key": string,"pix_key_type": string | null,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document": string,"name": string,"phone"?: string | null,"pix_key": string,"pix_key_type"?: string | null,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "commission_rate"?: number,"created_at"?: string,"decided_at"?: string | null,"document"?: string,"name"?: string,"phone"?: string | null,"pix_key"?: string,"pix_key_type"?: string | null,"status"?: string,"user_id"?: string
                   }
                   Relationships: [
                     
@@ -1750,7 +1776,7 @@ isOneToOne: false
 { Args: { "p_count": string,"p_org": string }; Returns: number
                            },
 "apply_partner":
-{ Args: { "p_document": string,"p_name": string,"p_phone"?: string,"p_pix": string }; Returns: undefined
+{ Args: { "p_document": string,"p_name": string,"p_phone"?: string,"p_pix": string,"p_pix_type": string }; Returns: undefined
                            },
 "attach_referral":
 { Args: { "p_code": string,"p_org": string }; Returns: boolean
@@ -1760,6 +1786,11 @@ isOneToOne: false
                            },
 "check_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
+                           },
+"claim_partner_payout":
+{ Args: { "p_hold_days": number,"p_max": number,"p_partner": string }; Returns: {
+              "amount": number,"over_limit": boolean,"payout_id": string
+            }[]
                            },
 "complete_onboarding":
 { Args: { "p_org": string }; Returns: undefined
@@ -1797,6 +1828,9 @@ isOneToOne: false
                            },
 "expire_subscriptions":
 { Args: Record<PropertyKey, never>; Returns: number
+                           },
+"finish_partner_payout":
+{ Args: { "p_error"?: string,"p_payout": string,"p_status": string,"p_transfer_id"?: string }; Returns: undefined
                            },
 "has_permission":
 { Args: { "org": string,"perm": string }; Returns: boolean

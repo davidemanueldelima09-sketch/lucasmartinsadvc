@@ -12,7 +12,7 @@ import { date, money } from "@/lib/utils/format";
 
 export const metadata = { title: "Painel do parceiro" };
 
-const COMMISSION = { pending: ["A pagar", "yellow"], paid: ["Paga", "green"], canceled: ["Cancelada (estorno)", "red"] } as const;
+const COMMISSION = { pending: ["A pagar", "yellow"], processing: ["Em pagamento", "neutral"], paid: ["Paga", "green"], canceled: ["Cancelada (estorno)", "red"] } as const;
 
 export default async function PartnerPanel() {
   const user = await requireUser();
@@ -71,7 +71,7 @@ export default async function PartnerPanel() {
         <CardBody>{code ? <ShareLink link={referralLink(code)} message="Recomendo o NEXORA para a gestão da sua empresa. Pelo meu link você testa 30 dias grátis:" /> : <p className="text-[13px] text-danger">Não foi possível gerar o link agora.</p>}</CardBody>
       </Card>
       <Card className="mt-4">
-        <CardHeader title="Comissões" description="Geradas a cada pagamento confirmado. Pagas via PIX até o dia 10 do mês seguinte. Estornos cancelam a comissão." />
+        <CardHeader title="Comissões" description="Geradas a cada pagamento confirmado. Depois de 30 dias (prazo de estorno), caem na sua chave PIX no dia 10. Estornos cancelam a comissão." />
         {commissions?.length ? (
           <Table>
             <THead><TR className="hover:bg-transparent"><TH>Data</TH><TH>Pagamento do cliente</TH><TH>Comissão</TH><TH>Situação</TH></TR></THead>

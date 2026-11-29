@@ -187,3 +187,25 @@ export async function grantReferralReward(fd: FormData) {
   await audit(admin.id, `Mês grátis por indicação concedido (${how})`, "referrals", id, orgId);
   back("/admin/parceiros");
 }
+
+/** Roda o repasse PIX agora (mesmas regras do agendamento mensal, mesmo com o automático desligado). */
+export async function runPayoutsNow() {
+  const admin = await requireSuperadmin();
+  const { runPartnerPayouts } = await import("@/lib/billing/partner-payouts");
+  const r = await runPartnerPayouts({ force: true });
+  await audit(admin.id, `Repasse manual de comissões: ${r.sent} enviado(s), ${r.failed} recusado(s), ${r.unknown} a conferir`, "partner_payouts");
+  if (r.skipped) back("/admin/parceiros", r.skipped);
+  if (!r.sent && !r.failed && !r.unknown) back("/admin/parceiros", r.overLimit ? "Só há repasses acima do limite: pague via PIX e marque como pagos." : "Nenhuma comissão elegível (precisa ter 30+ dias).");
+  back("/admin/parceiros", r.failed || r.unknown ? `${r.sent} enviado(s), ${r.failed} recusado(s), ${r.unknown} a conferir no Asaas.` : undefined);
+}
+
+/** Repasse sem resposta do Asaas: o superadmin confere no extrato e informa o resultado. */
+export async function resolvePayout(fd: FormData) {
+  const admin = await requireSuperadmin();
+  const id = UUID.parse(fd.get("id"));
+  const status = z.enum(["sent", "failed"]).parse(fd.get("status"));
+  const { error } = await createAdminClient().rpc("finish_partner_payout", { p_payout: id, p_status: status, p_error: status === "failed" ? "Conferido manualmente: não enviado" : undefined });
+  if (error) back("/admin/parceiros", "Repasse já finalizado.");
+  await audit(admin.id, `Repasse conferido manualmente: ${status === "sent" ? "enviado" : "não enviado"}`, "partner_payouts", id);
+  back("/admin/parceiros");
+}

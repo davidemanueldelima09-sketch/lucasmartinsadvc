@@ -85,3 +85,6 @@ Regras de assinatura, módulos por plano, avaliação única e 2FA aplicadas no 
 
 ## 2026-11-29 — Programa de indicação e parceiros
 Canal de aquisição escolhido: indicação (cliente ganha 1 mês grátis quando a indicada paga; indicada ganha 30 dias de avaliação) e contadores parceiros (20% recorrente, aprovação manual, pagamento via PIX por fora até o dia 10). Toda regra fica no banco (`attach_referral`, triggers em `payment_transactions`): anti auto-indicação, comissão única por pagamento, estorno cancela comissão pendente. Tabelas só leitura para usuários; `attach_referral` só pelo servidor (service_role) logo após o onboarding. Mês grátis concedido pelo superadmin (adia cobrança pendente e próximo vencimento no Asaas, ou estende a avaliação).
+
+## 2026-11-29 — Repasse automático de comissões (PIX via Asaas)
+Ligado a pedido do dono (`PARTNER_PAYOUT_ENABLED=1`, teto `PARTNER_PAYOUT_MAX=1000`). Cron dia 10 (`/api/cron/partner-payouts`). Só comissões com 30+ dias e pagamento ainda confirmado. Repasse travado no banco (`claim_partner_payout`) antes da transferência; a transferência nunca é repetida automaticamente (timeout = "conferir no Asaas"). Troca de chave PIX volta o parceiro para análise.

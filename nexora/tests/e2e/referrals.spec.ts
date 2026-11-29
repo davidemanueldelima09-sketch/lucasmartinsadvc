@@ -42,6 +42,7 @@ test("parceiro: cadastro fica pendente e, aprovado, recebe o link", async ({ pag
   await page.goto("/parceiro");
   await page.fill("#name", "Contabilidade Parceira");
   await page.fill("#document", "11222333000181");
+  await page.selectOption("#pix_type", "EMAIL");
   await page.fill("#pix", "pix@parceiro.test");
   await page.getByRole("checkbox").check();
   await page.getByRole("button", { name: "Quero ser parceiro" }).click();
