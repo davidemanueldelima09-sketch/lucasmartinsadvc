@@ -1,0 +1,5 @@
+# Diário da empresa
+
+Uma linha por execução: `AAAA-MM-DD HH:MM · Agente · o que fez (ou "descansou: nada a fazer")`.
+
+- 2026-11-29 19:50 · Fundação · empresa criada: 7 agentes, quadro e regras.

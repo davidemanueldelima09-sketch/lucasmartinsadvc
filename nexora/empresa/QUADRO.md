@@ -1,0 +1,37 @@
+# Quadro da NEXORA
+
+Formato: `- [ ] (prioridade P1/P2/P3) descrição — responsável`. O Diretor reorganiza todo dia.
+Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move para "Feito" com a data.
+
+## 🔥 Em andamento
+
+## 📋 A fazer — Engenharia
+- [ ] (P1) /cadastro?plano=&ciclo= deve pré-selecionar o plano escolhido no passo "Como você quer começar?" — Engenharia
+- [ ] (P2) Páginas de segmento para SEO (/segmentos/comercio, /servicos, /industria…) com o que o NEXORA faz para cada um — Engenharia
+- [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Engenharia + Marketing
+- [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
+
+## 📋 A fazer — Marketing
+- [ ] (P1) Depois do Reel interativo de 29/11: contar os comentários 1/2/3 e fazer o post especial sobre a dor mais votada — Marketing
+- [ ] (P2) Carrossel "5 erros que travam a pequena empresa" (formato que mais gera salvamentos) — Marketing
+
+## 📋 A fazer — Vendas
+- [ ] (P1) Completar contatos verificados das 16 empresas sem contato em docs/comercial/prospeccao-nexora.xlsx — Vendas
+- [ ] (P1) Lista de 30 escritórios de contabilidade (dados públicos) com mensagem de parceria pronta e link wa.me — Vendas
+
+## 📋 A fazer — Sucesso do Cliente
+- [ ] (P2) Textos prontos de boas-vindas e de "seu teste acaba amanhã" para o David enviar aos novos cadastros — Sucesso do Cliente
+
+## ⏳ Aguardando David
+- [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade
+- [ ] Conta bancária no Asaas (em análise) — necessária para sacar e para o PIX dos parceiros
+- [ ] Comprar o domínio (ex.: nexora.com.br) — Engenharia configura depois
+- [ ] Ativar respostas automáticas do direct no Meta Business Suite (textos prontos na conversa)
+- [ ] Provedor de e-mail (ex.: Resend) para e-mails automáticos de boas-vindas/convites
+- [ ] Revisão de advogado dos Termos e da Política de privacidade
+
+## ✅ Feito
+- [x] 29/11 Programa de indicação e parceiros (aprovação, comissão 20%, PIX automático, mês grátis automático)
+- [x] 29/11 Teste grátis por plano, assinar agora e painel bloqueado sem pagamento
+- [x] 29/11 Nova identidade visual e logo
+- [x] 29/11 Instagram: 60 publicações agendadas até 31/12 + Reel em motion graphics
