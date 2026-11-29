@@ -17,7 +17,7 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-export function SignupForm({ plan, cycle }: { plan?: string; cycle?: string } = {}) {
+export function SignupForm({ plan, cycle, buyNow }: { plan?: string; cycle?: string; buyNow?: boolean } = {}) {
   const [state, action, pending] = useActionState<AuthState, FormData>(signup, {});
   const { register, handleSubmit, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), mode: "onTouched", defaultValues: { terms: false } });
 
@@ -32,6 +32,7 @@ export function SignupForm({ plan, cycle }: { plan?: string; cycle?: string } = 
     if ((form.elements.namedItem("terms") as HTMLInputElement).checked) fd.set("terms", "on");
     if (plan) fd.set("plano", plan);
     if (cycle) fd.set("ciclo", cycle);
+    if (buyNow) fd.set("assinar", "1");
     startTransition(() => action(fd));
   };
 

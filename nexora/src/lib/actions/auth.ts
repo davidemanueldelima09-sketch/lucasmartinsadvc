@@ -7,7 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { superadminEmails } from "@/lib/env";
 import { cookies } from "next/headers";
-import { PLAN_INTENT_COOKIE, parsePlanIntent } from "@/lib/plan-intent";
+import { BUY_NOW_COOKIE, PLAN_INTENT_COOKIE, intentCookieOptions, parsePlanIntent } from "@/lib/plan-intent";
 
 export type AuthState = { error?: string; info?: string; fields?: Record<string, string> };
 
@@ -84,10 +84,9 @@ export async function signup(_: AuthState, fd: FormData): Promise<AuthState> {
     return { error: "Não foi possível criar a conta agora." };
   }
   if (intent) {
-    (await cookies()).set(PLAN_INTENT_COOKIE, `${intent.plan}:${intent.cycle}`, {
-      httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7,
-    });
+    (await cookies()).set(PLAN_INTENT_COOKIE, `${intent.plan}:${intent.cycle}`, intentCookieOptions);
   }
+  if (fd.get("assinar") === "1") (await cookies()).set(BUY_NOW_COOKIE, "1", intentCookieOptions);
   if (!data.session) {
     return { info: `Enviamos um link de confirmação para ${email}. Abra-o para continuar.` };
   }

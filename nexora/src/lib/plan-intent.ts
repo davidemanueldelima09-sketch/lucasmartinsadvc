@@ -21,3 +21,10 @@ export function readPlanIntentCookie(raw: string | undefined): PlanIntent | null
   const [plan, cycle] = raw.split(":");
   return parsePlanIntent(plan, cycle);
 }
+
+/** Marca que o visitante clicou em "Assinar agora": após o onboarding, abre a tela de pagamento. */
+export const BUY_NOW_COOKIE = "nx_buy_now";
+
+export const intentCookieOptions = {
+  httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7,
+};

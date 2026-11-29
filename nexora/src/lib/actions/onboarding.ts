@@ -6,6 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { ORG_COOKIE, requireOrg, requireUser } from "@/lib/auth/context";
 import { friendlyDbError } from "@/lib/errors";
+import { BUY_NOW_COOKIE } from "@/lib/plan-intent";
 import { isValidDocument, onlyDigits } from "@/lib/utils/document";
 import { isValidSlug } from "@/lib/utils/slug";
 
@@ -57,6 +58,11 @@ export async function saveModules(_: OnboardingState, fd: FormData): Promise<Onb
   if (fd.get("_onboarding") === "1") {
     const { error: e2 } = await supabase.rpc("complete_onboarding", { p_org: ctx.org.id });
     if (e2) return { error: friendlyDbError(e2) };
+    const jar = await cookies();
+    if (jar.get(BUY_NOW_COOKIE)) {
+      jar.delete(BUY_NOW_COOKIE);
+      redirect("/app/configuracoes/assinatura?ok=done");
+    }
     redirect("/app?ok=done");
   }
   redirect("/app/configuracoes/modulos?ok=updated");

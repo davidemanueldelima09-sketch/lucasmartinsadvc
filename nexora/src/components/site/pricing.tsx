@@ -68,8 +68,14 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
                 {yearly ? `${money(p.price_yearly)} cobrados por ano` : "cobrado mensalmente"}
               </p>
               <Button asChild size="lg" variant={p.highlight ? "primary" : "outline"} className="mt-6 w-full">
-                <Link href={`/cadastro?plano=${p.code}&ciclo=${yearly ? "anual" : "mensal"}`}>Testar {p.trial_days} dias grátis</Link>
+                <a href={`/assinar?plano=${p.code}&ciclo=${yearly ? "anual" : "mensal"}`}>Assinar agora</a>
               </Button>
+              <Link
+                href={`/cadastro?plano=${p.code}&ciclo=${yearly ? "anual" : "mensal"}`}
+                className={cn("mt-3 text-center text-[13.5px] font-medium underline-offset-4 hover:underline", p.highlight ? "text-white/70" : "text-muted")}
+              >
+                ou teste {p.trial_days} dias grátis
+              </Link>
               <ul className={cn("mt-7 space-y-3 border-t pt-6 text-[14px]", p.highlight ? "border-white/10" : "border-border")}>
                 {p.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5">
