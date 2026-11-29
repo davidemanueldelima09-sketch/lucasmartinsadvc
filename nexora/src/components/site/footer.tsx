@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
+import { LetterReveal } from "./site-effects";
 
 const COLS = [
   { title: "Produto", links: [["Funcionalidades", "/funcionalidades"], ["Segmentos", "/segmentos"], ["Planos", "/planos"]] },
@@ -36,9 +37,7 @@ export function SiteFooter() {
             </div>
           ))}
         </div>
-        <p className="font-display pointer-events-none mt-16 select-none text-center text-[22vw] font-semibold leading-[0.78] tracking-[-0.06em] text-white sm:text-[17vw] xl:text-[220px]" aria-hidden>
-          NEXORA
-        </p>
+        <LetterReveal text="NEXORA" className="font-display pointer-events-none mt-16 select-none text-[22vw] font-bold leading-[0.85] tracking-[-0.06em] text-white sm:text-[17vw] xl:text-[220px]" />
       </div>
       <div className="border-t border-navy/12">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-2 px-4 py-6 text-[12.5px] text-navy/55 sm:flex-row sm:items-center sm:justify-between sm:px-6">

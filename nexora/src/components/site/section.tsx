@@ -1,4 +1,5 @@
 import { cn } from "@/lib/utils/cn";
+import { MaskReveal } from "./site-effects";
 
 export function Container({ className, children }: { className?: string; children: React.ReactNode }) {
   return <div className={cn("mx-auto w-full max-w-[1240px] px-4 sm:px-6", className)}>{children}</div>;
@@ -23,9 +24,11 @@ export function Eyebrow({ children, tone = "pink", className }: { children: Reac
 /** Título de seção com tipografia display. */
 export function SectionTitle({ children, className, as: Tag = "h2" }: { children: React.ReactNode; className?: string; as?: "h1" | "h2" }) {
   return (
+    <MaskReveal>
     <Tag className={cn("font-display text-balance text-[34px] font-bold leading-[1.04] tracking-[-0.035em] sm:text-[52px]", className)}>
       {children}
     </Tag>
+    </MaskReveal>
   );
 }
 
@@ -38,7 +41,7 @@ export function PageIntro({ eyebrow, title, description, children }: { eyebrow: 
       <Container className="relative grid gap-10 pb-28 pt-14 sm:pb-40 sm:pt-20 lg:grid-cols-[1fr_auto]">
         <div>
           <Eyebrow>{eyebrow}</Eyebrow>
-          <h1 className="font-display mt-6 max-w-4xl text-balance text-[40px] font-bold leading-[0.98] tracking-[-0.04em] text-navy sm:text-[72px]">{title}</h1>
+          <MaskReveal delay={0.1}><h1 className="font-display mt-6 max-w-4xl text-balance text-[40px] font-bold leading-[0.98] tracking-[-0.04em] text-navy sm:text-[72px]">{title}</h1></MaskReveal>
           {description && <p className="mt-6 max-w-2xl text-pretty text-[16px] leading-relaxed text-navy/70 sm:text-[18px]">{description}</p>}
           {children}
         </div>

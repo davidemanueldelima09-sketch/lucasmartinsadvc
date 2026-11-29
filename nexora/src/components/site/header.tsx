@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useMotionValueEvent, useScroll } from "motion/react";
 import { ArrowRight, Menu, X } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils/cn";
@@ -20,6 +21,15 @@ export function SiteHeader() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
+  const last = useRef(0);
+  const { scrollY } = useScroll();
+  // Some ao rolar para baixo e volta ao subir.
+  useMotionValueEvent(scrollY, "change", (y) => {
+    const down = y > last.current;
+    last.current = y;
+    setHidden(down && y > 240);
+  });
 
   useEffect(() => {
     const on = () => setScrolled(window.scrollY > 12);
@@ -29,7 +39,9 @@ export function SiteHeader() {
   }, []);
 
   return (
-    <header
+    <motion.header
+      animate={{ y: hidden && !open ? "-110%" : "0%" }}
+      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
       className={cn(
         "sticky top-0 z-40 text-navy transition-[background,border-color,backdrop-filter] duration-300",
         scrolled || open ? "border-b border-navy/12 bg-[#cbe8fb]/80 backdrop-blur-xl" : "border-b border-transparent bg-[#cbe8fb]",
@@ -59,7 +71,7 @@ export function SiteHeader() {
           <Link href="/login" className="hidden rounded-full px-3.5 py-1.5 text-[13.5px] text-navy/78 transition-colors hover:text-navy sm:inline-flex">Entrar</Link>
           <Link
             href="/cadastro"
-            className="group hidden items-center gap-1.5 rounded-full bg-[#ff168d] px-4 py-1.5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#e60f7d] sm:inline-flex"
+            className="btn-shine group hidden items-center gap-1.5 rounded-full bg-[#ff168d] px-4 py-1.5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#e60f7d] sm:inline-flex"
           >
             Começar grátis
             <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
@@ -90,6 +102,6 @@ export function SiteHeader() {
           </div>
         </div>
       )}
-    </header>
+    </motion.header>
   );
 }
