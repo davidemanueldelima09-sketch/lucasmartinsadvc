@@ -31,7 +31,7 @@ const FEATURES: Feature[] = [
   { reel: "producao", title: "Produção", text: "Ordens de produção com ficha técnica, consumo de insumos e custo por unidade.", chips: ["Fichas técnicas", "Consumo de insumos", "Custo real"] },
   { reel: "agenda", title: "Serviços e agenda", text: "Ordens de serviço organizadas na semana de cada técnico.", chips: ["Ordens de serviço", "Agenda semanal", "Histórico do cliente"] },
   { reel: "equipe", title: "Equipe, tarefas e metas", text: "Distribua tarefas, acompanhe metas e organize colaboradores e departamentos.", chips: ["Tarefas", "Metas", "Colaboradores"] },
-  { reel: "relatorios", title: "Relatórios prontos", text: "Vendas, clientes e produtos em segundos — exporte para Excel, PDF ou CSV.", chips: ["Excel", "PDF", "CSV"] },
+  { reel: "relatorios", title: "Relatórios prontos", text: "Vendas, clientes, produtos e financeiro em segundos — exporte para Excel ou PDF.", chips: ["Excel", "PDF", "Filtros por período"] },
   { reel: "seguranca", title: "Segurança e LGPD", text: "Dados isolados por empresa, 5 papéis de acesso, auditoria de tudo e exportação LGPD.", chips: ["Auditoria", "Papéis e permissões", "Várias empresas"] },
 ];
 
@@ -125,29 +125,37 @@ const CHAOS = [
   { icon: Mail, t: "Boletos no e-mail", s: "Quem já pagou?", x: 600, y: 170, r: -6 },
   { icon: BookOpen, t: "3 sistemas diferentes", s: "Que não conversam", x: -40, y: 300, r: 3 },
 ];
-function Problem() {
+type ProblemPhase = "chaos" | "crossed" | "question";
+function Problem({ phase }: { phase: ProblemPhase }) {
+  const gone = phase === "question";
   return (
     <motion.div {...sectionMotion} className="absolute inset-0 flex items-center justify-center">
       {CHAOS.map((c, i) => (
         <motion.div key={c.t} className="absolute flex w-[460px] items-center gap-5 rounded-3xl bg-white p-6 shadow-[0_40px_80px_-30px_rgba(15,41,66,0.45)]"
           initial={{ x: c.x * 1.8, y: c.y * 1.8, rotate: c.r * 3, opacity: 0 }}
-          animate={{ x: [c.x * 1.8, c.x, c.x, 0], y: [c.y * 1.8, c.y, c.y, 0], rotate: [c.r * 3, c.r, c.r, 0], opacity: [0, 1, 1, 0], scale: [1, 1, 1, 0.3] }}
-          transition={{ duration: 7.2, times: [0, 0.12, 0.72, 0.9], delay: 0.3 + i * 0.25, ease: EASE }}>
+          animate={gone ? { x: 0, y: 0, rotate: 0, opacity: 0, scale: 0.3 } : { x: c.x, y: c.y, rotate: c.r, opacity: 1, scale: 1 }}
+          transition={gone ? { duration: 0.7, ease: [0.4, 0, 1, 1], delay: i * 0.05 } : { duration: 1, ease: EASE, delay: 0.2 + i * 0.22 }}>
           <span className="grid size-16 place-items-center rounded-2xl bg-[#fff0f7] text-[#c20068]"><c.icon className="size-8" /></span>
           <span><span className="block text-[28px] font-semibold text-navy">{c.t}</span><span className="block text-[22px] text-navy/60">{c.s}</span></span>
-          <motion.span className="absolute right-5 top-5 grid size-9 place-items-center rounded-full bg-[#ff168d] text-white" initial={{ scale: 0 }} animate={{ scale: [0, 1, 1, 0] }} transition={{ duration: 6.4, times: [0, 0.08, 0.8, 0.9], delay: 2.6 + i * 0.15 }}>
+          <motion.span className="absolute right-5 top-5 grid size-9 place-items-center rounded-full bg-[#ff168d] text-white" initial={{ scale: 0 }}
+            animate={{ scale: phase === "crossed" ? 1 : 0 }} transition={{ type: "spring", stiffness: 400, damping: 14, delay: phase === "crossed" ? i * 0.12 : 0 }}>
             <X className="size-5" />
           </motion.span>
         </motion.div>
       ))}
-      <motion.div className="relative z-10 text-center" initial={{ opacity: 0 }} animate={{ opacity: [0, 1, 1, 0] }} transition={{ duration: 6.8, times: [0, 0.1, 0.62, 0.7], delay: 0.2 }}>
-        <p className="font-display text-[96px] font-bold leading-[1] tracking-[-0.04em] text-navy"><Words text="Sua empresa hoje" delay={0.2} /></p>
-        <p className="mt-4 text-[38px] text-navy/60"><Words text="é assim?" delay={0.7} /></p>
-      </motion.div>
-      <motion.div className="absolute z-10 text-center" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: EASE, delay: 5.6 }}>
-        <p className="font-display text-[104px] font-bold leading-[1] tracking-[-0.045em] text-navy">E se estivesse tudo</p>
-        <p className="font-serif-accent text-[124px] leading-[1.1] text-[#ff168d]">em um só lugar?</p>
-      </motion.div>
+      <AnimatePresence mode="wait">
+        {!gone ? (
+          <motion.div key="q1" className="relative z-10 text-center" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0, scale: 0.9, transition: { duration: 0.4 } }}>
+            <p className="font-display text-[96px] font-bold leading-[1] tracking-[-0.04em] text-navy"><Words text="Sua empresa hoje" delay={0.2} /></p>
+            <p className="mt-4 text-[38px] text-navy/60"><Words text="é assim?" delay={0.7} /></p>
+          </motion.div>
+        ) : (
+          <motion.div key="q2" className="relative z-10 text-center" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.9, ease: EASE, delay: 0.3 }}>
+            <p className="font-display text-[104px] font-bold leading-[1] tracking-[-0.045em] text-navy">E se estivesse tudo</p>
+            <p className="font-serif-accent text-[124px] leading-[1.1] text-[#ff168d]">em um só lugar?</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </motion.div>
   );
 }
@@ -291,6 +299,7 @@ export function ExplainerVideo() {
   const tSec = useMotionValue(0);
   const [section, setSection] = useState<Section>("intro");
   const [feat, setFeat] = useState(0);
+  const [phase, setPhase] = useState<ProblemPhase>("chaos");
 
   useEffect(() => {
     if (!capture) return;
@@ -307,6 +316,10 @@ export function ExplainerVideo() {
     tSec.set(t);
     const s = sectionAt(t);
     setSection((cur) => (cur === s ? cur : s));
+    if (s === "problem") {
+      const ph: ProblemPhase = t < T.problem + 3 ? "chaos" : t < T.problem + 5 ? "crossed" : "question";
+      setPhase((cur) => (cur === ph ? cur : ph));
+    }
     if (s === "features") {
       const k = Math.min(FEATURES.length - 1, Math.floor((t - T.features) / T.featureLen));
       setFeat((cur) => (cur === k ? cur : k));
@@ -320,7 +333,7 @@ export function ExplainerVideo() {
       {started && (
         <AnimatePresence>
           {section === "intro" && <Intro key="intro" />}
-          {section === "problem" && <Problem key="problem" />}
+          {section === "problem" && <Problem key="problem" phase={phase} />}
           {section === "solution" && <Solution key="solution" />}
           {section === "features" && <Features key="features" idx={feat} />}
           {section === "segments" && <Segments key="segments" />}

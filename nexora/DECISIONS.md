@@ -76,3 +76,6 @@ Site e login/cadastro: títulos em Sora (700), destaques em Fraunces itálico (S
 
 ## 2026-11-29 — Vídeo longo na abertura
 `product-reel.tsx`: 13 cenas (~64 s) com câmera (zoom/pan), cursor, legendas e barra de progresso clicável, cobrindo painel, funil, clientes, orçamento→pedido, financeiro/DRE, estoque, compras, produção, agenda, tarefas/metas, marketing, relatórios e segurança. `HeroFilm` começa com o vídeo em tela cheia; a rolagem faz zoom-in, giro 3D com a frase, recuo do vídeo e "Tudo conectado." em zoom antes das seções.
+
+## 2026-11-29 — Conformidade legal
+Aceites gravados em `legal_acceptances` (documento, versão, data, IP, navegador) no cadastro e na contratação (checkbox obrigatório com resumo: renovação automática, cancelamento e arrependimento de 7 dias — art. 49 CDC, decisão de segurança jurídica). Termos e Política reescritos (LGPD, Marco Civil, CDC, Decreto 7.962/2013) com suboperadores, transferência internacional (EUA), cookies e cláusulas de operador. Dados da empresa via variáveis `NEXT_PUBLIC_LEGAL_*` (nunca inventados). Removidas afirmações sem lastro: backups/restauração testada, exportação CSV, métricas de marketing e "oportunidade vira pedido".

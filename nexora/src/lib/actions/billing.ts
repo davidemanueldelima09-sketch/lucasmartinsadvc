@@ -9,6 +9,7 @@ import { asaas, AsaasError } from "@/lib/integrations/asaas";
 import type { AsaasBillingType } from "@/lib/integrations/asaas/types";
 import { rateLimit } from "@/lib/rate-limit";
 import { isValidDocument, onlyDigits } from "@/lib/utils/document";
+import { recordAcceptance } from "@/lib/legal";
 
 export type BillingState = { error?: string; fields?: Record<string, string>; ok?: string };
 
@@ -18,6 +19,7 @@ const checkoutSchema = z.object({
   method: z.enum(["PIX", "BOLETO", "CREDIT_CARD"]),
   document: z.string().transform(onlyDigits).refine(isValidDocument, "CPF/CNPJ inválido"),
   coupon: z.string().trim().toUpperCase().max(30).optional().default(""),
+  accept: z.literal("on", { error: "Confirme que leu e aceita as condições da assinatura" }),
 });
 
 async function requireBilling(): Promise<OrgContext> {
@@ -60,6 +62,7 @@ export async function startCheckout(_: BillingState, fd: FormData): Promise<Bill
   }
   if (!(await rateLimit(`checkout:${ctx.org.id}`, 5, 600))) return { error: "Muitas tentativas de contratação. Aguarde alguns minutos." };
 
+  await recordAcceptance(ctx.user.id, ["subscription", "terms"], ctx.org.id);
   const db = createAdminClient();
   const { plan: code, cycle, method, document, coupon } = parsed.data;
   const { data: plan } = await db.from("plans").select("id, code, name, rank, price_monthly, price_yearly, is_active").eq("code", code).eq("is_active", true).maybeSingle();

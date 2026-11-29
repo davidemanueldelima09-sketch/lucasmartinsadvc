@@ -687,6 +687,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"legal_acceptances": {
+                  Row: {
+                    "accepted_at": string,"document": string,"id": string,"ip": unknown,"organization_id": string | null,"user_agent": string | null,"user_id": string,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at"?: string,"document": string,"id"?: string,"ip"?: unknown,"organization_id"?: string | null,"user_agent"?: string | null,"user_id": string,"version": string
+                  }
+                  Update: {
+                    "accepted_at"?: string,"document"?: string,"id"?: string,"ip"?: unknown,"organization_id"?: string | null,"user_agent"?: string | null,"user_id"?: string,"version"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "legal_acceptances_organization_id_fkey"
+      columns: ["organization_id"]
+isOneToOne: false
+      referencedRelation: "organizations"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"modules": {
                   Row: {
                     "category": string,"created_at": string,"description": string,"icon": string,"id": string,"is_active": boolean,"is_core": boolean,"key": string,"min_plan_rank": number,"name": string,"sort_order": number

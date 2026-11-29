@@ -213,7 +213,7 @@ function Funnel({ d }: { d: number }) {
         <p className="text-[13.5px] font-medium">Padaria Central</p><p className="mt-1 text-[12.5px] text-[#5a6d80]">R$ 12.400</p>
       </motion.div>
       <Cursor d={d} path={[[0, 300, 500], [1.4, 640, 170], [1.8, 645, 175], [3.5, 900, 260], [d, 900, 300]]} clicks={[1.6]} />
-      <Toast at={3.6} title="Oportunidade ganha" text="Padaria Central · R$ 12.400 — vira pedido em 1 clique." tone="pink" />
+      <Toast at={3.6} title="Oportunidade ganha" text="Padaria Central · R$ 12.400 — etapa atualizada no funil." tone="pink" />
     </div>
   );
 }
@@ -508,7 +508,7 @@ function Reports({ d }: { d: number }) {
       <Cursor d={d} path={[[0, 400, 450], [1.7, 960, 32], [d, 940, 120]]} clicks={[2]} />
       <motion.div initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 2.3, duration: 0.5 }} className="absolute bottom-6 right-6 flex items-center gap-3 rounded-xl border border-[#dcebf5] bg-white p-3.5 shadow-[0_20px_40px_-20px_rgba(15,41,66,0.45)]">
         <span className="grid size-9 place-items-center rounded-lg bg-[#e8f7f1] text-[#0f9f6e]"><FileSpreadsheet className="size-5" /></span>
-        <span><span className="block text-[13.5px] font-semibold">vendas-novembro.xlsx</span><span className="block text-[12px] text-[#5a6d80]">Também em PDF e CSV</span></span>
+        <span><span className="block text-[13.5px] font-semibold">vendas-novembro.xlsx</span><span className="block text-[12px] text-[#5a6d80]">Também em PDF</span></span>
       </motion.div>
     </div>
   );
@@ -548,12 +548,12 @@ function Marketing() {
     <div>
       <Title sub="Marketing" t="Campanhas" action={<Btn primary>Nova campanha</Btn>} />
       <div className="grid grid-cols-3 gap-3">
-        {[["Natal Aurora", "WhatsApp + Instagram", 1240, 18], ["Clientes inativos", "E-mail", 380, 9], ["Lançamento Blend", "Instagram", 2100, 24]].map(([n, ch, reach, conv], i) => (
+        {[["Natal Aurora", "WhatsApp", 18, "Ativa"], ["Clientes inativos", "E-mail", 9, "Ativa"], ["Lançamento Blend", "Redes sociais", 24, "Planejada"]].map(([n, ch, reach, conv], i) => (
           <Card key={n as string} delay={0.12 * i}>
             <Megaphone className="size-5 text-[#ff168d]" />
             <p className="mt-3 text-[16px] font-semibold">{n as string}</p><p className="text-[12.5px] text-[#7d8fa1]">{ch as string}</p>
-            <div className="mt-4 flex justify-between text-[13px]"><span>Alcance</span><b className="tabular-nums"><Count to={reach as number} delay={0.5 + i * 0.15} /></b></div>
-            <div className="mt-2 flex justify-between text-[13px]"><span>Vendas geradas</span><b className="tabular-nums text-[#0f9f6e]"><Count to={conv as number} delay={0.6 + i * 0.15} /></b></div>
+            <div className="mt-4 flex justify-between text-[13px]"><span>Situação</span><b>{conv as string}</b></div>
+            <div className="mt-2 flex justify-between text-[13px]"><span>Clientes vindos da campanha</span><b className="tabular-nums text-[#0f9f6e]"><Count to={reach as number} delay={0.6 + i * 0.15} /></b></div>
           </Card>
         ))}
       </div>
@@ -575,8 +575,8 @@ export const SCENES: Scene[] = [
   { key: "producao", nav: "Produção", title: "Produção", caption: "Ficha técnica, consumo de insumos e custo real.", d: 4.5, cam: [[1.35, 560, 300], FULL], Body: Production },
   { key: "agenda", nav: "Serviços", title: "Agenda de serviços", caption: "Ordens de serviço organizadas na semana.", d: 5, cam: [[1.5, 420, 380], [1.5, 900, 380], FULL], Body: Agenda },
   { key: "equipe", nav: "Tarefas", title: "Tarefas e metas", caption: "Equipe alinhada, metas acompanhadas.", d: 4.5, cam: [FULL, [1.45, 1040, 330]], Body: Team },
-  { key: "marketing", nav: "Marketing", title: "Campanhas", caption: "Quem foi alcançado e quanto vendeu.", d: 4, cam: [[1.3, 640, 330], FULL], Body: Marketing },
-  { key: "relatorios", nav: "Relatórios", title: "Relatórios", caption: "Exporte para Excel, PDF ou CSV.", d: 4.5, cam: [FULL, [1.3, 900, 300], FULL], Body: Reports },
+  { key: "marketing", nav: "Marketing", title: "Campanhas", caption: "Campanhas e os clientes que vieram de cada uma.", d: 4, cam: [[1.3, 640, 330], FULL], Body: Marketing },
+  { key: "relatorios", nav: "Relatórios", title: "Relatórios", caption: "Exporte para Excel ou PDF.", d: 4.5, cam: [FULL, [1.3, 900, 300], FULL], Body: Reports },
   { key: "seguranca", nav: "Painel", title: "Segurança e várias empresas", caption: "Auditoria, papéis e dados isolados.", d: 5, cam: [[1.35, 560, 330], [1.4, 1040, 380], FULL], Body: Security },
 ];
 export const REEL_DURATION = SCENES.reduce((a, s) => a + s.d, 0);

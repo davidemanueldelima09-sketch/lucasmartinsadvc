@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { LetterReveal } from "./site-effects";
+import { LEGAL } from "@/lib/legal";
 
 const COLS = [
   { title: "Produto", links: [["Funcionalidades", "/funcionalidades"], ["Segmentos", "/segmentos"], ["Planos", "/planos"]] },
@@ -41,7 +42,7 @@ export function SiteFooter() {
       </div>
       <div className="border-t border-navy/12">
         <div className="mx-auto flex max-w-[1240px] flex-col gap-2 px-4 py-6 text-[12.5px] text-navy/55 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <p>© {new Date().getFullYear()} NEXORA. Todos os direitos reservados.</p>
+          <p>© {new Date().getFullYear()} {LEGAL.companyName || "NEXORA"}{LEGAL.cnpj ? ` · CNPJ ${LEGAL.cnpj}` : ""}{LEGAL.address ? ` · ${LEGAL.address}` : ""}{LEGAL.email ? ` · ${LEGAL.email}` : ""}. Todos os direitos reservados.</p>
           <p className="flex items-center gap-2"><span className="size-1.5 rounded-full bg-[#ff168d]" /> Dados com isolamento por empresa e criptografia</p>
         </div>
       </div>

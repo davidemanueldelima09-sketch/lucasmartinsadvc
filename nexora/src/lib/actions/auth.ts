@@ -7,6 +7,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { superadminEmails } from "@/lib/env";
 import { cookies } from "next/headers";
+import { recordAcceptance } from "@/lib/legal";
 import { BUY_NOW_COOKIE, PLAN_INTENT_COOKIE, intentCookieOptions, parsePlanIntent } from "@/lib/plan-intent";
 
 export type AuthState = { error?: string; info?: string; fields?: Record<string, string> };
@@ -83,6 +84,7 @@ export async function signup(_: AuthState, fd: FormData): Promise<AuthState> {
     if (error.code === "weak_password") return { error: "Senha fraca. Use uma combinação mais forte." };
     return { error: "Não foi possível criar a conta agora." };
   }
+  if (data.user) await recordAcceptance(data.user.id, ["terms", "privacy"]);
   if (intent) {
     (await cookies()).set(PLAN_INTENT_COOKIE, `${intent.plan}:${intent.cycle}`, intentCookieOptions);
   }
