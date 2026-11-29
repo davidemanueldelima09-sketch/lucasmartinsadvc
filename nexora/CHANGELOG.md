@@ -1,0 +1,26 @@
+# CHANGELOG — NEXORA
+
+## [0.1.0] — 2026-11-28
+### Adicionado
+- Banco multi-tenant (7 migrations): RLS em todas as tabelas, RBAC por papel, FKs compostas, auditoria, RPCs transacionais, dados de referência (planos Start/Pro/Business, 23 módulos, 11 segmentos, recomendações).
+- Autenticação Supabase com rate limit; onboarding por segmento; subdomínios por empresa; troca de empresa.
+- Design system (tokens claro/escuro, componentes), shell do painel, site institucional completo.
+- Motor de recursos genérico e módulos CRM, Vendas, Financeiro (DRE), Estoque, Compras, Produção, Serviços, Pessoas, Tarefas, Marketing, Relatórios (XLSX/PDF).
+- Configurações: empresa, módulos por plano, usuários/convites/papéis, auditoria, perfil.
+- Asaas: assinaturas, checkout hospedado, webhook idempotente, cupons, upgrade/downgrade/cancelamento.
+- Superadmin com métricas SaaS (MRR, ARR, churn, inadimplência, consumo de IA).
+- NEXORA AI (chat com ferramentas somente leitura e cota por plano).
+- Testes: 29 asserções SQL, 70 unitários. Documentação, skills do projeto, `.mcp.json`, CI.
+### Corrigido
+- Inserção com campos vazios anulando defaults do banco; perda de valores do formulário após erro.
+
+## 2026-11-29
+- Site: botão "Assinar agora" nos planos (cadastro → onboarding → pagamento).
+- Site: paleta azul bebê/branco/rosa; nova abertura interativa por segmento (sem 3D); novas aberturas das páginas internas.
+- Painel: paleta azul bebê/branco/rosa, barra lateral clara, IA em azul.
+- NEXORA AI removida do produto (painel, site, superadmin, planos, banco).
+- Site: abertura cinematográfica com o painel animado ao fundo e zoom ao rolar; seções entram com zoom.
+- Site: novas fontes (Sora, Fraunces, Plus Jakarta Sans) e títulos em peso 700.
+- Site: abertura com vídeo do produto de ~1 min (13 cenas) em tela cheia e sequência de zoom/giro ao rolar.
+- Site: barra de progresso, cabeçalho que some ao descer, títulos com máscara, brilho que segue o mouse, faixas de módulos com velocidade da rolagem, bolhas em parallax, botões com brilho, borda animada no plano em destaque, letreiro do rodapé letra a letra e transição entre páginas.
+- Painel: transição entre telas, blocos e linhas entrando em sequência, números dos indicadores animados, menu com marcador deslizante, diálogos com zoom, botões com aperto e brilho, sino que balança com novidades e estados vazios flutuando.

@@ -1,0 +1,24 @@
+import { expect, test } from "@playwright/test";
+
+for (const path of ["/", "/funcionalidades", "/segmentos", "/planos", "/sobre", "/contato", "/termos", "/privacidade"]) {
+  test(`página pública ${path} carrega sem erros`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    const res = await page.goto(path);
+    expect(res?.status()).toBe(200);
+    await expect(page.locator("h1").first()).toBeVisible();
+    expect(errors).toEqual([]);
+  });
+}
+
+test("planos vêm do banco de dados", async ({ page }) => {
+  await page.goto("/planos");
+  for (const plan of ["Start", "Pro", "Business"]) await expect(page.getByText(plan, { exact: true }).first()).toBeVisible();
+});
+
+test("sem rolagem horizontal no celular", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("/");
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
+});

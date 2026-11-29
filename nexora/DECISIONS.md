@@ -1,0 +1,78 @@
+# DECISIONS — registro de decisões arquiteturais (ADR)
+
+## ADR-001 Next.js 16 com `proxy.ts`
+- **Contexto/Problema:** SaaS com SSR, server actions e subdomínios; versão atual do Next é 16.
+- **Alternativas:** Next 15 (APIs conhecidas, porém em manutenção); SPA + API separada.
+- **Decisão:** Next 16.4 App Router; `src/proxy.ts` (substitui `middleware`, que está deprecado).
+- **Justificativa:** versão estável corrente, React 19.3, Turbopack padrão.
+- **Consequências:** APIs de request assíncronas (`await params/cookies/headers`); consultar `node_modules/next/dist/docs`.
+
+## ADR-002 RLS + `has_permission` como fonte da verdade
+- **Problema:** isolamento absoluto entre milhares de empresas na mesma base.
+- **Alternativas:** schema por tenant; banco por tenant; filtro só na aplicação.
+- **Decisão:** tabela compartilhada com `organization_id` + RLS em 100% das tabelas; políticas chamam `has_permission(org, 'area.acao')` (security definer, estável).
+- **Justificativa:** escala para milhares de tenants sem migrações N×; erro na aplicação não vaza dados.
+- **Consequências:** toda tabela nova precisa de políticas + teste SQL; custo de função por linha (mitigado por índices).
+
+## ADR-003 FKs compostas contra IDOR
+- **Problema:** RLS filtra leitura, mas um insert poderia apontar para id de outro tenant.
+- **Decisão:** `unique (organization_id, id)` nos pais e FKs `(organization_id, fk_id)`; `ON DELETE SET NULL (col)` (PG15+).
+- **Consequências:** referências cruzadas falham com 23503; testado em `supabase/tests/001`.
+
+## ADR-004 RPC `SECURITY DEFINER` com checagem explícita para operações multi-tabela
+- **Problema:** confirmar pedido mexe em pedidos, itens, estoque, financeiro e cliente de forma atômica, com permissões diferentes por tabela.
+- **Alternativas:** várias chamadas da aplicação (não atômico); `SECURITY INVOKER` (exigiria finance.write para vender).
+- **Decisão:** funções definer com `_require_permission(org, perm)` na primeira linha, `search_path=''`, `revoke from public`.
+- **Consequências:** regra de negócio no banco, testável em SQL; cuidado redobrado em code review.
+
+## ADR-005 Motor de recursos genérico
+- **Problema:** ~30 cadastros com o mesmo padrão (lista, busca, formulário, validação).
+- **Decisão:** registro declarativo (`src/lib/resources/registry.ts`) gerando lista, formulário e schema Zod.
+- **Consequências:** novo cadastro = uma entrada; telas complexas (documentos com itens) continuam dedicadas.
+
+## ADR-006 Dados de referência em migrations
+- **Decisão:** permissões, papéis, planos, módulos, segmentos e recomendações em `..._reference_data.sql` (não em `seed.sql`).
+- **Justificativa:** são necessários em produção e versionados com o schema.
+
+## ADR-007 Webhook Asaas persist-first + idempotência por id do evento
+- **Decisão:** validar `asaas-access-token` (timing-safe) → inserir em `asaas_webhook_events` (`event_id` único) → processar → marcar `processed/failed/ignored`. Duplicado → 200 sem reprocessar. Falha ao persistir → 500 (Asaas reenvia). Falha ao processar → 200 + evento `failed`, reprocessável no superadmin.
+- **Consequências:** nenhum evento perdido; reprocessamento seguro.
+
+## ADR-008 Checkout hospedado do Asaas
+- **Decisão:** cobrança via assinatura Asaas e `invoiceUrl` hospedado; o NEXORA nunca recebe dados de cartão.
+- **Justificativa:** reduz escopo PCI. **Consequência:** experiência de pagamento sai do domínio.
+
+## ADR-009 IA somente leitura com allowlist de ferramentas
+- **Decisão:** 8 ferramentas TypeScript fixas, inputs Zod, consultas com o cliente RLS do usuário filtrando `organization_id`; sem SQL gerado; mensagens/uso gravados com service role **após** verificar dono da conversa e organização.
+- **Consequências:** perguntas fora das ferramentas são recusadas; texto do banco tratado como dado (anti prompt-injection).
+
+## ADR-010 Rate limiting no Postgres
+- **Alternativas:** Redis/Upstash; memória do processo.
+- **Decisão:** `check_rate_limit(key, max, window)` com janela fixa em tabela — funciona entre instâncias serverless sem infra extra.
+- **Consequências:** falha fechada em rotas sensíveis; limpeza oportunista. Reavaliar Redis em alto volume.
+
+## ADR-011 Trial no plano Pro sem cartão
+- **Decisão:** `create_organization` cria assinatura `trialing` no plano `pro` por `trial_days` (14).
+- **Consequências:** job diário `expire_subscriptions()` via Vercel Cron (`/api/cron/expire-subscriptions`, protegido por `CRON_SECRET`).
+
+## ADR-012 Gating de módulos por rank do plano
+- **Decisão:** `modules.min_plan_rank` × `plans.rank`; validado em `set_organization_modules` (RPC) e na UI; RLS por permissão, módulo verificado na aplicação (`requireModule`).
+- **Consequências:** downgrade desativa módulos fora do plano (sem apagar dados).
+
+## 2026-11-29 — Site público em azul bebê, branco e rosa
+A pedido do dono, o site público e as telas de login/cadastro trocaram o preto por azul bebê (`.site-sky`, `.site-sky-flat`, tokens `sky-*` e texto `navy` em `globals.css`). Roxo e amarelo saem do site (IA vira azul `#1c6ea4`/`#4aa8e0` via variáveis sob `.site-root`). O painel `/app` mantém preto/branco/rosa; a prévia do produto no site continua fiel ao painel.
+
+## 2026-11-29 — Nova abertura do site (sem 3D) e painel em azul bebê
+O "N" 3D (three/R3F) foi removido junto com as dependências. A abertura da página inicial virou uma vitrine interativa (`src/components/site/hero-studio.tsx`): o visitante escolhe o segmento e os cartões mostram os módulos essenciais/recomendados reais do banco, um feed e uma pergunta à IA (exemplos ilustrativos, rotulados). As páginas internas usam `PageIntro` com selo girando e a palavra-chave gigante em contorno. O painel adotou a mesma paleta: tokens neutros azulados, barra lateral azul bebê, IA em azul, texto azul-marinho; modo escuro em azul-marinho.
+
+## 2026-11-29 — NEXORA AI removida
+O dono decidiu retirar a IA (custo por uso da API). Código, rotas, telas, dependência `@anthropic-ai/sdk`, skill `nexora-ai` e textos do site/planos removidos; migration `20261129000001_remove_ai.sql` remove o módulo, a permissão `ai.use` e os textos de plano. Tabelas `ai_*` e colunas `plans.ai_messages_month` / `organization_settings.ai_enabled` mantidas sem uso (dados antigos/LGPD).
+
+## 2026-11-29 — Abertura cinematográfica
+A página inicial abre com `HeroFilm` (src/components/site/hero-film.tsx): título sobre um "filme" do painel feito em HTML/motion (`product-film.tsx`, canvas virtual 1280×800 escalado, sem arquivo de vídeo) que, ao rolar, endireita e dá zoom até ocupar a tela. Seções seguintes entram com `ZoomSection`. A vitrine por segmento (`HeroStudio`) virou a seção "sob medida".
+
+## 2026-11-29 — Fontes do site
+Site e login/cadastro: títulos em Sora (700), destaques em Fraunces itálico (SOFT/WONK) e texto em Plus Jakarta Sans — via @fontsource-variable, hospedadas no próprio site. O painel continua em Geist.
+
+## 2026-11-29 — Vídeo longo na abertura
+`product-reel.tsx`: 13 cenas (~64 s) com câmera (zoom/pan), cursor, legendas e barra de progresso clicável, cobrindo painel, funil, clientes, orçamento→pedido, financeiro/DRE, estoque, compras, produção, agenda, tarefas/metas, marketing, relatórios e segurança. `HeroFilm` começa com o vídeo em tela cheia; a rolagem faz zoom-in, giro 3D com a frase, recuo do vídeo e "Tudo conectado." em zoom antes das seções.
