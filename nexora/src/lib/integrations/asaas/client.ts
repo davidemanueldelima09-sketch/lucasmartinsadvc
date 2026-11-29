@@ -115,6 +115,11 @@ export class AsaasClient {
     return this.request<AsaasPayment>("GET", `/payments/${encodeURIComponent(id)}`);
   }
 
+  /** Estorna uma cobrança paga (total). */
+  refundPayment(id: string, description: string) {
+    return this.request<AsaasPayment>("POST", `/payments/${encodeURIComponent(id)}/refund`, { description });
+  }
+
   getPixQrCode(paymentId: string) {
     return this.request<AsaasPixQrCode>("GET", `/payments/${encodeURIComponent(paymentId)}/pixQrCode`);
   }

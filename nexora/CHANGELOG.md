@@ -25,3 +25,5 @@
 - Site: barra de progresso, cabeçalho que some ao descer, títulos com máscara, brilho que segue o mouse, faixas de módulos com velocidade da rolagem, bolhas em parallax, botões com brilho, borda animada no plano em destaque, letreiro do rodapé letra a letra e transição entre páginas.
 - Painel: transição entre telas, blocos e linhas entrando em sequência, números dos indicadores animados, menu com marcador deslizante, diálogos com zoom, botões com aperto e brilho, sino que balança com novidades e estados vazios flutuando.
 - Legal: prova de aceite, termos/privacidade completos, aviso de cookies, dados da empresa no rodapé, declaração de maioridade e correção de afirmações de marketing.
+- Segurança: bloqueio no banco para assinatura vencida e módulos fora do plano, avaliação única, 2FA (TOTP), funções restritas, aceite obrigatório, senhas fortes, 0 vulnerabilidades.
+- Cobrança: botão de desistência em até 7 dias com reembolso automático.

@@ -8,7 +8,8 @@ import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Table, TBody, TD, TH, THead, TR } from "@/components/ui/table";
 import { ConfirmButton } from "@/components/resource/delete-button";
-import { cancelSubscription } from "@/lib/actions/billing";
+import { cancelSubscription, withdrawSubscription } from "@/lib/actions/billing";
+import { withdrawalEligibility } from "@/lib/billing/withdrawal";
 import { date, money } from "@/lib/utils/format";
 import { PlanPicker } from "./plan-picker";
 import { cookies } from "next/headers";
@@ -49,6 +50,7 @@ export default async function BillingPage() {
   const paid = Boolean(sub?.asaas_subscription_id && (sub.status === "active" || sub.status === "past_due"));
   const live = sub && ["trialing", "pending", "active", "past_due"].includes(sub.status);
   const pendingTx = txs?.find((t) => t.status === "pending" || t.status === "overdue");
+  const withdrawal = canManage ? await withdrawalEligibility(ctx.org.id) : null;
 
   return (
     <div className="space-y-6">
@@ -88,6 +90,21 @@ export default async function BillingPage() {
                 <span><strong>Cobrança {pendingTx.status === "overdue" ? "vencida" : "em aberto"}</strong> de {money(pendingTx.value)} — pague por PIX, boleto ou cartão na página segura do Asaas.</span>
                 <ExternalLink className="size-4 shrink-0" />
               </a>
+            )}
+            {withdrawal && (
+              <div className="mt-5 flex flex-col gap-3 rounded-lg border border-border bg-surface-2 p-4 text-[13px] sm:flex-row sm:items-center sm:justify-between">
+                <p className="text-muted"><strong className="text-foreground">Direito de arrependimento:</strong> até {date(withdrawal.deadline)} você pode desistir e receber de volta {money(Number(withdrawal.value))}.</p>
+                <ConfirmButton
+                  action={withdrawSubscription}
+                  hidden={{}}
+                  label="Desistir e receber reembolso"
+                  title="Desistir da assinatura?"
+                  description={`Estornamos ${money(Number(withdrawal.value))} pelo Asaas (o prazo de devolução depende da forma de pagamento) e a assinatura é cancelada agora. Seus dados continuam disponíveis para exportação.`}
+                  confirmLabel="Confirmar desistência"
+                  triggerVariant="outline"
+                  icon={null}
+                />
+              </div>
             )}
             {canManage && live && !sub?.cancel_at_period_end && (
               <div className="mt-5 flex justify-end border-t border-border pt-4">

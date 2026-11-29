@@ -79,3 +79,6 @@ Site e login/cadastro: títulos em Sora (700), destaques em Fraunces itálico (S
 
 ## 2026-11-29 — Conformidade legal
 Aceites gravados em `legal_acceptances` (documento, versão, data, IP, navegador) no cadastro e na contratação (checkbox obrigatório com resumo: renovação automática, cancelamento e arrependimento de 7 dias — art. 49 CDC, decisão de segurança jurídica). Termos e Política reescritos (LGPD, Marco Civil, CDC, Decreto 7.962/2013) com suboperadores, transferência internacional (EUA), cookies e cláusulas de operador. Dados da empresa via variáveis `NEXT_PUBLIC_LEGAL_*` (nunca inventados). Removidas afirmações sem lastro: backups/restauração testada, exportação CSV, métricas de marketing e "oportunidade vira pedido".
+
+## 2026-11-29 — Segurança anti-burla e arrependimento automático
+Regras de assinatura, módulos por plano, avaliação única e 2FA aplicadas no banco (não só na interface). Desistência em 7 dias com estorno automático via Asaas (botão em Plano e cobrança, `withdrawSubscription`), elegível só para o primeiro pagamento da empresa.
