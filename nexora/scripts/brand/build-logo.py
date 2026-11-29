@@ -30,13 +30,12 @@ def path(name, dx, base, scale):
 # ---------- Símbolo (512×512) ----------
 def symbol_inner(bg=NAVY, stem=WHITE, rounded=True, size=512):
     r = 118 if rounded else 0
-    return f'''<defs><linearGradient id="nx-flow" x1="150" y1="150" x2="362" y2="362" gradientUnits="userSpaceOnUse">
-<stop offset="0" stop-color="{SKY}"/><stop offset="1" stop-color="{PINK}"/></linearGradient></defs>
-<rect width="512" height="512" rx="{r}" fill="{bg}"/>
-<path d="M150 150 L362 362" stroke="url(#nx-flow)" stroke-width="58" stroke-linecap="round"/>
-<path d="M150 362 V150" stroke="{stem}" stroke-width="58" stroke-linecap="round"/>
-<path d="M362 362 V150" stroke="{stem}" stroke-width="58" stroke-linecap="round"/>
-<circle cx="362" cy="150" r="46" fill="{PINK}"/>'''
+    # N num traço só, ligando dois pontos: início azul bebê (embaixo à esquerda) e destino rosa (no alto à direita)
+    start_dot = SKY if stem == WHITE else "#2F8FD0"
+    return f'''<rect width="512" height="512" rx="{r}" fill="{bg}"/>
+<path d="M150 362 V150 L362 362 V150" fill="none" stroke="{stem}" stroke-width="56" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="150" cy="362" r="44" fill="{start_dot}"/>
+<circle cx="362" cy="150" r="44" fill="{PINK}"/>'''
 
 def symbol_svg(**kw):
     return f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">{symbol_inner(**kw)}</svg>'

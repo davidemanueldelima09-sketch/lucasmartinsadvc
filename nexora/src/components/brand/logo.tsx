@@ -1,18 +1,13 @@
-import { useId } from "react";
 import { cn } from "@/lib/utils/cn";
 
-/** Símbolo NEXORA: o “N” liga dois pontos e termina no ponto rosa (fonte: public/brand, scripts/brand). */
+/** Símbolo NEXORA: um “N” num traço só ligando dois pontos — azul (início) e rosa (destino). Fonte: scripts/brand. */
 export function LogoMark({ className }: { className?: string }) {
-  const gid = `nx-flow-${useId().replace(/:/g, "")}`;
   return (
     <svg viewBox="0 0 512 512" className={cn("size-7", className)} aria-hidden>
-      <defs><linearGradient id={gid} x1="150" y1="150" x2="362" y2="362" gradientUnits="userSpaceOnUse">
-<stop offset="0" stopColor="#7CC4F2"/><stop offset="1" stopColor="#FF168D"/></linearGradient></defs>
-<rect width="512" height="512" rx="118" fill="#0F2942"/>
-<path d="M150 150 L362 362" stroke={`url(#${gid})`} strokeWidth="58" strokeLinecap="round"/>
-<path d="M150 362 V150" stroke="#FFFFFF" strokeWidth="58" strokeLinecap="round"/>
-<path d="M362 362 V150" stroke="#FFFFFF" strokeWidth="58" strokeLinecap="round"/>
-<circle cx="362" cy="150" r="46" fill="#FF168D"/>
+      <rect width="512" height="512" rx="118" fill="#0F2942"/>
+<path d="M150 362 V150 L362 362 V150" fill="none" stroke="#FFFFFF" strokeWidth="56" strokeLinecap="round" strokeLinejoin="round"/>
+<circle cx="150" cy="362" r="44" fill="#7CC4F2"/>
+<circle cx="362" cy="150" r="44" fill="#FF168D"/>
     </svg>
   );
 }
