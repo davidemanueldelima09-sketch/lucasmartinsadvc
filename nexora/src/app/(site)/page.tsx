@@ -5,6 +5,7 @@ import { ProductPreview } from "@/components/site/product-preview";
 import { AiPreview } from "@/components/site/ai-preview";
 import { HeroStudio, type HeroSegment } from "@/components/site/hero-studio";
 import { Counter, Magnetic, Marquee, Reveal, Stagger, StaggerItem, Tilt } from "@/components/site/motion";
+import { CyclingDomain, FlowSteps, GrowBars, TypedAnswer } from "@/components/site/bento-motion";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { Icon } from "@/components/app/icon";
 import { createClient } from "@/lib/supabase/server";
@@ -92,74 +93,49 @@ export default async function Home() {
             </SectionTitle>
           </Reveal>
 
-          <div className="mt-14 grid auto-rows-[minmax(230px,auto)] gap-3 md:grid-cols-6">
+          <div className="mt-14 grid auto-rows-[minmax(230px,auto)] grid-cols-1 gap-3 md:grid-cols-6">
             {/* Fluxo */}
-            <StaggerItem index={0} className="md:col-span-4"><article className="group relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
+            <StaggerItem index={0} className="md:col-span-4"><article className="bento-card group relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
               <h3 className="font-display text-[22px] font-semibold tracking-[-0.03em]">Um pedido, três áreas atualizadas.</h3>
               <p className="mt-2 max-w-md text-[14.5px] leading-relaxed text-muted">Ao confirmar a venda, o estoque baixa e a conta a receber nasce no financeiro — sem redigitar nada.</p>
-              <div className="mt-10 flex items-center">
-                {["Pedido confirmado", "Estoque", "Financeiro"].map((t, i) => (
-                  <div key={t} className="flex flex-1 items-center last:flex-none">
-                    <div className="rounded-2xl border border-border bg-background px-4 py-3 shadow-card">
-                      <p className="font-mono text-[10.5px] uppercase tracking-[0.14em] text-subtle">0{i + 1}</p>
-                      <p className="mt-1 whitespace-nowrap text-[13.5px] font-medium">{t}</p>
-                    </div>
-                    {i < 2 && (
-                      <div className="relative mx-2 h-px flex-1 bg-border-strong">
-                        <span className="travel-dot absolute -top-[3px] size-[7px] rounded-full bg-primary shadow-[0_0_12px_2px_rgba(255,22,141,0.6)]" style={{ animationDelay: `${i * 1.3}s` }} />
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </div>
+              <FlowSteps steps={["Pedido confirmado", "Estoque", "Financeiro"]} />
             </article></StaggerItem>
 
             {/* Financeiro */}
-            <StaggerItem index={1} className="md:col-span-2"><article className="relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
+            <StaggerItem index={1} className="md:col-span-2"><article className="bento-card relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
               <h3 className="font-display text-[20px] font-semibold tracking-[-0.03em]">Financeiro e DRE</h3>
               <p className="mt-2 text-[14px] text-muted">Fluxo de caixa, contas e resultado por período.</p>
-              <div className="mt-8 flex h-24 items-end gap-1.5" aria-hidden>
-                {[40, 52, 47, 63, 58, 71, 66, 84].map((h, i) => (
-                  <div key={i} className="flex h-full flex-1 items-end gap-[3px]">
-                    <span className="w-1/2 rounded-t-[4px] bg-[var(--chart-1)]" style={{ height: `${h}%` }} />
-                    <span className="w-1/2 rounded-t-[4px] bg-[var(--chart-2)]" style={{ height: `${h * 0.62}%` }} />
-                  </div>
-                ))}
-              </div>
+              <GrowBars data={[40, 52, 47, 63, 58, 71, 66, 84]} />
             </article></StaggerItem>
 
             {/* IA */}
-            <StaggerItem index={2} className="md:col-span-2"><article className="relative h-full overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#cbe8fb,#e4f4fe)] p-7 text-navy">
+            <StaggerItem index={2} className="md:col-span-2"><article className="bento-card relative h-full overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#cbe8fb,#e4f4fe)] p-7 text-navy">
               <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[#4aa8e0] opacity-30 blur-[70px]" aria-hidden />
               <Sparkles className="relative size-5 text-[#1c6ea4]" />
               <h3 className="font-display relative mt-4 text-[20px] font-semibold tracking-[-0.03em]">NEXORA AI</h3>
-              <p className="relative mt-3 rounded-2xl rounded-tl-sm border border-navy/12 bg-white/55 px-4 py-3 text-[13.5px] text-navy/85">“Quais clientes estão devendo?”</p>
-              <p className="relative ml-6 mt-2 rounded-2xl rounded-tr-sm border border-[#4aa8e0]/40 bg-[#4aa8e0]/15 px-4 py-3 text-[13px] leading-snug text-navy/88">3 clientes somam <span className="font-semibold text-navy">R$ 6.140</span> em atraso. O maior é a Padaria Central.</p>
+              <TypedAnswer question="Quais clientes estão devendo?" answer="3 clientes somam R$ 6.140 em atraso. O maior é a Padaria Central." />
               <p className="relative mt-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-navy/55">Exemplo ilustrativo · somente leitura</p>
             </article></StaggerItem>
 
             {/* Estoque */}
-            <StaggerItem index={3} className="md:col-span-2"><article className="relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
+            <StaggerItem index={3} className="md:col-span-2"><article className="bento-card relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
               <h3 className="font-display text-[20px] font-semibold tracking-[-0.03em]">Estoque vivo</h3>
               <p className="mt-2 text-[14px] text-muted">Saldo por depósito e alerta de reposição.</p>
               <ul className="mt-6 space-y-2 text-[13px]" aria-hidden>
                 {[["Café especial 1kg", "3 / mín. 5", true], ["Filtro de papel", "128", false], ["Xícara 180ml", "42", false]].map(([n, q, low]) => (
                   <li key={n as string} className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2">
-                    <span className="flex items-center gap-2">{low ? <span className="size-1.5 rounded-full bg-[#ff168d] ring-2 ring-[#ff168d]/25" /> : <span className="size-1.5 rounded-full bg-success" />}{n as string}</span>
-                    <span className="tabular text-muted">{q as string}</span>
+                    <span className="flex items-center gap-2">{low ? <span className="relative flex size-2"><span className="absolute inset-0 animate-ping rounded-full bg-[#ff168d] opacity-60" /><span className="relative size-2 rounded-full bg-[#ff168d]" /></span> : <span className="size-1.5 rounded-full bg-success" />}{n as string}</span>
+                    <span className={low ? "tabular font-medium text-primary-ink" : "tabular text-muted"}>{q as string}</span>
                   </li>
                 ))}
               </ul>
             </article></StaggerItem>
 
             {/* Subdomínio */}
-            <StaggerItem index={4} className="md:col-span-2"><article className="relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
+            <StaggerItem index={4} className="md:col-span-2"><article className="bento-card relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
               <h3 className="font-display text-[20px] font-semibold tracking-[-0.03em]">Um endereço por empresa</h3>
               <p className="mt-2 text-[14px] text-muted">Ambiente isolado, com a sua equipe e as suas regras.</p>
-              <div className="mt-8 flex items-center gap-2 rounded-full border border-border bg-background px-4 py-2.5 font-mono text-[12.5px] shadow-card" aria-hidden>
-                <Lock className="size-3.5 text-success" />
-                <span><span className="text-primary-ink">aurora</span><span className="text-muted">.nexora.app</span></span>
-              </div>
+              <CyclingDomain />
             </article></StaggerItem>
           </div>
 

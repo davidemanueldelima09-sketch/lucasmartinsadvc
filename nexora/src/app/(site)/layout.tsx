@@ -5,7 +5,7 @@ import { SiteFooter } from "@/components/site/footer";
 
 export default function SiteLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex min-h-dvh flex-col overflow-x-clip bg-background">
+    <div className="site-light flex min-h-dvh flex-col overflow-x-clip bg-background">
       <SiteHeader />
       <main className="site-root flex-1">{children}</main>
       <SiteFooter />

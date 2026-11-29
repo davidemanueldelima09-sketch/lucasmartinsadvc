@@ -3,7 +3,7 @@ import { Logo } from "@/components/brand/logo";
 
 export default function AuthLayout({ children }: { children: React.ReactNode }) {
   return (
-    <div className="grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
+    <div className="site-light grid min-h-dvh lg:grid-cols-[1fr_minmax(0,560px)]">
       <div className="flex flex-col px-6 py-6 sm:px-10">
         <Link href="/" className="w-fit"><Logo /></Link>
         <div className="mx-auto flex w-full max-w-[380px] flex-1 flex-col justify-center py-12">{children}</div>
