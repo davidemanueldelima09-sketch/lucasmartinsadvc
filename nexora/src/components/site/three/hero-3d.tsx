@@ -33,13 +33,13 @@ function hasWebGL() {
 export function HeroFallback({ className }: { className?: string }) {
   return (
     <div className={cn("relative grid h-full w-full place-items-center", className)} aria-hidden>
-      <div className="absolute size-[62%] rounded-full bg-[#ff168d] opacity-[0.16] blur-[90px]" />
-      <svg viewBox="0 0 240 260" className="relative w-[58%] max-w-[340px] drop-shadow-[0_40px_60px_rgba(0,0,0,0.6)]">
+      <div className="absolute size-[62%] rounded-full bg-[#ff168d] opacity-[0.1] blur-[90px]" />
+      <svg viewBox="0 0 240 260" className="relative w-[58%] max-w-[340px] drop-shadow-[0_40px_60px_rgba(28,110,164,0.35)]">
         <defs>
           <linearGradient id="nx-metal" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#3a3a42" />
-            <stop offset="0.35" stopColor="#141418" />
-            <stop offset="1" stopColor="#0b0b0d" />
+            <stop offset="0" stopColor="#ffffff" />
+            <stop offset="0.45" stopColor="#f3faff" />
+            <stop offset="1" stopColor="#a8daf7" />
           </linearGradient>
           <linearGradient id="nx-rim" x1="0" y1="0" x2="1" y2="0">
             <stop offset="0" stopColor="#ff168d" stopOpacity="0.9" />
@@ -53,7 +53,7 @@ export function HeroFallback({ className }: { className?: string }) {
         <g strokeLinejoin="round">
           <path d="M40 230V70l160 160V70" fill="none" stroke="url(#nx-metal)" strokeWidth="46" strokeLinecap="round" />
           <path d="M40 230V70l160 160V70" fill="none" stroke="url(#nx-rim)" strokeWidth="46" strokeLinecap="round" opacity="0.55" />
-          <path d="M40 230V70l160 160V70" fill="none" stroke="#fff" strokeOpacity="0.08" strokeWidth="1.5" />
+          <path d="M40 230V70l160 160V70" fill="none" stroke="#1c6ea4" strokeOpacity="0.15" strokeWidth="1.5" />
         </g>
         <circle cx="200" cy="26" r="20" fill="url(#nx-dot)" />
       </svg>

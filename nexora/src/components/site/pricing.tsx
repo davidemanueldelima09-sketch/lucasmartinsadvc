@@ -30,7 +30,7 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
             >
               {y ? "Anual" : "Mensal"}
               {y && maxSaving > 0 && (
-                <span className={cn("ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-semibold", yearly ? "bg-[#ffe500] text-[#0b0b0d]" : "bg-warning-soft text-warning-ink")}>
+                <span className={cn("ml-2 rounded-full px-1.5 py-0.5 text-[11px] font-semibold", yearly ? "bg-[#ff168d] text-white" : "bg-primary-soft text-primary-ink")}>
                   até {Math.round(maxSaving * 100)}% off
                 </span>
               )}
@@ -48,23 +48,23 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
               className={cn(
                 "relative flex flex-col overflow-hidden rounded-3xl border p-8 transition-transform duration-300 hover:-translate-y-1",
                 p.highlight
-                  ? "border-[#ff168d]/40 bg-[#0b0b0d] text-white shadow-[0_40px_90px_-30px_rgba(255,22,141,0.55)] dark:bg-[#111114]"
+                  ? "border-[#ff168d]/50 bg-[linear-gradient(180deg,#cbe8fb,#e4f4fe)] text-navy shadow-[0_40px_90px_-30px_rgba(255,22,141,0.45)]"
                   : "border-border bg-surface hover:shadow-pop",
               )}
             >
               {p.highlight && (
                 <>
-                  <span className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-[#ff168d] opacity-25 blur-[70px]" aria-hidden />
+                  <span className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-[#ff168d] opacity-20 blur-[70px]" aria-hidden />
                   <span className="absolute right-6 top-7 rounded-full bg-[#ff168d] px-2.5 py-1 text-[11px] font-semibold text-white">Mais escolhido</span>
                 </>
               )}
               <h2 className="relative text-[24px] font-semibold tracking-[-0.03em]">{p.name}</h2>
-              <p className={cn("mt-1.5 min-h-10 text-[13.5px] leading-snug", p.highlight ? "text-white/60" : "text-muted")}>{p.description}</p>
+              <p className={cn("mt-1.5 min-h-10 text-[13.5px] leading-snug", p.highlight ? "text-navy/70" : "text-muted")}>{p.description}</p>
               <div className="mt-6 flex items-baseline gap-1.5">
                 <span className="font-display text-[46px] font-semibold leading-none tracking-[-0.05em] tabular">{money(perMonth).replace(/,00$/, "")}</span>
-                <span className={cn("text-[13px]", p.highlight ? "text-white/60" : "text-muted")}>/mês</span>
+                <span className={cn("text-[13px]", p.highlight ? "text-navy/70" : "text-muted")}>/mês</span>
               </div>
-              <p className={cn("mt-2 h-5 text-[12.5px]", p.highlight ? "text-white/50" : "text-subtle")}>
+              <p className={cn("mt-2 h-5 text-[12.5px]", p.highlight ? "text-navy/60" : "text-subtle")}>
                 {yearly ? `${money(p.price_yearly)} cobrados por ano` : "cobrado mensalmente"}
               </p>
               <Button asChild size="lg" variant={p.highlight ? "primary" : "outline"} className="mt-6 w-full">
@@ -72,11 +72,11 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
               </Button>
               <Link
                 href={`/cadastro?plano=${p.code}&ciclo=${yearly ? "anual" : "mensal"}`}
-                className={cn("mt-3 text-center text-[13.5px] font-medium underline-offset-4 hover:underline", p.highlight ? "text-white/70" : "text-muted")}
+                className={cn("mt-3 text-center text-[13.5px] font-medium underline-offset-4 hover:underline", p.highlight ? "text-navy/78" : "text-muted")}
               >
                 ou teste {p.trial_days} dias grátis
               </Link>
-              <ul className={cn("mt-7 space-y-3 border-t pt-6 text-[14px]", p.highlight ? "border-white/10" : "border-border")}>
+              <ul className={cn("mt-7 space-y-3 border-t pt-6 text-[14px]", p.highlight ? "border-navy/12" : "border-border")}>
                 {p.features.map((f) => (
                   <li key={f} className="flex items-start gap-2.5">
                     <Check className={cn("mt-0.5 size-4 shrink-0", p.highlight ? "text-[#ff168d]" : "text-primary")} />

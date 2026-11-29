@@ -9,7 +9,7 @@ type Props = { active: boolean; compact: boolean; onReady?: () => void };
 
 const PINK = new THREE.Color("#ff168d");
 
-/** Monolito "N" em vidro/metal preto com o ponto rosa da marca. */
+/** Monolito "N" em porcelana branca brilhante com o ponto rosa da marca. */
 function Monolith({ compact }: { compact: boolean }) {
   const group = useRef<THREE.Group>(null);
   const dot = useRef<THREE.Mesh>(null);
@@ -19,12 +19,12 @@ function Monolith({ compact }: { compact: boolean }) {
   const body = useMemo(
     () =>
       new THREE.MeshPhysicalMaterial({
-        color: "#08080a",
-        metalness: 0.9,
-        roughness: 0.22,
+        color: "#ffffff",
+        metalness: 0.15,
+        roughness: 0.18,
         clearcoat: 1,
-        clearcoatRoughness: 0.06,
-        envMapIntensity: 1.25,
+        clearcoatRoughness: 0.04,
+        envMapIntensity: 1.1,
       }),
     [],
   );
@@ -66,7 +66,7 @@ function Monolith({ compact }: { compact: boolean }) {
       <pointLight position={[gap / 2, H / 2 + 0.72, 0.8]} color={PINK} intensity={9} distance={5} />
       <mesh ref={ring} rotation={[Math.PI / 2.35, 0.25, 0]} position={[0, -0.1, 0]}>
         <torusGeometry args={[2.95, 0.006, 8, 160]} />
-        <meshBasicMaterial color="#ffffff" transparent opacity={0.22} />
+        <meshBasicMaterial color="#1c6ea4" transparent opacity={0.28} />
       </mesh>
       <mesh ref={ring2} rotation={[Math.PI / 2.1, -0.4, 0.3]} position={[0, -0.1, 0]}>
         <torusGeometry args={[3.45, 0.004, 8, 160]} />
@@ -85,25 +85,25 @@ export default function HeroScene({ active, compact, onReady }: Props) {
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
       onCreated={({ gl }) => {
         gl.toneMapping = THREE.ACESFilmicToneMapping;
-        gl.toneMappingExposure = 1.05;
+        gl.toneMappingExposure = 0.95;
         onReady?.();
       }}
       aria-hidden
     >
-      <ambientLight intensity={0.15} />
-      <directionalLight position={[3, 5, 4]} intensity={0.6} />
+      <ambientLight intensity={0.55} color="#e4f4fe" />
+      <directionalLight position={[3, 5, 4]} intensity={0.9} />
       <Monolith compact={compact} />
       {/* Ambiente de estúdio construído localmente (sem download de HDR) */}
       <Environment resolution={compact ? 128 : 256} frames={1}>
-        <color attach="background" args={["#050506"]} />
+        <color attach="background" args={["#a8daf7"]} />
         {/* softbox superior (brilho branco nas arestas) */}
         <Lightformer form="rect" intensity={3} color="#ffffff" position={[0, 6, 1]} scale={[12, 1.2, 1]} rotation-x={Math.PI / 2} />
         {/* tiras verticais brancas para reflexos longos no metal */}
         <Lightformer form="rect" intensity={1.6} color="#ffffff" position={[3.5, 0, 5]} scale={[0.6, 10, 1]} />
         <Lightformer form="rect" intensity={0.9} color="#ffffff" position={[-3.5, 0, 5]} scale={[0.4, 10, 1]} />
-        {/* luz de recorte rosa (rim) e um toque roxo discreto */}
-        <Lightformer form="rect" intensity={6} color="#ff168d" position={[-6, 0, -2]} scale={[1.2, 9, 1]} rotation-y={Math.PI / 2.5} />
-        <Lightformer form="rect" intensity={1.2} color="#852bde" position={[6, -1, -2]} scale={[1, 6, 1]} rotation-y={-Math.PI / 2.5} />
+        {/* luz de recorte rosa (rim) e um reflexo azul bebê */}
+        <Lightformer form="rect" intensity={3} color="#ff168d" position={[-6, 0, -2]} scale={[1.2, 9, 1]} rotation-y={Math.PI / 2.5} />
+        <Lightformer form="rect" intensity={2} color="#4aa8e0" position={[6, -1, -2]} scale={[1, 6, 1]} rotation-y={-Math.PI / 2.5} />
       </Environment>
     </Canvas>
   );

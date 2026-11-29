@@ -138,7 +138,7 @@ export function Marquee({ items, className }: { items: string[]; className?: str
     <div className={cn("relative overflow-hidden [mask-image:linear-gradient(90deg,transparent,black_12%,black_88%,transparent)]", className)}>
       <div className="marquee-track flex w-max animate-marquee gap-3">
         {list.map((t, i) => (
-          <span key={i} aria-hidden={i >= items.length} className="flex items-center gap-3 whitespace-nowrap text-[15px] text-white/55">
+          <span key={i} aria-hidden={i >= items.length} className="flex items-center gap-3 whitespace-nowrap text-[15px] text-navy/65">
             <span className="size-1 rounded-full bg-[#ff168d]/80" />
             {t}
           </span>

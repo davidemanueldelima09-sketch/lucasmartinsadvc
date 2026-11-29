@@ -9,7 +9,7 @@ const MONTHS = ["dez", "jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "
 
 export function ProductPreview() {
   return (
-    <div className="relative select-none overflow-hidden rounded-xl border border-white/10 bg-[#f7f7f6] shadow-[0_40px_100px_-20px_rgba(0,0,0,0.7)] ring-1 ring-black/5" aria-hidden>
+    <div className="relative select-none overflow-hidden rounded-xl border border-white bg-[#f7f7f6] shadow-[0_40px_100px_-20px_rgba(28,110,164,0.45)] ring-1 ring-black/5" aria-hidden>
       <div className="flex h-8 items-center gap-1.5 border-b border-[#e7e7e5] bg-white px-3">
         <span className="size-2.5 rounded-full bg-[#e7e7e5]" />
         <span className="size-2.5 rounded-full bg-[#e7e7e5]" />

@@ -58,3 +58,6 @@
 ## ADR-012 Gating de módulos por rank do plano
 - **Decisão:** `modules.min_plan_rank` × `plans.rank`; validado em `set_organization_modules` (RPC) e na UI; RLS por permissão, módulo verificado na aplicação (`requireModule`).
 - **Consequências:** downgrade desativa módulos fora do plano (sem apagar dados).
+
+## 2026-11-29 — Site público em azul bebê, branco e rosa
+A pedido do dono, o site público e as telas de login/cadastro trocaram o preto por azul bebê (`.site-sky`, `.site-sky-flat`, tokens `sky-*` e texto `navy` em `globals.css`). Roxo e amarelo saem do site (IA vira azul `#1c6ea4`/`#4aa8e0` via variáveis sob `.site-root`). O painel `/app` mantém preto/branco/rosa; a prévia do produto no site continua fiel ao painel.

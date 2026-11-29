@@ -40,7 +40,7 @@ npm run db:types      # regenera src/lib/supabase/database.types.ts
 - Validar todo input com Zod no servidor. Sem SQL arbitrário na IA. Nunca simular cobrança. Nunca commitar `.env*` reais.
 
 ## Regras de desenvolvimento
-- Português (pt-BR) na UI; identidade: preto #0B0B0D/branco estrutural, rosa #FF168D destaque, roxo #852BDE IA, amarelo #FFE500 alertas. Sem azul.
+- Português (pt-BR) na UI; identidade: preto #0B0B0D/branco estrutural, rosa #FF168D destaque, roxo #852BDE IA, amarelo #FFE500 alertas no painel (sem azul no painel). Site público (`(site)` e telas de login/cadastro): azul bebê (tokens `sky-*`, texto `navy`), branco e rosa — decisão do dono em 29/11/2026.
 - Reutilizar `src/components/ui/*` e tokens; estados de loading/vazio/erro em toda tela.
 - Mudanças pequenas e coerentes; rodar typecheck + lint + testes antes de commit.
 - Skills do projeto em `.claude/skills/nexora-*` — use a skill da área antes de trabalhar nela.

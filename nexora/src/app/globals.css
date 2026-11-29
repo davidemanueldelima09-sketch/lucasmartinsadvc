@@ -291,3 +291,50 @@
     font-optical-sizing: auto;
   }
 }
+
+/* =====================================================================
+   SITE — paleta azul bebê + branco + rosa-choque (somente rotas do site).
+   O painel (/app) mantém a identidade preto/branco/rosa.
+   ===================================================================== */
+@theme inline {
+  --color-navy: #0f2942;
+  --color-sky: #a8daf7;
+  --color-sky-50: #f3faff;
+  --color-sky-100: #e4f4fe;
+  --color-sky-200: #cbe8fb;
+  --color-sky-300: #a8daf7;
+  --color-sky-500: #4aa8e0;
+  --color-sky-ink: #1c6ea4;
+}
+
+@layer components {
+  .site-sky {
+    background: linear-gradient(180deg, #cbe8fb 0%, #e4f4fe 55%, #f3faff 100%);
+    color: var(--color-navy);
+  }
+  .site-sky-flat { background: #e4f4fe; color: var(--color-navy); }
+  .site-root .site-grid {
+    background-image:
+      linear-gradient(to right, rgb(15 41 66 / 0.07) 1px, transparent 1px),
+      linear-gradient(to bottom, rgb(15 41 66 / 0.07) 1px, transparent 1px);
+  }
+  .site-root .site-noise { opacity: 0.035; mix-blend-mode: multiply; }
+  .site-root .glass-panel {
+    background: linear-gradient(180deg, rgb(255 255 255 / 0.85), rgb(255 255 255 / 0.55));
+    border: 1px solid rgb(255 255 255 / 0.9);
+    box-shadow: 0 30px 80px -30px rgb(28 110 164 / 0.35);
+  }
+  .site-root .text-hero-gradient {
+    background: linear-gradient(180deg, #0f2942 30%, rgb(15 41 66 / 0.72));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  /* Gráficos e destaques de IA no site seguem a paleta azul bebê */
+  .site-root {
+    --chart-2: #4aa8e0;
+    --ai: #4aa8e0;
+    --ai-soft: #e4f4fe;
+    --ai-ink: #1c6ea4;
+  }
+}

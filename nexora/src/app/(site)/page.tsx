@@ -46,28 +46,28 @@ export default async function Home() {
   return (
     <>
       {/* HERO */}
-      <section className="dark relative overflow-hidden bg-[#0b0b0d] text-white">
+      <section className="site-sky relative overflow-hidden">
         <div className="site-grid absolute inset-0 [mask-image:radial-gradient(ellipse_80%_70%_at_70%_30%,black,transparent)]" aria-hidden />
         <div className="site-noise pointer-events-none absolute inset-0" aria-hidden />
-        <div className="pointer-events-none absolute right-[-10%] top-[8%] h-[520px] w-[620px] max-w-[120vw] animate-glow rounded-full bg-[#ff168d] opacity-[0.17] blur-[130px]" aria-hidden />
-        <div className="pointer-events-none absolute bottom-[-20%] left-[-10%] h-[380px] w-[520px] rounded-full bg-[#852bde] opacity-[0.08] blur-[130px]" aria-hidden />
+        <div className="pointer-events-none absolute right-[-10%] top-[8%] h-[520px] w-[620px] max-w-[120vw] animate-glow rounded-full bg-[#ff168d] opacity-[0.09] blur-[130px]" aria-hidden />
+        <div className="pointer-events-none absolute bottom-[-20%] left-[-10%] h-[380px] w-[520px] rounded-full bg-[#4aa8e0] opacity-[0.08] blur-[130px]" aria-hidden />
 
         <Container className="relative grid items-center gap-6 pb-10 pt-12 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-4 lg:pb-16 lg:pt-20">
           <div className="relative z-10">
-            <Link href="/funcionalidades#ia" className="group inline-flex items-center gap-2.5 rounded-full border border-white/12 bg-white/[0.04] py-1 pl-1 pr-3.5 text-[12.5px] text-white/70 backdrop-blur transition-colors hover:border-white/25">
-              <span className="rounded-full bg-[#ffe500] px-2 py-0.5 text-[11px] font-semibold text-[#0b0b0d]">Novo</span>
+            <Link href="/funcionalidades#ia" className="group inline-flex items-center gap-2.5 rounded-full border border-navy/15 bg-white/55 py-1 pl-1 pr-3.5 text-[12.5px] text-navy/78 backdrop-blur transition-colors hover:border-navy/30">
+              <span className="rounded-full bg-[#ff168d] px-2 py-0.5 text-[11px] font-semibold text-white">Novo</span>
               NEXORA AI responde com os números da sua empresa
-              <ArrowRight className="size-3.5 text-white/40 transition-transform group-hover:translate-x-0.5" />
+              <ArrowRight className="size-3.5 text-navy/55 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <h1 className="font-display mt-8 text-[46px] font-semibold leading-[0.95] tracking-[-0.05em] sm:text-[78px] lg:text-[88px]">
               <HeroWords text="Toda a gestão" className="text-hero-gradient" />
               <br />
               <HeroWords text="da empresa," offset={3} className="text-hero-gradient" />
               <br />
-              <HeroWords text="em um" offset={5} className="text-white/45" />
+              <HeroWords text="em um" offset={5} className="text-navy/55" />
               <span className="rise-word font-serif-accent pr-2 text-[1.08em] text-[#ff168d]" style={{ animationDelay: "500ms" }}>só lugar.</span>
             </h1>
-            <p className="rise-word mt-7 max-w-[34rem] text-pretty text-[17px] leading-relaxed text-white/60 sm:text-[19px]" style={{ animationDelay: "650ms" }}>
+            <p className="rise-word mt-7 max-w-[34rem] text-pretty text-[17px] leading-relaxed text-navy/70 sm:text-[19px]" style={{ animationDelay: "650ms" }}>
               CRM, vendas, financeiro, estoque, compras, produção e serviços conectados entre si — configurados para o segmento do seu negócio.
             </p>
             <div className="rise-word mt-10 flex flex-col gap-3 sm:flex-row sm:items-center" style={{ animationDelay: "780ms" }}>
@@ -80,11 +80,11 @@ export default async function Home() {
                   <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Magnetic>
-              <Link href="/funcionalidades" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-white/15 px-6 text-[15px] text-white/85 transition-colors hover:border-white/30 hover:bg-white/[0.04]">
+              <Link href="/funcionalidades" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-navy/20 px-6 text-[15px] text-navy/85 transition-colors hover:border-navy/35 hover:bg-white/55">
                 Ver funcionalidades
               </Link>
             </div>
-            <ul className="rise-word mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-white/50" style={{ animationDelay: "880ms" }}>
+            <ul className="rise-word mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-navy/60" style={{ animationDelay: "880ms" }}>
               {["Sem cartão de crédito", "Plano Pro completo na avaliação", "Cancele quando quiser"].map((t) => (
                 <li key={t} className="flex items-center gap-1.5"><Check className="size-3.5 text-[#ff168d]" />{t}</li>
               ))}
@@ -103,7 +103,7 @@ export default async function Home() {
           </Reveal>
         </Container>
 
-        <div className="relative border-t border-white/[0.06] py-7">
+        <div className="relative border-t border-navy/10 py-7">
           <Marquee items={moduleNames} />
         </div>
       </section>
@@ -173,13 +173,13 @@ export default async function Home() {
             </article></StaggerItem>
 
             {/* IA */}
-            <StaggerItem index={2} className="md:col-span-2"><article className="dark relative h-full overflow-hidden rounded-3xl bg-[#0b0b0d] p-7 text-white">
-              <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[#852bde] opacity-30 blur-[70px]" aria-hidden />
-              <Sparkles className="relative size-5 text-[#b77cf5]" />
+            <StaggerItem index={2} className="md:col-span-2"><article className="relative h-full overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#cbe8fb,#e4f4fe)] p-7 text-navy">
+              <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[#4aa8e0] opacity-30 blur-[70px]" aria-hidden />
+              <Sparkles className="relative size-5 text-[#1c6ea4]" />
               <h3 className="font-display relative mt-4 text-[20px] font-semibold tracking-[-0.03em]">NEXORA AI</h3>
-              <p className="relative mt-3 rounded-2xl rounded-tl-sm border border-white/10 bg-white/[0.05] px-4 py-3 text-[13.5px] text-white/80">“Quais clientes estão devendo?”</p>
-              <p className="relative ml-6 mt-2 rounded-2xl rounded-tr-sm border border-[#852bde]/40 bg-[#852bde]/15 px-4 py-3 text-[13px] leading-snug text-white/85">3 clientes somam <span className="font-semibold text-white">R$ 6.140</span> em atraso. O maior é a Padaria Central.</p>
-              <p className="relative mt-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-white/35">Exemplo ilustrativo · somente leitura</p>
+              <p className="relative mt-3 rounded-2xl rounded-tl-sm border border-navy/12 bg-white/55 px-4 py-3 text-[13.5px] text-navy/85">“Quais clientes estão devendo?”</p>
+              <p className="relative ml-6 mt-2 rounded-2xl rounded-tr-sm border border-[#4aa8e0]/40 bg-[#4aa8e0]/15 px-4 py-3 text-[13px] leading-snug text-navy/88">3 clientes somam <span className="font-semibold text-navy">R$ 6.140</span> em atraso. O maior é a Padaria Central.</p>
+              <p className="relative mt-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-navy/55">Exemplo ilustrativo · somente leitura</p>
             </article></StaggerItem>
 
             {/* Estoque */}
@@ -189,7 +189,7 @@ export default async function Home() {
               <ul className="mt-6 space-y-2 text-[13px]" aria-hidden>
                 {[["Café especial 1kg", "3 / mín. 5", true], ["Filtro de papel", "128", false], ["Xícara 180ml", "42", false]].map(([n, q, low]) => (
                   <li key={n as string} className="flex items-center justify-between rounded-xl border border-border bg-background px-3 py-2">
-                    <span className="flex items-center gap-2">{low ? <span className="size-1.5 rounded-full bg-[#ffe500] ring-2 ring-[#ffe500]/30" /> : <span className="size-1.5 rounded-full bg-success" />}{n as string}</span>
+                    <span className="flex items-center gap-2">{low ? <span className="size-1.5 rounded-full bg-[#ff168d] ring-2 ring-[#ff168d]/25" /> : <span className="size-1.5 rounded-full bg-success" />}{n as string}</span>
                     <span className="tabular text-muted">{q as string}</span>
                   </li>
                 ))}
@@ -216,12 +216,12 @@ export default async function Home() {
       </section>
 
       {/* COMO FUNCIONA */}
-      <section className="dark relative bg-[#0b0b0d] py-24 text-white sm:py-32">
+      <section className="relative bg-white py-24 sm:py-32">
         <div className="site-noise pointer-events-none absolute inset-0" aria-hidden />
         <Container className="relative">
           <Reveal>
-            <Eyebrow tone="light">Como funciona</Eyebrow>
-            <SectionTitle className="mt-5 max-w-3xl text-white">
+            <Eyebrow>Como funciona</Eyebrow>
+            <SectionTitle className="mt-5 max-w-3xl">
               Pronto para operar em minutos, <span className="font-serif-accent text-[#ff168d]">do jeito</span> do seu segmento.
             </SectionTitle>
           </Reveal>
@@ -232,20 +232,20 @@ export default async function Home() {
       </section>
 
       {/* IA */}
-      <section className="dark relative overflow-hidden bg-[#0b0b0d] pb-24 text-white sm:pb-32">
-        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[720px] max-w-[150vw] -translate-x-1/2 rounded-full bg-[#852bde] opacity-[0.16] blur-[140px]" aria-hidden />
-        <Container className="relative grid items-center gap-14 border-t border-white/[0.07] pt-24 sm:pt-32 lg:grid-cols-2">
+      <section className="site-sky-flat relative overflow-hidden pb-24 sm:pb-32">
+        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[720px] max-w-[150vw] -translate-x-1/2 rounded-full bg-[#4aa8e0] opacity-[0.16] blur-[140px]" aria-hidden />
+        <Container className="relative grid items-center gap-14 border-t border-navy/10 pt-24 sm:pt-32 lg:grid-cols-2">
           <Reveal>
-            <Eyebrow tone="purple" className="!text-[#b77cf5]">NEXORA AI</Eyebrow>
-            <SectionTitle className="mt-5 text-white">
-              Pergunte em português. <span className="font-serif-accent text-[#c9a2f7]">A resposta</span> vem dos seus números.
+            <Eyebrow tone="purple">NEXORA AI</Eyebrow>
+            <SectionTitle className="mt-5">
+              Pergunte em português. <span className="font-serif-accent text-[#1c6ea4]">A resposta</span> vem dos seus números.
             </SectionTitle>
-            <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-white/60">
+            <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-navy/70">
               O assistente consulta vendas, financeiro e estoque da sua empresa por ferramentas autorizadas — nunca executa SQL livre, nunca vê dados de outra empresa e não exclui nem paga nada sem você.
             </p>
-            <ul className="mt-8 grid gap-3 text-[14.5px] text-white/75 sm:grid-cols-2">
+            <ul className="mt-8 grid gap-3 text-[14.5px] text-navy/80 sm:grid-cols-2">
               {["Faturamento e resultado por período", "Clientes inadimplentes", "Produtos mais vendidos", "Itens para repor"].map((t) => (
-                <li key={t} className="flex items-start gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-[#b77cf5]" />{t}</li>
+                <li key={t} className="flex items-start gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-[#1c6ea4]" />{t}</li>
               ))}
             </ul>
           </Reveal>
@@ -271,7 +271,7 @@ export default async function Home() {
             {[
               ...(segments ?? []).map((s) => (
                 <Link key={s.code} href={`/segmentos#${s.code}`} className="group flex h-full items-center gap-3.5 rounded-2xl border border-border bg-surface px-4 py-4 transition-all hover:-translate-y-0.5 hover:border-border-strong hover:shadow-pop">
-                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-foreground transition-colors group-hover:bg-[#0b0b0d] group-hover:text-white"><Icon name={s.icon} className="size-[18px]" /></span>
+                  <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-surface-2 text-foreground transition-colors group-hover:bg-[#ff168d] group-hover:text-white"><Icon name={s.icon} className="size-[18px]" /></span>
                   <span className="text-[14.5px] font-medium">{s.name}</span>
                 </Link>
               )),
@@ -285,7 +285,7 @@ export default async function Home() {
       </section>
 
       {/* SEGURANÇA */}
-      <section className="border-t border-border bg-surface-2 py-24 sm:py-32">
+      <section className="border-t border-border bg-[#f3faff] py-24 sm:py-32">
         <Container className="grid gap-14 lg:grid-cols-[1fr_1.35fr]">
           <Reveal>
             <Eyebrow>Segurança</Eyebrow>
@@ -305,22 +305,22 @@ export default async function Home() {
       </section>
 
       {/* CTA */}
-      <section className="dark relative overflow-hidden bg-[#0b0b0d] text-white">
+      <section className="site-sky relative overflow-hidden">
         <div className="site-grid absolute inset-0 [mask-image:radial-gradient(ellipse_60%_80%_at_50%_100%,black,transparent)]" aria-hidden />
-        <div className="pointer-events-none absolute bottom-[-40%] left-1/2 h-[460px] w-[900px] max-w-[160vw] -translate-x-1/2 rounded-[50%] bg-[#ff168d] opacity-[0.2] blur-[140px]" aria-hidden />
+        <div className="pointer-events-none absolute bottom-[-40%] left-1/2 h-[460px] w-[900px] max-w-[160vw] -translate-x-1/2 rounded-[50%] bg-[#ff168d] opacity-[0.12] blur-[140px]" aria-hidden />
         <Container className="relative flex flex-col items-center py-28 text-center sm:py-36">
           <Reveal>
             <h2 className="font-display text-hero-gradient text-balance text-[42px] font-semibold leading-[0.95] tracking-[-0.05em] sm:text-[80px]">
               Teste o NEXORA completo <span className="font-serif-accent pr-2 text-[#ff168d] [-webkit-text-fill-color:#ff168d]">por {trialDays || 14} dias.</span>
             </h2>
-            <p className="mx-auto mt-6 max-w-md text-[16px] text-white/55">Sem cartão. Seus dados continuam seus se decidir não seguir.</p>
+            <p className="mx-auto mt-6 max-w-md text-[16px] text-navy/65">Sem cartão. Seus dados continuam seus se decidir não seguir.</p>
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Magnetic>
-                <Link href="/cadastro" className="group inline-flex h-12 items-center gap-2 rounded-full bg-white px-7 text-[15px] font-medium text-[#0b0b0d] transition-colors hover:bg-white/90">
+                <Link href="/cadastro" className="group inline-flex h-12 items-center gap-2 rounded-full bg-[#ff168d] px-7 text-[15px] font-medium text-white shadow-[0_10px_40px_-10px_rgba(255,22,141,0.7)] transition-colors hover:bg-[#e60f7d]">
                   Criar conta grátis <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
                 </Link>
               </Magnetic>
-              <Link href="/planos" className="inline-flex h-12 items-center rounded-full border border-white/15 px-6 text-[15px] text-white/85 hover:border-white/30">Ver planos</Link>
+              <Link href="/planos" className="inline-flex h-12 items-center rounded-full border border-navy/20 px-6 text-[15px] text-navy/88 hover:border-navy/35">Ver planos</Link>
             </div>
           </Reveal>
         </Container>

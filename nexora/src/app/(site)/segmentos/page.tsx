@@ -57,10 +57,10 @@ export default async function SegmentsPage() {
             );
           })}
         </div>
-        <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-xl bg-[#0b0b0d] p-8 text-white sm:flex-row sm:items-center">
+        <div className="mt-12 flex flex-col items-start justify-between gap-6 rounded-xl site-sky-flat p-8 sm:flex-row sm:items-center">
           <div>
             <p className="text-[20px] font-semibold tracking-[-0.02em]">Não encontrou o seu segmento?</p>
-            <p className="mt-1 text-[14px] text-white/60">Os módulos são combináveis. Comece com um segmento próximo e ajuste depois.</p>
+            <p className="mt-1 text-[14px] text-navy/70">Os módulos são combináveis. Comece com um segmento próximo e ajuste depois.</p>
           </div>
           <Button asChild size="lg"><Link href="/cadastro">Criar conta <ArrowRight /></Link></Button>
         </div>
