@@ -22,7 +22,7 @@ export default async function PrivacyPage() {
     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
       <div className="space-y-4">
         <Card>
-          <CardHeader title="Meus dados pessoais" description="Baixe uma cópia dos dados ligados à sua conta: perfil, empresas das quais participa, conversas com o NEXORA AI e ações registradas." />
+          <CardHeader title="Meus dados pessoais" description="Baixe uma cópia dos dados ligados à sua conta: perfil, empresas das quais participa e ações registradas." />
           <CardBody>
             <Button asChild variant="outline"><a href="/api/lgpd/me" download><Download /> Baixar meus dados (JSON)</a></Button>
           </CardBody>

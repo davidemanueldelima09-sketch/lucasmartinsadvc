@@ -11,8 +11,6 @@ flowchart LR
   RSC -->|service_role, após checagem| SB
   W[Asaas] -->|webhook + token| WH[/api/webhooks/asaas/]
   WH -->|persist-first| SB
-  RSC --> AI[/api/ai/chat/] -->|tools read-only, RLS| SB
-  AI --> AN[Anthropic API]
 ```
 
 ## Fluxo de uma requisição
@@ -54,8 +52,8 @@ Triggers: totais de documentos, desconto, bloqueio de itens fora de rascunho, nu
 ```
 src/app/(site)       site público          src/app/(auth)   login/cadastro
 src/app/onboarding   criação da empresa    src/app/app      painel do tenant
-src/app/admin        superadmin            src/app/api      webhooks, IA, relatórios
+src/app/admin        superadmin            src/app/api      webhooks, relatórios
 src/lib/auth         contexto/RBAC         src/lib/resources motor CRUD
 src/lib/actions      server actions        src/lib/integrations/asaas
-src/lib/ai           NEXORA AI             supabase/migrations, supabase/tests
+src/lib/utils        utilitários           supabase/migrations, supabase/tests
 ```

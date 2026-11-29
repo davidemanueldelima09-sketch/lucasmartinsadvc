@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Container, Eyebrow, PageIntro } from "@/components/site/section";
 import { cn } from "@/lib/utils/cn";
 
-export const metadata = { title: "Funcionalidades", description: "Todos os módulos do NEXORA: CRM, vendas, financeiro, estoque, compras, produção, serviços, pessoas, marketing, relatórios e IA." };
+export const metadata = { title: "Funcionalidades", description: "Todos os módulos do NEXORA: CRM, vendas, financeiro, estoque, compras, produção, serviços, pessoas, marketing e relatórios." };
 
 const GROUPS = [
   {
@@ -58,7 +58,7 @@ export default function FeaturesPage() {
         description="Ative só o que faz sentido para o seu negócio. Os módulos compartilham os mesmos clientes, produtos e lançamentos — cada informação é digitada uma única vez."
       >
         <nav className="mt-10 flex flex-wrap gap-2" aria-label="Módulos">
-          {[...GROUPS.map((g) => [g.id, g.title.split(" ")[0]]), ["ia", "NEXORA AI"]].map(([id, label]) => (
+          {GROUPS.map((g) => [g.id, g.title.split(" ")[0]]).map(([id, label]) => (
             <a key={id} href={`#${id}`} className="rounded-full border border-border px-3.5 py-1.5 text-[13px] text-muted hover:border-border-strong hover:text-foreground">{label}</a>
           ))}
         </nav>
@@ -84,22 +84,6 @@ export default function FeaturesPage() {
         ))}
       </Container>
 
-      <section id="ia" className="site-sky-flat scroll-mt-16 py-20">
-        <Container className="grid gap-10 md:grid-cols-[1fr_1.3fr] md:gap-16">
-          <div>
-            <Eyebrow tone="purple">Inteligência artificial</Eyebrow>
-            <h2 className="mt-4 text-[30px] font-semibold leading-tight tracking-[-0.03em]">NEXORA AI</h2>
-            <p className="mt-3 text-[15px] leading-relaxed text-navy/70">Um assistente que responde perguntas sobre a sua empresa usando apenas consultas pré-aprovadas.</p>
-          </div>
-          <ul className="grid gap-px self-start overflow-hidden rounded-2xl border border-navy/12 bg-navy/10 sm:grid-cols-2 sm:[&>li:last-child:nth-child(odd)]:col-span-2">
-            {["Respostas com os dados reais da empresa", "Ferramentas de consulta controladas — sem SQL livre", "Nunca acessa outra organização", "Não exclui registros nem faz pagamentos", "Histórico de conversas por usuário", "Limite mensal por plano e registro de consumo"].map((i) => (
-              <li key={i} className={cn("flex items-start gap-2.5 bg-white px-4 py-3.5 text-[14px] text-navy/85")}>
-                <Check className="mt-0.5 size-4 shrink-0 text-[#1c6ea4]" />{i}
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
 
       <Container className="flex flex-col items-start justify-between gap-6 py-16 sm:flex-row sm:items-center">
         <p className="text-[22px] font-semibold tracking-[-0.02em]">Veja na prática com os seus próprios dados.</p>

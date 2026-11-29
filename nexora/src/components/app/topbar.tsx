@@ -17,7 +17,7 @@ import { ROLE_LABEL, type Role } from "@/lib/auth/permissions";
 type Notification = { id: string; title: string; body: string; kind: string; href: string | null; created_at: string; read: boolean };
 
 export function Topbar({
-  sections, org, memberships, user, notifications, isSuperadmin, planName, trialDaysLeft, aiEnabled,
+  sections, org, memberships, user, notifications, isSuperadmin, planName, trialDaysLeft,
 }: {
   sections: NavSection[];
   org: { id: string; name: string; slug: string };
@@ -27,7 +27,6 @@ export function Topbar({
   isSuperadmin: boolean;
   planName?: string;
   trialDaysLeft?: number | null;
-  aiEnabled: boolean;
 }) {
   const [mobile, setMobile] = useState(false);
   const unread = notifications.filter((n) => !n.read).length;
@@ -76,11 +75,6 @@ export function Topbar({
       </Dropdown>
 
       <div className="ml-auto flex items-center gap-1">
-        {aiEnabled && (
-          <Button asChild variant="ghost" size="sm" className="hidden text-ai-ink hover:bg-ai-soft sm:inline-flex">
-            <Link href="/app/ia"><Sparkles /> Perguntar à IA</Link>
-          </Button>
-        )}
         <ThemeToggle />
 
         <Dropdown onOpenChange={(o) => { if (!o && unread) void markNotificationsRead(); }}>

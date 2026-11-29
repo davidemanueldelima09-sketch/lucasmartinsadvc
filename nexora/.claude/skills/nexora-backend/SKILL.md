@@ -9,7 +9,7 @@ description: Padrões de servidor do NEXORA — server actions, route handlers, 
 | Cliente | Arquivo | Quando |
 |---|---|---|
 | Usuário (RLS) | `src/lib/supabase/server.ts` `createClient()` | **padrão** para tudo |
-| Service role (ignora RLS) | `src/lib/supabase/admin.ts` `createAdminClient()` | webhook, superadmin após `requireSuperadmin`, rate limit, uso de IA, contato público |
+| Service role (ignora RLS) | `src/lib/supabase/admin.ts` `createAdminClient()` | webhook, superadmin após `requireSuperadmin`, rate limit, contato público |
 | Browser | `src/lib/supabase/client.ts` | raro (auth no cliente) |
 
 ## Esqueleto de server action
@@ -34,7 +34,6 @@ Mais de uma tabela, invariantes (estoque, totais, status) ou permissões cruzada
 ## Route handlers
 - Webhooks: ler corpo bruto, limite de tamanho, autenticar, validar Zod, responder rápido (ver `nexora-asaas`).
 - Exportações (`api/reports/[type]`): `requireOrg` + permissão + `rateLimit` + audit `export`.
-- IA (`api/ai/chat`): ver `nexora-ai`.
 
 ## Rate limit
 ```ts

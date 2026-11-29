@@ -5,7 +5,7 @@ import type { Database } from "./database.types";
 /**
  * Cliente com service_role: IGNORA a RLS.
  * Uso restrito a: webhooks, superadmin (após checagem), rate limit,
- * registro de consumo de IA e formulários públicos.
+ * e formulários públicos.
  * Nunca importe em componentes de cliente.
  */
 export function createAdminClient() {

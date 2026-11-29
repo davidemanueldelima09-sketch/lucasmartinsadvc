@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useInView, useReducedMotion } from "motion/react";
-import { Check, Store, Stethoscope, Factory, Users, Wallet, Boxes, ShoppingBag, Sparkles } from "lucide-react";
+import { Check, Store, Stethoscope, Factory, Users, Wallet, Boxes, ShoppingBag, ListChecks } from "lucide-react";
 import { cn } from "@/lib/utils/cn";
 
 const STEPS = [
@@ -27,12 +27,12 @@ function Visual({ index }: { index: number }) {
     );
   }
   if (index === 1) {
-    const mods = [[Users, "CRM", true], [ShoppingBag, "Vendas", true], [Wallet, "Financeiro", true], [Boxes, "Estoque", true], [Sparkles, "NEXORA AI", false]] as const;
+    const mods = [[Users, "CRM", true], [ShoppingBag, "Vendas", true], [Wallet, "Financeiro", true], [Boxes, "Estoque", true], [ListChecks, "Tarefas", false]] as const;
     return (
       <div className="grid grid-cols-2 gap-2.5">
         {mods.map(([I, l, on]) => (
           <div key={l} className={cn("flex items-center gap-2.5 rounded-xl border px-3.5 py-3", on ? "border-navy/20 bg-white/55" : "border-dashed border-navy/20")}>
-            <I className={cn("size-4", l === "NEXORA AI" ? "text-[#1c6ea4]" : "text-navy/80")} />
+            <I className={cn("size-4", "text-navy/80")} />
             <span className="text-[13px] text-navy/88">{l}</span>
             <span className={cn("ml-auto grid size-4 place-items-center rounded-full border", on ? "border-[#ff168d] bg-[#ff168d]" : "border-navy/30")}>{on && <Check className="size-2.5 text-white" />}</span>
           </div>

@@ -28,7 +28,6 @@ export default async function AdminHome() {
         <Kpi label="Assinaturas ativas" value={number(m.active)} hint={`${m.pending} aguardando pagamento`} />
         <Kpi label="Em avaliação" value={number(m.trialing)} hint="trial de 14 dias" />
         <Kpi label="Empresas / usuários" value={`${number(m.orgsTotal)} / ${number(m.usersTotal)}`} href="/admin/empresas" />
-        <Kpi label="Tokens de IA no mês" value={number(m.aiTokensMonth)} tone="ai" hint={`${number(m.aiMessagesMonth)} respostas`} href="/admin/ia" />
       </div>
       <div className="grid gap-4 xl:grid-cols-3">
         <Card className="xl:col-span-2">

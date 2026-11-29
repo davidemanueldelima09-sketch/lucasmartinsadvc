@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { addDays, daysBetween, todayISO } from "@/lib/ai/dates";
+import { addDays, daysBetween, todayISO } from "@/lib/utils/dates";
 
 export const REPORT_TYPES = ["vendas", "produtos", "clientes", "financeiro", "dre", "estoque"] as const;
 export type ReportType = (typeof REPORT_TYPES)[number];

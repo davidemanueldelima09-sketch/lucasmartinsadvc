@@ -20,7 +20,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
               Uma plataforma.<br />Todos os negócios.<br /><span className="text-[#ff168d]">Gestão inteligente.</span>
             </p>
             <div className="mt-10 grid grid-cols-3 gap-px overflow-hidden rounded-xl border border-navy/12 bg-navy/10">
-              {[["CRM", "ao caixa"], ["15+", "módulos"], ["IA", "nos seus dados"]].map(([a, b]) => (
+              {[["CRM", "ao caixa"], ["15+", "módulos"], ["LGPD", "dados protegidos"]].map(([a, b]) => (
                 <div key={a} className="bg-white/55 px-4 py-4">
                   <p className="text-lg font-semibold">{a}</p>
                   <p className="text-[12px] text-navy/60">{b}</p>

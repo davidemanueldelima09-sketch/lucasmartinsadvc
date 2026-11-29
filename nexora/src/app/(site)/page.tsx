@@ -1,18 +1,17 @@
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight, Check, FileLock2, History, Layers3, Lock, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Check, FileLock2, History, Layers3, Lock, ShieldCheck } from "lucide-react";
 import { Container, Eyebrow, SectionTitle } from "@/components/site/section";
 import { ProductPreview } from "@/components/site/product-preview";
-import { AiPreview } from "@/components/site/ai-preview";
 import { HeroStudio, type HeroSegment } from "@/components/site/hero-studio";
 import { Counter, Magnetic, Marquee, Reveal, Stagger, StaggerItem, Tilt } from "@/components/site/motion";
-import { CyclingDomain, FlowSteps, GrowBars, TypedAnswer } from "@/components/site/bento-motion";
+import { CyclingDomain, FlowSteps, GrowBars } from "@/components/site/bento-motion";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { Icon } from "@/components/app/icon";
 import { createClient } from "@/lib/supabase/server";
 
 export const metadata = {
   title: { absolute: "NEXORA — Gestão inteligente para pequenas e médias empresas" },
-  description: "CRM, vendas, financeiro, estoque, compras, produção e IA em uma plataforma que se adapta ao segmento da sua empresa.",
+  description: "CRM, vendas, financeiro, estoque, compras, produção e serviços em uma plataforma que se adapta ao segmento da sua empresa.",
 };
 
 const SECURITY = [
@@ -108,17 +107,9 @@ export default async function Home() {
               <GrowBars data={[40, 52, 47, 63, 58, 71, 66, 84]} />
             </article></StaggerItem>
 
-            {/* IA */}
-            <StaggerItem index={2} className="md:col-span-2"><article className="bento-card relative h-full overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#cbe8fb,#e4f4fe)] p-7 text-navy">
-              <div className="pointer-events-none absolute -right-16 -top-16 size-56 rounded-full bg-[#4aa8e0] opacity-30 blur-[70px]" aria-hidden />
-              <Sparkles className="relative size-5 text-[#1c6ea4]" />
-              <h3 className="font-display relative mt-4 text-[20px] font-semibold tracking-[-0.03em]">NEXORA AI</h3>
-              <TypedAnswer question="Quais clientes estão devendo?" answer="3 clientes somam R$ 6.140 em atraso. O maior é a Padaria Central." />
-              <p className="relative mt-3 font-mono text-[10.5px] uppercase tracking-[0.14em] text-navy/55">Exemplo ilustrativo · somente leitura</p>
-            </article></StaggerItem>
 
             {/* Estoque */}
-            <StaggerItem index={3} className="md:col-span-2"><article className="bento-card relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
+            <StaggerItem index={2} className="md:col-span-3"><article className="bento-card relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
               <h3 className="font-display text-[20px] font-semibold tracking-[-0.03em]">Estoque vivo</h3>
               <p className="mt-2 text-[14px] text-muted">Saldo por depósito e alerta de reposição.</p>
               <ul className="mt-6 space-y-2 text-[13px]" aria-hidden>
@@ -132,7 +123,7 @@ export default async function Home() {
             </article></StaggerItem>
 
             {/* Subdomínio */}
-            <StaggerItem index={4} className="md:col-span-2"><article className="bento-card relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
+            <StaggerItem index={3} className="md:col-span-3"><article className="bento-card relative h-full overflow-hidden rounded-3xl border border-border bg-surface p-7">
               <h3 className="font-display text-[20px] font-semibold tracking-[-0.03em]">Um endereço por empresa</h3>
               <p className="mt-2 text-[14px] text-muted">Ambiente isolado, com a sua equipe e as suas regras.</p>
               <CyclingDomain />
@@ -163,29 +154,6 @@ export default async function Home() {
         </Container>
       </section>
 
-      {/* IA */}
-      <section className="site-sky-flat relative overflow-hidden pb-24 sm:pb-32">
-        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[420px] w-[720px] max-w-[150vw] -translate-x-1/2 rounded-full bg-[#4aa8e0] opacity-[0.16] blur-[140px]" aria-hidden />
-        <Container className="relative grid items-center gap-14 border-t border-navy/10 pt-24 sm:pt-32 lg:grid-cols-2">
-          <Reveal>
-            <Eyebrow tone="purple">NEXORA AI</Eyebrow>
-            <SectionTitle className="mt-5">
-              Pergunte em português. <span className="font-serif-accent text-[#1c6ea4]">A resposta</span> vem dos seus números.
-            </SectionTitle>
-            <p className="mt-6 max-w-lg text-[16px] leading-relaxed text-navy/70">
-              O assistente consulta vendas, financeiro e estoque da sua empresa por ferramentas autorizadas — nunca executa SQL livre, nunca vê dados de outra empresa e não exclui nem paga nada sem você.
-            </p>
-            <ul className="mt-8 grid gap-3 text-[14.5px] text-navy/80 sm:grid-cols-2">
-              {["Faturamento e resultado por período", "Clientes inadimplentes", "Produtos mais vendidos", "Itens para repor"].map((t) => (
-                <li key={t} className="flex items-start gap-2.5"><Check className="mt-0.5 size-4 shrink-0 text-[#1c6ea4]" />{t}</li>
-              ))}
-            </ul>
-          </Reveal>
-          <Reveal delay={0.1}>
-            <Tilt max={6}><AiPreview /></Tilt>
-          </Reveal>
-        </Container>
-      </section>
 
       {/* SEGMENTOS */}
       <section className="py-24 sm:py-32">

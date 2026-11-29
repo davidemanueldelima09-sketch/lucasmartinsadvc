@@ -48,7 +48,6 @@ export default async function CompanySettings() {
               <Input id="ret" name="data_retention_days" type="number" min={180} max={3650} defaultValue={st?.data_retention_days} />
             </Field>
             <div className="space-y-2 self-end">
-              <label className="flex items-center gap-2.5 text-[13px]"><Checkbox name="ai_enabled" defaultChecked={st?.ai_enabled} /> Permitir NEXORA AI para a equipe</label>
               <label className="flex items-center gap-2.5 text-[13px]"><Checkbox name="low_stock_alerts" defaultChecked={st?.low_stock_alerts} /> Alertas de estoque baixo</label>
             </div>
           </CardBody>

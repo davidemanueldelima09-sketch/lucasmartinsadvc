@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from "motion/react";
-import { ArrowRight, Check, Sparkles } from "lucide-react";
+import { ArrowRight, BellRing, Check } from "lucide-react";
 import { Icon } from "@/components/app/icon";
 import { cn } from "@/lib/utils/cn";
 
@@ -13,23 +13,23 @@ type Story = {
   noun: string;
   kpi: [label: string, value: string, delta: string];
   feed: [title: string, detail: string, tone: "pink" | "sky" | "navy"][];
-  ai: [q: string, a: string];
+  reminder: [title: string, detail: string];
   bars: number[];
 };
 
 /** Cenas ilustrativas por segmento (exemplos — não são dados reais de clientes). */
 const STORIES: Record<string, Story> = {
-  retail: { noun: "lojas", kpi: ["Vendas hoje", "R$ 8.420", "+12%"], bars: [30, 42, 38, 55, 49, 66, 72], feed: [["PIX recebido", "Pedido #1042 · R$ 189,90", "pink"], ["Estoque baixo", "Tênis Runner 41 · 2 un.", "navy"], ["Novo cliente", "Juliana Prado", "sky"]], ai: ["Qual produto mais vendeu na semana?", "Camiseta Básica Preta: 64 unidades, R$ 3.776."] },
-  services: { noun: "agências", kpi: ["A receber no mês", "R$ 23.900", "+8%"], bars: [40, 35, 52, 48, 61, 58, 70], feed: [["Proposta aprovada", "Site institucional · R$ 7.500", "pink"], ["Tarefa concluída", "Entrega do layout v2", "sky"], ["Boleto pago", "Vértice · R$ 2.400", "navy"]], ai: ["Quem está com pagamento atrasado?", "2 clientes somam R$ 4.150. O maior é o Studio Lume (12 dias)."] },
-  industry: { noun: "fábricas", kpi: ["Produção da semana", "1.240 un.", "+6%"], bars: [50, 54, 47, 62, 66, 60, 74], feed: [["Ordem concluída", "OP-0381 · 300 caixas kraft", "pink"], ["Compra recebida", "Papelão 2 mm · 1,2 t", "sky"], ["Pedido confirmado", "Distribuidora Sul · R$ 18.600", "navy"]], ai: ["Que insumo vai faltar primeiro?", "Cola PVA: estoque para 4 dias no ritmo atual."] },
-  clinic: { noun: "clínicas", kpi: ["Atendimentos hoje", "18", "+3"], bars: [44, 50, 46, 58, 52, 63, 61], feed: [["Atendimento agendado", "Dra. Lívia · 14h30", "sky"], ["Pagamento recebido", "Consulta · R$ 280,00", "pink"], ["Retorno marcado", "Paciente M. Alves", "navy"]], ai: ["Quanto faturei com consultas este mês?", "R$ 21.840 em 78 atendimentos, 9% acima de outubro."] },
-  salon: { noun: "salões", kpi: ["Horários hoje", "23", "lotado às 16h"], bars: [36, 48, 52, 44, 63, 70, 68], feed: [["Horário marcado", "Corte + escova · 16h", "sky"], ["PIX recebido", "Coloração · R$ 240,00", "pink"], ["Cliente voltou", "Renata S. · 5ª visita", "navy"]], ai: ["Quais serviços mais rendem?", "Coloração: 41% do faturamento do mês."] },
-  restaurant: { noun: "restaurantes", kpi: ["Vendas hoje", "R$ 6.930", "+15%"], bars: [28, 34, 31, 47, 58, 76, 81], feed: [["Venda fechada", "Mesa 7 · R$ 214,50", "pink"], ["Estoque baixo", "Muçarela · 3 kg", "navy"], ["Compra lançada", "Hortifrúti · R$ 640,00", "sky"]], ai: ["Qual prato mais saiu na semana?", "Parmegiana: 132 pedidos, R$ 7.920."] },
-  workshop: { noun: "oficinas", kpi: ["Serviços em andamento", "9", "2 prontos"], bars: [38, 41, 50, 46, 55, 59, 64], feed: [["OS aberta", "Revisão 40 mil km · Onix 2021", "sky"], ["Peça baixada", "Pastilha de freio dianteira", "navy"], ["Pagamento recebido", "OS-2210 · R$ 1.380,00", "pink"]], ai: ["Qual peça preciso repor?", "Filtro de óleo: 3 em estoque, saída média de 11 por semana."] },
-  construction: { noun: "construtoras", kpi: ["Custo da obra", "R$ 412 mil", "68% do orçado"], bars: [20, 28, 37, 45, 52, 60, 68], feed: [["Compra aprovada", "Cimento CP-II · 120 sacos", "pink"], ["Tarefa concluída", "Concretagem da laje 2", "sky"], ["Conta a pagar", "Betoneira · R$ 900,00", "navy"]], ai: ["Quanto já gastei na Obra Jardins?", "R$ 412.300, 68% do orçamento previsto."] },
-  education: { noun: "escolas", kpi: ["Mensalidades em dia", "94%", "+2 p.p."], bars: [70, 72, 69, 75, 78, 80, 84], feed: [["Matrícula nova", "Inglês B1 · turma da noite", "sky"], ["Mensalidade paga", "P. Costa · R$ 390,00", "pink"], ["Lembrete pronto", "3 mensalidades vencendo", "navy"]], ai: ["Quem está com mensalidade atrasada?", "6 alunos somam R$ 2.340. Os lembretes estão prontos."] },
-  events: { noun: "eventos", kpi: ["Eventos no mês", "7", "2 esta semana"], bars: [22, 30, 45, 40, 58, 66, 79], feed: [["Contrato fechado", "Casamento Lima · R$ 24.000", "pink"], ["Sinal recebido", "Festa de 15 anos · R$ 3.000", "sky"], ["Tarefa", "Confirmar buffet · sexta", "navy"]], ai: ["Quanto falta receber de dezembro?", "R$ 41.500 em 5 contratos."] },
-  transport: { noun: "transportadoras", kpi: ["Entregas hoje", "64", "+9"], bars: [48, 52, 58, 55, 63, 67, 71], feed: [["Frete faturado", "Rota Campinas · R$ 1.850", "pink"], ["Serviço concluído", "Coleta CD Norte", "sky"], ["Cliente novo", "Atacado Vale", "navy"]], ai: ["Qual cliente mais gerou frete?", "Atacado Vale: R$ 18.400 no mês."] },
+  retail: { noun: "lojas", kpi: ["Vendas hoje", "R$ 8.420", "+12%"], bars: [30, 42, 38, 55, 49, 66, 72], feed: [["PIX recebido", "Pedido #1042 · R$ 189,90", "pink"], ["Estoque baixo", "Tênis Runner 41 · 2 un.", "navy"], ["Novo cliente", "Juliana Prado", "sky"]], reminder: ["Estoque mínimo", "3 produtos para repor hoje"] },
+  services: { noun: "agências", kpi: ["A receber no mês", "R$ 23.900", "+8%"], bars: [40, 35, 52, 48, 61, 58, 70], feed: [["Proposta aprovada", "Site institucional · R$ 7.500", "pink"], ["Tarefa concluída", "Entrega do layout v2", "sky"], ["Boleto pago", "Vértice · R$ 2.400", "navy"]], reminder: ["A receber amanhã", "2 faturas · R$ 4.150"] },
+  industry: { noun: "fábricas", kpi: ["Produção da semana", "1.240 un.", "+6%"], bars: [50, 54, 47, 62, 66, 60, 74], feed: [["Ordem concluída", "OP-0381 · 300 caixas kraft", "pink"], ["Compra recebida", "Papelão 2 mm · 1,2 t", "sky"], ["Pedido confirmado", "Distribuidora Sul · R$ 18.600", "navy"]], reminder: ["Ordem de produção", "OP-0382 começa às 14h"] },
+  clinic: { noun: "clínicas", kpi: ["Atendimentos hoje", "18", "+3"], bars: [44, 50, 46, 58, 52, 63, 61], feed: [["Atendimento agendado", "Dra. Lívia · 14h30", "sky"], ["Pagamento recebido", "Consulta · R$ 280,00", "pink"], ["Retorno marcado", "Paciente M. Alves", "navy"]], reminder: ["Agenda de amanhã", "16 atendimentos confirmados"] },
+  salon: { noun: "salões", kpi: ["Horários hoje", "23", "lotado às 16h"], bars: [36, 48, 52, 44, 63, 70, 68], feed: [["Horário marcado", "Corte + escova · 16h", "sky"], ["PIX recebido", "Coloração · R$ 240,00", "pink"], ["Cliente voltou", "Renata S. · 5ª visita", "navy"]], reminder: ["Agenda de amanhã", "21 horários marcados"] },
+  restaurant: { noun: "restaurantes", kpi: ["Vendas hoje", "R$ 6.930", "+15%"], bars: [28, 34, 31, 47, 58, 76, 81], feed: [["Venda fechada", "Mesa 7 · R$ 214,50", "pink"], ["Estoque baixo", "Muçarela · 3 kg", "navy"], ["Compra lançada", "Hortifrúti · R$ 640,00", "sky"]], reminder: ["Estoque mínimo", "Muçarela e tomate para repor"] },
+  workshop: { noun: "oficinas", kpi: ["Serviços em andamento", "9", "2 prontos"], bars: [38, 41, 50, 46, 55, 59, 64], feed: [["OS aberta", "Revisão 40 mil km · Onix 2021", "sky"], ["Peça baixada", "Pastilha de freio dianteira", "navy"], ["Pagamento recebido", "OS-2210 · R$ 1.380,00", "pink"]], reminder: ["Pronto para entrega", "2 veículos · avisar os clientes"] },
+  construction: { noun: "construtoras", kpi: ["Custo da obra", "R$ 412 mil", "68% do orçado"], bars: [20, 28, 37, 45, 52, 60, 68], feed: [["Compra aprovada", "Cimento CP-II · 120 sacos", "pink"], ["Tarefa concluída", "Concretagem da laje 2", "sky"], ["Conta a pagar", "Betoneira · R$ 900,00", "navy"]], reminder: ["Conta a pagar", "Betoneira vence sexta · R$ 900"] },
+  education: { noun: "escolas", kpi: ["Mensalidades em dia", "94%", "+2 p.p."], bars: [70, 72, 69, 75, 78, 80, 84], feed: [["Matrícula nova", "Inglês B1 · turma da noite", "sky"], ["Mensalidade paga", "P. Costa · R$ 390,00", "pink"], ["Lembrete pronto", "3 mensalidades vencendo", "navy"]], reminder: ["Mensalidades", "3 vencem amanhã · R$ 1.170"] },
+  events: { noun: "eventos", kpi: ["Eventos no mês", "7", "2 esta semana"], bars: [22, 30, 45, 40, 58, 66, 79], feed: [["Contrato fechado", "Casamento Lima · R$ 24.000", "pink"], ["Sinal recebido", "Festa de 15 anos · R$ 3.000", "sky"], ["Tarefa", "Confirmar buffet · sexta", "navy"]], reminder: ["A receber", "Saldo do Casamento Lima · R$ 21.000"] },
+  transport: { noun: "transportadoras", kpi: ["Entregas hoje", "64", "+9"], bars: [48, 52, 58, 55, 63, 67, 71], feed: [["Frete faturado", "Rota Campinas · R$ 1.850", "pink"], ["Serviço concluído", "Coleta CD Norte", "sky"], ["Cliente novo", "Atacado Vale", "navy"]], reminder: ["Tarefa", "Coleta no CD Norte às 7h"] },
 };
 const FALLBACK = STORIES.retail;
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -137,7 +137,7 @@ export function HeroStudio({ segments, trialDays }: { segments: HeroSegment[]; t
             </span>
           </h1>
           <p className="rise-word mt-6 max-w-[33rem] text-pretty text-[17px] leading-relaxed text-navy/70 sm:text-[18.5px]" style={{ animationDelay: "300ms" }}>
-            Escolha o seu segmento e veja o NEXORA se montar para ele: os módulos certos, os números que importam e uma IA que responde com os dados da sua empresa.
+            Escolha o seu segmento e veja o NEXORA se montar para ele: os módulos certos, os números que importam e os lembretes do dia a dia.
           </p>
 
           <div className="rise-word mt-8" style={{ animationDelay: "380ms" }}>
@@ -260,13 +260,13 @@ export function HeroStudio({ segments, trialDays }: { segments: HeroSegment[]; t
                 </motion.div>
               </Float>
 
-              {/* IA */}
-              <Float depth={30} sx={sx} sy={sy} rotate={-1.5} className="absolute bottom-0 right-0 w-[70%] sm:w-[50%]">
+              {/* Lembrete */}
+              <Float depth={30} sx={sx} sy={sy} rotate={-1.5} className="absolute bottom-0 right-0 w-[62%] sm:w-[44%]">
                 <motion.div initial={reduce ? false : { y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.6, ease: EASE, delay: 0.32 }}
                   className="rounded-[26px] bg-[#ff168d] p-4 text-white shadow-[0_30px_70px_-25px_rgba(255,22,141,0.7)]">
-                  <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80"><Sparkles className="size-3.5" /> NEXORA AI</p>
-                  <p className="mt-2 text-[13px] text-white/85">“{story.ai[0]}”</p>
-                  <p className="mt-2 rounded-2xl rounded-tl-sm bg-white px-3 py-2 text-[12.5px] leading-snug text-navy">{story.ai[1]}</p>
+                  <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/80"><BellRing className="size-3.5" /> Lembrete</p>
+                  <p className="mt-2 text-[15px] font-semibold leading-tight">{story.reminder[0]}</p>
+                  <p className="mt-1 text-[12.5px] text-white/85">{story.reminder[1]}</p>
                 </motion.div>
               </Float>
             </motion.div>

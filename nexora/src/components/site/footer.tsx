@@ -3,7 +3,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 
 const COLS = [
-  { title: "Produto", links: [["Funcionalidades", "/funcionalidades"], ["Segmentos", "/segmentos"], ["Planos", "/planos"], ["NEXORA AI", "/funcionalidades#ia"]] },
+  { title: "Produto", links: [["Funcionalidades", "/funcionalidades"], ["Segmentos", "/segmentos"], ["Planos", "/planos"]] },
   { title: "Empresa", links: [["Sobre", "/sobre"], ["Contato", "/contato"]] },
   { title: "Legal", links: [["Termos de uso", "/termos"], ["Privacidade e LGPD", "/privacidade"]] },
   { title: "Conta", links: [["Entrar", "/login"], ["Criar conta", "/cadastro"]] },

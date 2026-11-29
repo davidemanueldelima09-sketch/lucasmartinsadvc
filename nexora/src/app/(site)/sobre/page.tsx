@@ -9,7 +9,7 @@ const PRINCIPLES = [
   ["Um dado, um lugar", "O cliente cadastrado no CRM é o mesmo do pedido, da cobrança e do relatório. Nada é digitado duas vezes."],
   ["Simples por padrão", "Cada empresa ativa apenas os módulos que usa. Uma oficina não precisa enxergar ficha técnica de produção."],
   ["Segurança no banco, não na tela", "O isolamento entre empresas é garantido por políticas no próprio banco de dados e testado a cada versão."],
-  ["IA com limites claros", "O assistente só consulta, por ferramentas aprovadas, os dados da empresa de quem pergunta."],
+  ["Feito para o Brasil", "PIX, boleto, CPF/CNPJ, LGPD e o jeito de trabalhar das pequenas e médias empresas brasileiras."],
 ];
 
 export default function AboutPage() {

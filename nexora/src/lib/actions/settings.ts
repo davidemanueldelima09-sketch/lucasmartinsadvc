@@ -28,7 +28,6 @@ const orgSchema = z.object({
   phone: z.string().trim().max(30).optional().transform((v) => v || null),
   timezone: z.string().max(60),
   fiscal_year_start_month: z.coerce.number().int().min(1).max(12),
-  ai_enabled: z.preprocess((v) => v === "on", z.boolean()),
   low_stock_alerts: z.preprocess((v) => v === "on", z.boolean()),
   data_retention_days: z.coerce.number().int().min(180).max(3650),
 });
@@ -38,15 +37,15 @@ export async function updateOrganization(fd: FormData) {
   const path = "/app/configuracoes";
   if (!ctx.permissions.has("settings.manage")) done(path, { code: "42501" });
   const raw = Object.fromEntries(fd);
-  const parsed = orgSchema.safeParse({ ...raw, ai_enabled: raw.ai_enabled ?? "off", low_stock_alerts: raw.low_stock_alerts ?? "off" });
+  const parsed = orgSchema.safeParse({ ...raw, low_stock_alerts: raw.low_stock_alerts ?? "off" });
   if (!parsed.success) done(path, { code: "22023", message: parsed.error.issues[0].message });
-  const { timezone, fiscal_year_start_month, ai_enabled, low_stock_alerts, data_retention_days, ...org } = parsed.data;
+  const { timezone, fiscal_year_start_month, low_stock_alerts, data_retention_days, ...org } = parsed.data;
   const supabase = await createClient();
   const { error } = await supabase.from("organizations").update(org).eq("id", ctx.org.id);
   if (error) done(path, error);
   const { error: e2 } = await supabase
     .from("organization_settings")
-    .update({ timezone, fiscal_year_start_month, ai_enabled, low_stock_alerts, data_retention_days })
+    .update({ timezone, fiscal_year_start_month, low_stock_alerts, data_retention_days })
     .eq("organization_id", ctx.org.id);
   done(path, e2);
 }

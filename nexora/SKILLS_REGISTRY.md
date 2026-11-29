@@ -6,12 +6,11 @@ Pesquisa feita em 2026-11-28 no catálogo de plugins do claude.ai (Anthropic Dir
 | Skill | Origem | Uso no projeto |
 |---|---|---|
 | `dataviz` | Anthropic (embutida) | Paleta de gráficos validada com `validate_palette.js` (rosa/roxo, claro e escuro) |
-| `claude-api` | Anthropic (embutida) | Integração Anthropic SDK do NEXORA AI (tool use, modelos) |
 | `code-review`, `security-review`, `simplify` | Anthropic (embutidas) | Disponíveis para revisão de diffs (ver `nexora-code-review`) |
 | `artifact-design`, `run`, `init` | Anthropic (embutidas) | Disponíveis; não necessárias até agora |
 
 ## Skills próprias do projeto (`.claude/skills/`)
-`nexora-architecture`, `nexora-design-system`, `nexora-frontend`, `nexora-backend`, `nexora-database`, `nexora-multitenancy`, `nexora-security`, `nexora-asaas`, `nexora-ai`, `nexora-testing`, `nexora-performance`, `nexora-code-review`, `nexora-token-optimization`. Autor: equipe NEXORA. Versionadas no repositório.
+`nexora-architecture`, `nexora-design-system`, `nexora-frontend`, `nexora-backend`, `nexora-database`, `nexora-multitenancy`, `nexora-security`, `nexora-asaas`, `nexora-testing`, `nexora-performance`, `nexora-code-review`, `nexora-token-optimization`. Autor: equipe NEXORA. Versionadas no repositório.
 
 ## Plugins avaliados (Anthropic Directory) — não instalados nesta sessão (ambiente cloud)
 | Plugin | Autor / tier | Repositório de origem | Recomendação |

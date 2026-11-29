@@ -3,7 +3,7 @@ import { z } from "zod";
 
 /**
  * Variáveis de ambiente do servidor, validadas na primeira leitura.
- * Integrações opcionais (Asaas, IA) retornam `null` quando não configuradas,
+ * Integrações opcionais (Asaas, e-mail) retornam `null` quando não configuradas,
  * para que a UI mostre "configuração pendente" em vez de simular dados.
  */
 const schema = z.object({
@@ -15,8 +15,6 @@ const schema = z.object({
   ASAAS_ENV: z.enum(["sandbox", "production"]).default("sandbox"),
   ASAAS_API_KEY: z.string().optional(),
   ASAAS_WEBHOOK_TOKEN: z.string().optional(),
-  ANTHROPIC_API_KEY: z.string().optional(),
-  NEXORA_AI_MODEL: z.string().default("claude-sonnet-5-5"),
   NEXORA_SUPERADMIN_EMAILS: z.string().optional(),
 });
 
@@ -37,10 +35,6 @@ export function env(): Env {
 export function isAsaasConfigured() {
   const e = env();
   return Boolean(e.ASAAS_API_KEY && e.ASAAS_API_KEY.length > 10);
-}
-
-export function isAiConfigured() {
-  return Boolean(env().ANTHROPIC_API_KEY);
 }
 
 export function superadminEmails(): string[] {

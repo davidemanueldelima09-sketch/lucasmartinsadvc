@@ -64,7 +64,7 @@ insert into _results select 'módulos essenciais do segmento ativados + escolhid
   (select count(*) from public.organization_modules om join public.modules m on m.id = om.module_id
     where om.organization_id = (select v from _ctx where k='org_a') and m.key in ('crm','sales','inventory','finance','purchasing','reports','dashboard')) = 7
   and not exists (select 1 from public.organization_modules om join public.modules m on m.id = om.module_id
-    where om.organization_id = (select v from _ctx where k='org_a') and m.key = 'ai'), 'ai recomendado não deve ser ativado sem consentimento';
+    where om.organization_id = (select v from _ctx where k='org_a') and m.key = 'production'), 'módulo não escolhido não deve ser ativado sem consentimento';
 
 insert into _results select 'Ana não enxerga clientes da empresa B (SELECT)',
   (select count(*) from public.customers where name = 'Cliente Secreto B') = 0, null;

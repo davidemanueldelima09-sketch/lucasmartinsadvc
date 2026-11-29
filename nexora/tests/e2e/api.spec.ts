@@ -8,9 +8,9 @@ test("webhook Asaas rejeita token inválido", async ({ request }) => {
   expect(res.status()).toBe(401);
 });
 
-test("API de IA exige autenticação", async ({ request }) => {
+test("API de IA foi removida", async ({ request }) => {
   const res = await request.post("/api/ai/chat", { data: { message: "Quanto faturei?" } });
-  expect([401, 403, 503]).toContain(res.status());
+  expect(res.status()).toBe(404);
 });
 
 test("exportação de relatório exige autenticação", async ({ request }) => {

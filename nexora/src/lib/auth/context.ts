@@ -28,7 +28,7 @@ export type OrgContext = {
     cycle: string;
     trial_ends_at: string | null;
     current_period_end: string | null;
-    plan: { id: string; code: string; name: string; rank: number; ai_messages_month: number; max_users: number };
+    plan: { id: string; code: string; name: string; rank: number; max_users: number };
   } | null;
   memberships: { id: string; name: string; slug: string; role: Role }[];
 };
@@ -88,7 +88,7 @@ export const getOrgContext = cache(async (): Promise<OrgContext | null> => {
     supabase.from("organization_modules").select("enabled, modules!inner(key)").eq("organization_id", orgId).eq("enabled", true),
     supabase
       .from("subscriptions")
-      .select("id, status, cycle, trial_ends_at, current_period_end, plans!inner(id, code, name, rank, ai_messages_month, max_users)")
+      .select("id, status, cycle, trial_ends_at, current_period_end, plans!inner(id, code, name, rank, max_users)")
       .eq("organization_id", orgId)
       .in("status", ["trialing", "pending", "active", "past_due"])
       .order("created_at", { ascending: false })

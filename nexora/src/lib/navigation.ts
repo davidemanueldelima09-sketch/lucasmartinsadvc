@@ -16,7 +16,6 @@ export const NAVIGATION: NavSection[] = [
     label: "Visão geral",
     items: [
       { label: "Painel", href: "/app", icon: "layout-dashboard" },
-      { label: "NEXORA AI", href: "/app/ia", icon: "sparkles", module: "ai", perm: "ai.use" },
     ],
   },
   {

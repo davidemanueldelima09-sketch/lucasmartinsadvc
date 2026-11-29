@@ -190,16 +190,6 @@ export default async function Dashboard() {
         </div>
       </div>
 
-      {has("ai") && can("ai.use") && (
-        <Link href="/app/ia" className="group flex items-center gap-4 rounded-xl border border-ai/25 bg-ai-soft p-4 transition-colors hover:border-ai/50">
-          <span className="grid size-10 place-items-center rounded-lg bg-ai text-white"><Sparkles className="size-5" /></span>
-          <div className="flex-1">
-            <p className="text-[14px] font-semibold text-ai-ink">Pergunte ao NEXORA AI</p>
-            <p className="text-[13px] text-muted">“Quais clientes estão devendo?” · “Qual produto vendeu mais este mês?”</p>
-          </div>
-          <ArrowRight className="size-4 text-ai-ink transition-transform group-hover:translate-x-0.5" />
-        </Link>
-      )}
     </div>
   );
 }

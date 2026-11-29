@@ -16,14 +16,14 @@ const FAQ = [
 export default async function PlansPage() {
   const supabase = await createClient();
   const [{ data: plans, error }, { data: modules }] = await Promise.all([
-    supabase.from("plans").select("code, name, description, rank, price_monthly, price_yearly, max_users, ai_messages_month, trial_days, highlight, plan_features(label, sort_order)").order("rank"),
+    supabase.from("plans").select("code, name, description, rank, price_monthly, price_yearly, max_users, trial_days, highlight, plan_features(label, sort_order)").order("rank"),
     supabase.from("modules").select("key, name, min_plan_rank, is_core, category").eq("is_core", false).neq("category", "specialized").order("sort_order"),
   ]);
 
   const list: (PricingPlan & { rank: number })[] = (plans ?? []).map((p) => ({
     code: p.code, name: p.name, description: p.description, rank: p.rank,
     price_monthly: Number(p.price_monthly), price_yearly: Number(p.price_yearly),
-    max_users: p.max_users, ai_messages_month: p.ai_messages_month, trial_days: p.trial_days, highlight: p.highlight,
+    max_users: p.max_users, trial_days: p.trial_days, highlight: p.highlight,
     features: [...(p.plan_features ?? [])].sort((a, b) => a.sort_order - b.sort_order).map((f) => f.label),
   }));
 
@@ -56,10 +56,6 @@ export default async function PlansPage() {
                   <tr>
                     <td className="px-5 py-3">Usuários</td>
                     {list.map((p) => <td key={p.code} className="px-5 py-3 text-center tabular">até {p.max_users}</td>)}
-                  </tr>
-                  <tr>
-                    <td className="px-5 py-3">Consultas ao NEXORA AI por mês</td>
-                    {list.map((p) => <td key={p.code} className="px-5 py-3 text-center tabular">{p.ai_messages_month.toLocaleString("pt-BR")}</td>)}
                   </tr>
                   {(modules ?? []).map((m) => (
                     <tr key={m.key}>

@@ -35,7 +35,7 @@ export default async function BillingPage() {
   const intent = readPlanIntentCookie((await cookies()).get(PLAN_INTENT_COOKIE)?.value);
 
   const [{ data: plans }, { data: features }, { data: sub }, { data: txs }, { data: invoices }, { data: org }] = await Promise.all([
-    supabase.from("plans").select("id, code, name, description, rank, price_monthly, price_yearly, max_users, ai_messages_month, highlight").order("rank"),
+    supabase.from("plans").select("id, code, name, description, rank, price_monthly, price_yearly, max_users, highlight").order("rank"),
     supabase.from("plan_features").select("plan_id, label, sort_order").order("sort_order"),
     supabase.from("subscriptions").select("id, status, cycle, price, trial_ends_at, current_period_end, cancel_at_period_end, billing_type, asaas_subscription_id, plans!inner(code, name, rank)")
       .eq("organization_id", ctx.org.id).order("created_at", { ascending: false }).limit(1).maybeSingle(),

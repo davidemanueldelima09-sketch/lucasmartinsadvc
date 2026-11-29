@@ -13,7 +13,7 @@ import { ReportFilters } from "@/components/reports/filters";
 import { pageParams } from "@/components/reports/params";
 import { customersReport, financeReport, salesReport, stockReport, type Db } from "@/components/reports/data";
 import { formatCell } from "@/components/reports/table";
-import { todayISO } from "@/lib/ai/dates";
+import { todayISO } from "@/lib/utils/dates";
 import { money } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
 

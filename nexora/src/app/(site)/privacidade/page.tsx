@@ -30,7 +30,7 @@ export default function PrivacyPage() {
       </section>
       <section>
         <h2>4. Compartilhamento</h2>
-        <p>Compartilhamos dados apenas com fornecedores essenciais à operação — hospedagem e banco de dados, processamento de pagamentos, envio de e-mails, monitoramento de erros e o provedor do modelo de IA quando o assistente é utilizado — sob contrato e com as salvaguardas exigidas pela LGPD, inclusive para transferências internacionais.</p>
+        <p>Compartilhamos dados apenas com fornecedores essenciais à operação — hospedagem e banco de dados, processamento de pagamentos, envio de e-mails e monitoramento de erros — sob contrato e com as salvaguardas exigidas pela LGPD, inclusive para transferências internacionais.</p>
       </section>
       <section>
         <h2>5. Segurança</h2>

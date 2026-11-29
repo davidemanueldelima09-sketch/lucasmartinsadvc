@@ -8,7 +8,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
   title: { default: "NEXORA — Gestão inteligente para empresas", template: "%s · NEXORA" },
-  description: "Uma plataforma. Todos os negócios. CRM, vendas, financeiro, estoque, produção e IA em um só lugar.",
+  description: "Uma plataforma. Todos os negócios. CRM, vendas, financeiro, estoque e produção em um só lugar.",
   applicationName: "NEXORA",
   openGraph: { type: "website", locale: "pt_BR", siteName: "NEXORA" },
   appleWebApp: { capable: true, title: "NEXORA", statusBarStyle: "black-translucent" },

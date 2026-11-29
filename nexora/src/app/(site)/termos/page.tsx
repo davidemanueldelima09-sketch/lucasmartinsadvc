@@ -31,23 +31,19 @@ export default function TermsPage() {
         <p>É proibido utilizar a plataforma para fins ilícitos, tentar acessar dados de outras organizações, realizar engenharia reversa, testes de carga ou de segurança não autorizados, ou contornar limites técnicos e de plano.</p>
       </section>
       <section>
-        <h2>5. NEXORA AI</h2>
-        <p>O assistente de inteligência artificial gera respostas a partir dos dados da organização do usuário. As respostas têm caráter informativo e devem ser conferidas antes de decisões financeiras, fiscais ou contábeis. O uso está sujeito aos limites do plano contratado.</p>
-      </section>
-      <section>
-        <h2>6. Disponibilidade e suporte</h2>
+        <h2>5. Disponibilidade e suporte</h2>
         <p>Empregamos esforços razoáveis para manter a plataforma disponível, com backups periódicos. Manutenções programadas serão comunicadas com antecedência sempre que possível.</p>
       </section>
       <section>
-        <h2>7. Cancelamento</h2>
+        <h2>6. Cancelamento</h2>
         <p>O cliente pode cancelar a assinatura a qualquer momento; o acesso permanece até o fim do período pago. Mediante solicitação, os dados podem ser exportados antes da exclusão definitiva, observado o prazo de retenção.</p>
       </section>
       <section>
-        <h2>8. Responsabilidade</h2>
+        <h2>7. Responsabilidade</h2>
         <p>O NEXORA não se responsabiliza por decisões tomadas com base em dados inseridos incorretamente pelo cliente, nem por obrigações fiscais e legais do cliente, que permanecem de sua exclusiva responsabilidade.</p>
       </section>
       <section>
-        <h2>9. Foro</h2>
+        <h2>8. Foro</h2>
         <p>Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro da comarca da sede da empresa fornecedora, salvo disposição legal em contrário aplicável ao consumidor.</p>
       </section>
     </LegalPage>

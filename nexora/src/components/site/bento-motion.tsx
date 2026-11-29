@@ -74,44 +74,6 @@ export function FlowSteps({ steps }: { steps: string[] }) {
   );
 }
 
-/** Pergunta e resposta da IA digitadas ao aparecer na tela. */
-export function TypedAnswer({ question, answer }: { question: string; answer: string }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "-60px" });
-  const reduce = useReducedMotion();
-  const [n, setN] = useState(0);
-  const done = reduce || n >= answer.length;
-  useEffect(() => {
-    if (!inView || reduce) return;
-    let i = 0;
-    const start = setTimeout(() => {
-      const t = setInterval(() => {
-        i += 2;
-        setN(i);
-        if (i >= answer.length) clearInterval(t);
-      }, 28);
-    }, 700);
-    return () => clearTimeout(start);
-  }, [inView, reduce, answer.length]);
-  return (
-    <div ref={ref} className="relative">
-      <motion.p
-        initial={reduce ? false : { opacity: 0, y: 10 }}
-        animate={inView || reduce ? { opacity: 1, y: 0 } : {}}
-        transition={{ duration: 0.5, ease: EASE }}
-        className="mt-3 rounded-2xl rounded-tl-sm border border-navy/12 bg-white/70 px-4 py-3 text-[13.5px] text-navy/85"
-      >
-        “{question}”
-      </motion.p>
-      <p className="ml-6 mt-2 min-h-[4.2em] rounded-2xl rounded-tr-sm border border-[#4aa8e0]/40 bg-[#4aa8e0]/15 px-4 py-3 text-[13px] leading-snug text-navy/90">
-        {reduce ? answer : answer.slice(0, n)}
-        {!done && <span className="ml-0.5 inline-block h-[1em] w-[2px] translate-y-[2px] animate-pulse bg-navy/60" />}
-        <span className="sr-only">{answer}</span>
-      </p>
-    </div>
-  );
-}
-
 const DOMAINS = ["aurora", "padaria-sol", "oficina-max", "clinica-vida"];
 
 /** Endereço próprio: o subdomínio vai sendo digitado e trocado. */

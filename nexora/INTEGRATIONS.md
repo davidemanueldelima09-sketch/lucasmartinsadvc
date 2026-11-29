@@ -4,7 +4,6 @@
 |---|---|---|
 | Supabase (Auth, Postgres, Storage) | Local funcionando; produção pendente | `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY` |
 | Asaas (assinaturas, PIX, boleto, cartão hospedado) | Implementado e testado com mocks/curl; **não homologado** | `ASAAS_ENV`, `ASAAS_API_KEY`, `ASAAS_WEBHOOK_TOKEN` |
-| Anthropic (NEXORA AI) | Implementado e testado com mocks; **sem chave** | `ANTHROPIC_API_KEY`, `NEXORA_AI_MODEL` (padrão `claude-sonnet-5-5`) |
 | Sentry | **Não instalado** | `SENTRY_DSN`, `NEXT_PUBLIC_SENTRY_DSN` |
 
 ## Asaas
@@ -24,8 +23,8 @@ Código: `src/lib/integrations/asaas/` (client com timeout/retry para 5xx e rede
 5. Confirmar o Vercel Cron `/api/cron/expire-subscriptions` (Bearer `CRON_SECRET`) rodando diariamente.
 6. Só então: chave de produção, `ASAAS_ENV=production`, webhook de produção. **Não migrar sem aprovação humana.**
 
-## Anthropic (NEXORA AI)
-`src/lib/ai/` (agent, tools, prompt, usage, service) e `POST /api/ai/chat`. Sem chave: 503 "IA pendente de configuração". Ferramentas: `faturamento_periodo`, `clientes_inadimplentes`, `produtos_mais_vendidos`, `despesas_por_categoria`, `pedidos_atrasados`, `estoque_baixo`, `resumo_funil`, `contas_a_pagar`. Limites: 12/min por usuário e cota mensal `plans.ai_messages_month`; consumo em `ai_usage`.
+## NEXORA AI — removida (29/11/2026)
+O módulo de IA foi retirado a pedido do dono (custo por uso). Migration `20261129000001_remove_ai.sql` removeu módulo, permissão `ai.use` e textos de plano; as tabelas `ai_*` permanecem sem uso. Para reativar, recuperar o código do histórico git (commit anterior à remoção).
 
 ## Sentry (pendente)
 Instalar `@sentry/nextjs`, `instrumentation.ts` + `instrumentation-client.ts`, configurar DSN e scrubbing de PII.

@@ -14,7 +14,6 @@ const ITEMS = [
   { href: "/admin/planos", label: "Planos", icon: Package },
   { href: "/admin/cupons", label: "Cupons", icon: Ticket },
   { href: "/admin/segmentos", label: "Segmentos e módulos", icon: Layers },
-  { href: "/admin/ia", label: "Consumo de IA", icon: Sparkles },
   { href: "/admin/contatos", label: "Contatos", icon: Inbox },
   { href: "/admin/webhooks", label: "Webhooks Asaas", icon: Webhook },
   { href: "/admin/auditoria", label: "Auditoria", icon: FileClock },

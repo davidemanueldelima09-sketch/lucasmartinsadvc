@@ -3,7 +3,7 @@ import { createAdminClient } from "@/lib/supabase/admin";
 
 export type SaasMetrics = {
   mrr: number; arr: number; active: number; trialing: number; pastDue: number; pending: number;
-  churn30: number; canceled30: number; overdueAmount: number; aiTokensMonth: number; aiMessagesMonth: number;
+  churn30: number; canceled30: number; overdueAmount: number;
   orgsTotal: number; usersTotal: number; newOrgsByMonth: { month: string; count: number }[];
 };
 
@@ -18,10 +18,9 @@ export async function saasMetrics(): Promise<SaasMetrics> {
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
   const sixMonths = new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1);
 
-  const [{ data: subs }, { data: overdue }, { data: ai }, { count: orgsTotal }, { count: usersTotal }, { data: orgs }] = await Promise.all([
+  const [{ data: subs }, { data: overdue }, { count: orgsTotal }, { count: usersTotal }, { data: orgs }] = await Promise.all([
     db.from("subscriptions").select("status, cycle, price, canceled_at"),
     db.from("payment_transactions").select("value").eq("status", "overdue"),
-    db.from("ai_usage").select("input_tokens, output_tokens").gte("created_at", monthStart),
     db.from("organizations").select("id", { count: "exact", head: true }),
     db.from("profiles").select("id", { count: "exact", head: true }),
     db.from("organizations").select("created_at").gte("created_at", sixMonths.toISOString()),
@@ -47,8 +46,6 @@ export async function saasMetrics(): Promise<SaasMetrics> {
     pending: s.filter((x) => x.status === "pending").length,
     canceled30, churn30: base ? canceled30 / base : 0,
     overdueAmount: (overdue ?? []).reduce((a, x) => a + Number(x.value), 0),
-    aiTokensMonth: (ai ?? []).reduce((a, x) => a + x.input_tokens + x.output_tokens, 0),
-    aiMessagesMonth: (ai ?? []).length,
     orgsTotal: orgsTotal ?? 0, usersTotal: usersTotal ?? 0,
     newOrgsByMonth: months.map((m) => ({ month: m.label, count: counts.get(m.key) ?? 0 })),
   };

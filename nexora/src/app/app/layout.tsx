@@ -41,7 +41,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         isSuperadmin={ctx.profile.is_superadmin}
         planName={sub?.plan.name}
         trialDaysLeft={trialDaysLeft}
-        aiEnabled={ctx.modules.has("ai") && ctx.permissions.has("ai.use")}
       />
       <BillingBanner sub={sub} canManage={ctx.permissions.has("billing.manage")} trialDaysLeft={trialDaysLeft} />
       <main className="mx-auto w-full max-w-[1400px] px-4 py-6 lg:px-8 lg:py-8">{children}</main>

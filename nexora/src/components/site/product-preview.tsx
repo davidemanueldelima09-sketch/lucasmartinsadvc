@@ -22,9 +22,9 @@ export function ProductPreview() {
             <span className="grid size-4 place-items-center rounded bg-[#0f2942]"><span className="size-1.5 rounded-full bg-[#ff168d]" /></span>
             <span className="text-[9.5px] font-semibold tracking-[0.14em] text-[#0f2942]">NEXORA</span>
           </div>
-          {["Painel", "NEXORA AI", "CRM", "Vendas", "Financeiro", "Estoque", "Compras", "Relatórios"].map((l, i) => (
+          {["Painel", "CRM", "Vendas", "Financeiro", "Estoque", "Compras", "Relatórios"].map((l, i) => (
             <div key={l} className={`mb-0.5 flex items-center gap-2 rounded px-1.5 py-1 text-[10px] ${i === 0 ? "bg-white font-medium text-[#0f2942] shadow-sm" : "text-[#5a6d80]"}`}>
-              <span className={`size-2 rounded-sm ${i === 0 ? "bg-[#ff168d]" : i === 1 ? "bg-[#2f8fd0]" : "bg-[#0f2942]/15"}`} />
+              <span className={`size-2 rounded-sm ${i === 0 ? "bg-[#ff168d]" : "bg-[#0f2942]/15"}`} />
               {l}
             </div>
           ))}
@@ -91,8 +91,8 @@ export function ProductPreview() {
             </div>
           </div>
           <div className="mt-2 flex items-center gap-2 rounded-md border border-[#4aa8e0]/25 bg-[#e4f4fe] px-2.5 py-2">
-            <span className="grid size-4 shrink-0 place-items-center rounded bg-[#4aa8e0] text-[8px] text-white">✦</span>
-            <p className="truncate text-[9px] text-[#1c6ea4]"><span className="font-semibold">NEXORA AI:</span> 3 clientes somam R$ 6.140 em atraso. O maior é Padaria Central (18 dias).</p>
+            <span className="grid size-4 shrink-0 place-items-center rounded bg-[#ff168d] text-[8px] text-white">!</span>
+            <p className="truncate text-[9px] text-[#1c6ea4]"><span className="font-semibold">Recebimentos vencidos:</span> 3 clientes somam R$ 6.140 em atraso. O maior é Padaria Central (18 dias).</p>
           </div>
         </div>
       </div>

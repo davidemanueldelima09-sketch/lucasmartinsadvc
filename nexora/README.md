@@ -1,7 +1,7 @@
 # NEXORA — Business Management Platform
 
 Uma plataforma. Todos os negócios. Gestão inteligente.
-SaaS B2B multi-tenant: CRM, vendas, financeiro, estoque, compras, produção, serviços, pessoas, marketing, relatórios, NEXORA AI e cobrança recorrente via Asaas.
+SaaS B2B multi-tenant: CRM, vendas, financeiro, estoque, compras, produção, serviços, pessoas, marketing, relatórios e cobrança recorrente via Asaas.
 
 ## Requisitos
 Node 20.9+ (testado em 22) · Docker (Supabase local) · `psql` (testes de banco).

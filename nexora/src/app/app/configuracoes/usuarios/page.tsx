@@ -122,7 +122,7 @@ export default async function UsersSettings({ searchParams }: { searchParams: Pr
                 ))}
               </TR>
             ))}
-            {[["reports.read", "Relatórios"], ["ai.use", "NEXORA AI"], ["settings.manage", "Configurações"], ["members.manage", "Usuários"], ["billing.manage", "Contratar plano"], ["audit.read", "Auditoria"]].map(([k, label]) => (
+            {[["reports.read", "Relatórios"], ["settings.manage", "Configurações"], ["members.manage", "Usuários"], ["billing.manage", "Contratar plano"], ["audit.read", "Auditoria"]].map(([k, label]) => (
               <TR key={k}>
                 <TD className="font-medium">{label}</TD>
                 {ROLES.map((r) => <TD key={r} className="text-center">{has(r, k) ? <span className="text-success">●</span> : <span className="text-subtle/40">—</span>}</TD>)}

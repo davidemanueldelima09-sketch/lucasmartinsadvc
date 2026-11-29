@@ -9,7 +9,7 @@ import { money } from "@/lib/utils/format";
 
 export type PricingPlan = {
   code: string; name: string; description: string; price_monthly: number; price_yearly: number;
-  max_users: number; ai_messages_month: number; trial_days: number; highlight: boolean; features: string[];
+  max_users: number; trial_days: number; highlight: boolean; features: string[];
 };
 
 export function Pricing({ plans }: { plans: PricingPlan[] }) {

@@ -24,7 +24,6 @@ export default async function Plans() {
                 <Field label="Mensal (R$)" htmlFor={`pm-${p.id}`}><Input id={`pm-${p.id}`} name="price_monthly" defaultValue={Number(p.price_monthly).toFixed(2)} inputMode="decimal" className="tabular" /></Field>
                 <Field label="Anual (R$)" htmlFor={`py-${p.id}`}><Input id={`py-${p.id}`} name="price_yearly" defaultValue={Number(p.price_yearly).toFixed(2)} inputMode="decimal" className="tabular" /></Field>
                 <Field label="Máx. usuários" htmlFor={`mu-${p.id}`}><Input id={`mu-${p.id}`} name="max_users" defaultValue={p.max_users} inputMode="numeric" /></Field>
-                <Field label="Mensagens IA/mês" htmlFor={`ai-${p.id}`}><Input id={`ai-${p.id}`} name="ai_messages_month" defaultValue={p.ai_messages_month} inputMode="numeric" /></Field>
                 <Field label="Dias de avaliação" htmlFor={`td-${p.id}`}><Input id={`td-${p.id}`} name="trial_days" defaultValue={p.trial_days} inputMode="numeric" /></Field>
                 <div className="flex flex-col justify-end gap-2 text-[13px]">
                   <label className="flex items-center gap-2"><Checkbox name="is_active" defaultChecked={p.is_active} /> Ativo</label>

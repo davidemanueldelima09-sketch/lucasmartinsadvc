@@ -38,7 +38,6 @@ export function Sidebar({
               {s.items.map((item) => {
                 const expanded = open[item.href] ?? groupActive(item.href, item.children);
                 const active = item.children ? groupActive(item.href, item.children) : isActive(item.href);
-                const ai = item.module === "ai";
                 return (
                   <li key={item.href}>
                     <div className="flex items-center">
@@ -51,11 +50,10 @@ export function Sidebar({
                         )}
                         aria-current={active ? "page" : undefined}
                       >
-                        <span className={cn("relative grid size-5 place-items-center", active && !ai && "text-[#ff168d]", ai && "text-ai")}>
+                        <span className={cn("relative grid size-5 place-items-center", active && "text-[#ff168d]")}>
                           <Icon name={item.icon} className="size-[17px]" />
                         </span>
                         <span className="truncate">{item.label}</span>
-                        {ai && <span className="ml-auto rounded bg-ai-soft px-1.5 py-px text-[10px] font-semibold tracking-wide text-ai-ink">IA</span>}
                       </Link>
                       {item.children && (
                         <button

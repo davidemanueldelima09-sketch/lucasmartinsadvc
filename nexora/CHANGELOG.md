@@ -18,3 +18,4 @@
 - Site: botão "Assinar agora" nos planos (cadastro → onboarding → pagamento).
 - Site: paleta azul bebê/branco/rosa; nova abertura interativa por segmento (sem 3D); novas aberturas das páginas internas.
 - Painel: paleta azul bebê/branco/rosa, barra lateral clara, IA em azul.
+- NEXORA AI removida do produto (painel, site, superadmin, planos, banco).

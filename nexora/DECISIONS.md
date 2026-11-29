@@ -64,3 +64,6 @@ A pedido do dono, o site público e as telas de login/cadastro trocaram o preto 
 
 ## 2026-11-29 — Nova abertura do site (sem 3D) e painel em azul bebê
 O "N" 3D (three/R3F) foi removido junto com as dependências. A abertura da página inicial virou uma vitrine interativa (`src/components/site/hero-studio.tsx`): o visitante escolhe o segmento e os cartões mostram os módulos essenciais/recomendados reais do banco, um feed e uma pergunta à IA (exemplos ilustrativos, rotulados). As páginas internas usam `PageIntro` com selo girando e a palavra-chave gigante em contorno. O painel adotou a mesma paleta: tokens neutros azulados, barra lateral azul bebê, IA em azul, texto azul-marinho; modo escuro em azul-marinho.
+
+## 2026-11-29 — NEXORA AI removida
+O dono decidiu retirar a IA (custo por uso da API). Código, rotas, telas, dependência `@anthropic-ai/sdk`, skill `nexora-ai` e textos do site/planos removidos; migration `20261129000001_remove_ai.sql` remove o módulo, a permissão `ai.use` e os textos de plano. Tabelas `ai_*` e colunas `plans.ai_messages_month` / `organization_settings.ai_enabled` mantidas sem uso (dados antigos/LGPD).

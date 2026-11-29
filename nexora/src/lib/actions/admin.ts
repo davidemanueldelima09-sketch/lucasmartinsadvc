@@ -36,7 +36,6 @@ const planSchema = z.object({
   price_monthly: z.coerce.number().min(0).max(100000),
   price_yearly: z.coerce.number().min(0).max(1000000),
   max_users: z.coerce.number().int().min(1).max(100000),
-  ai_messages_month: z.coerce.number().int().min(0).max(10000000),
   trial_days: z.coerce.number().int().min(0).max(60),
   is_active: z.preprocess((v) => v === "on", z.boolean()),
   is_public: z.preprocess((v) => v === "on", z.boolean()),

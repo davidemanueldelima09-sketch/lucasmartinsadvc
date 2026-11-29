@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "NEXORA — Gestão inteligente",
     short_name: "NEXORA",
-    description: "CRM, vendas, financeiro, estoque e IA para a sua empresa.",
+    description: "CRM, vendas, financeiro e estoque para a sua empresa.",
     id: "/app",
     start_url: "/app",
     scope: "/",
