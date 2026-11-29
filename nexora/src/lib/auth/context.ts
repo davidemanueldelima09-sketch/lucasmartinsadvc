@@ -144,7 +144,11 @@ export async function requireModule(moduleKey: string, perm?: Permission): Promi
 /** Assinatura que permite operar (trial válido, ativa ou em atraso dentro da carência). */
 export function subscriptionAllowsAccess(sub: OrgContext["subscription"]) {
   if (!sub) return false;
-  if (sub.status === "active" || sub.status === "past_due" || sub.status === "pending") return true;
-  if (sub.status === "trialing") return !sub.trial_ends_at || new Date(sub.trial_ends_at) > new Date();
+  // Espelha public.org_can_write() no banco — o banco é quem de fato bloqueia.
+  const now = Date.now();
+  const trialOk = !!sub.trial_ends_at && new Date(sub.trial_ends_at).getTime() > now;
+  if (sub.status === "active") return true;
+  if (sub.status === "trialing" || sub.status === "pending") return trialOk;
+  if (sub.status === "past_due") return !sub.current_period_end || new Date(sub.current_period_end).getTime() > now - 7 * 86400000;
   return false;
 }

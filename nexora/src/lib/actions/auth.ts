@@ -44,6 +44,10 @@ export async function login(_: AuthState, fd: FormData): Promise<AuthState> {
   }
   await createAdminClient().from("audit_logs").insert({ actor_id: data.user.id, action: "login", entity: "auth", summary: `Login de ${email}`, ip });
 
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    redirect(`/login/verificar?next=${encodeURIComponent(safeNext(next))}`);
+  }
   redirect(safeNext(next));
 }
 

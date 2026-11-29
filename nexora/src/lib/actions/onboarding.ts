@@ -8,6 +8,7 @@ import { ORG_COOKIE, requireOrg, requireUser } from "@/lib/auth/context";
 import { friendlyDbError } from "@/lib/errors";
 import { BUY_NOW_COOKIE } from "@/lib/plan-intent";
 import { isValidDocument, onlyDigits } from "@/lib/utils/document";
+import { recordAcceptance } from "@/lib/legal";
 import { isValidSlug } from "@/lib/utils/slug";
 
 export type OnboardingState = { error?: string; fields?: Record<string, string> };
@@ -24,13 +25,14 @@ const schema = z.object({
 });
 
 export async function createOrganization(_: OnboardingState, fd: FormData): Promise<OnboardingState> {
-  await requireUser();
+  const user = await requireUser();
   const parsed = schema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) {
     const fields: Record<string, string> = {};
     parsed.error.issues.forEach((i) => (fields[String(i.path[0])] ??= i.message));
     return { error: "Revise os campos.", fields };
   }
+  if (fd.get("accept") === "on") await recordAcceptance(user.id, ["terms", "privacy"]);
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_organization", {
     p_name: parsed.data.name,

@@ -57,6 +57,16 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(login);
   }
 
+  if (data.user && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      const verify = request.nextUrl.clone();
+      verify.pathname = "/login/verificar";
+      verify.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+      return NextResponse.redirect(verify);
+    }
+  }
+
   if (data.user && (path === "/login" || path === "/cadastro")) {
     const app = request.nextUrl.clone();
     app.pathname = "/app";

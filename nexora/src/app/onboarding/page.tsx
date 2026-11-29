@@ -6,18 +6,21 @@ import { CompanyForm } from "./company-form";
 export const metadata = { title: "Configurar empresa" };
 
 export default async function OnboardingPage({ searchParams }: { searchParams: Promise<{ nova?: string }> }) {
-  await requireUser();
+  const user = await requireUser();
   const { nova } = await searchParams;
   const ctx = await getOrgContext();
   if (ctx && !nova) redirect(ctx.org.onboarding_completed_at ? "/app" : "/onboarding/modulos");
   const supabase = await createClient();
-  const { data: segments } = await supabase.from("segments").select("code, name, description, icon").order("sort_order");
+  const [{ data: segments }, { count: accepted }] = await Promise.all([
+    supabase.from("segments").select("code, name, description, icon").order("sort_order"),
+    supabase.from("legal_acceptances").select("id", { count: "exact", head: true }).eq("user_id", user.id).eq("document", "terms"),
+  ]);
   return (
     <>
       <Steps current={1} />
       <h1 className="mt-8 text-[28px] font-semibold tracking-[-0.03em]">Vamos montar o NEXORA da sua empresa</h1>
       <p className="mt-2 max-w-xl text-[15px] text-muted">Com base no seu segmento, recomendamos os módulos certos. Você revisa tudo antes de ativar.</p>
-      <CompanyForm segments={segments ?? []} />
+      <CompanyForm segments={segments ?? []} needsTerms={!accepted} />
     </>
   );
 }

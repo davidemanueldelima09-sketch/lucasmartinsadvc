@@ -27,6 +27,7 @@ insert into auth.users (id, email, raw_user_meta_data, aud, role) values
   ('00000000-0000-0000-0000-0000000000a1', 'dono@lgpd.test', '{"full_name":"Dono"}', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-0000000000a2', 'membro@lgpd.test', '{"full_name":"Membro"}', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-0000000000b1', 'outro@lgpd.test', '{"full_name":"Outro"}', 'authenticated', 'authenticated');
+insert into public.legal_acceptances (user_id, document, version) select id, d, '2026-11-29' from auth.users, unnest(array['terms','privacy']) d where id::text like '00000000-0000-0000-0000-%';
 
 -- Empresa A com dados interligados (pedido confirmado → estoque + financeiro)
 select pg_temp.login('00000000-0000-0000-0000-0000000000a1');
@@ -34,7 +35,7 @@ insert into _ctx values ('a', public.create_organization('LGPD A', 'lgpd-a', 're
 insert into public.customers (organization_id, name) values ((select v from _ctx where k='a'), 'Cliente A');
 insert into public.products (organization_id, name, price, cost) values ((select v from _ctx where k='a'), 'Produto A', 10, 5);
 insert into public.stock_movements (organization_id, product_id, warehouse_id, type, quantity)
-  select (select v from _ctx where k='a'), p.id, public.default_warehouse((select v from _ctx where k='a')), 'in', 10
+  select (select v from _ctx where k='a'), p.id, (select id from public.warehouses where organization_id = (select v from _ctx where k='a') and is_default), 'in', 10
   from public.products p where p.organization_id = (select v from _ctx where k='a');
 insert into public.orders (organization_id, customer_id)
   select (select v from _ctx where k='a'), id from public.customers where organization_id = (select v from _ctx where k='a');

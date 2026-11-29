@@ -19,16 +19,18 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-export function CompanyForm({ segments }: { segments: { code: string; name: string; description: string; icon: string }[] }) {
+export function CompanyForm({ segments, needsTerms }: { segments: { code: string; name: string; description: string; icon: string }[]; needsTerms?: boolean }) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(createOrganization, {});
   const [slugTouched, setSlugTouched] = useState(false);
   const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "nexora.app";
   const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { segment: "" } });
   const segment = useWatch({ control, name: "segment" });
+  const [accept, setAccept] = useState(false);
 
   const submit = (v: Values) => {
     const fd = new FormData();
     Object.entries(v).forEach(([k, val]) => fd.set(k, val ?? ""));
+    if (accept) fd.set("accept", "on");
     startTransition(() => action(fd));
   };
 
@@ -88,6 +90,12 @@ export function CompanyForm({ segments }: { segments: { code: string; name: stri
         {errors.segment && <p className="mt-2 text-xs text-danger">{errors.segment.message}</p>}
       </section>
 
+      {needsTerms && (
+        <label className="flex items-start gap-2.5 text-[13px] text-muted">
+          <input type="checkbox" checked={accept} onChange={(e) => setAccept(e.target.checked)} className="mt-0.5 size-4 accent-[#ff168d]" />
+          <span>Li e aceito os <a href="/termos" target="_blank" className="text-foreground underline">Termos de uso</a> e a <a href="/privacidade" target="_blank" className="text-foreground underline">Política de privacidade</a>, e declaro ter 18 anos ou mais.</span>
+        </label>
+      )}
       {state.error && <p className="rounded-md bg-danger-soft px-3 py-2 text-[13px] text-danger" role="alert">{state.error}</p>}
       <div className="flex justify-end">
         <Button type="submit" size="lg" loading={pending}>Continuar</Button>
