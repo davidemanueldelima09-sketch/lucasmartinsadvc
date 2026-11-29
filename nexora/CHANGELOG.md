@@ -29,3 +29,4 @@
 - Cobrança: botão de desistência em até 7 dias com reembolso automático.
 - Programa de indicação e parceiros: link `/r/código`, aba Indique e ganhe, painel `/parceiro`, página `/parceiros`, gestão em `/admin/parceiros`; migration 000004 (aplicada em produção); testes SQL 005 e E2E.
 - Repasse automático de comissões via PIX (Asaas), dia 10, com trava anti pagamento em dobro; migration 000005 em produção.
+- Teste grátis por plano (7/3/1 dias), opção assinar agora com pagamento antes do painel, painel bloqueado ao fim do teste; reconciliação de repasses cancelados no Asaas; migration 000006 em produção.

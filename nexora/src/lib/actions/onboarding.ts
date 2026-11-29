@@ -6,7 +6,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { ORG_COOKIE, requireOrg, requireUser } from "@/lib/auth/context";
 import { friendlyDbError } from "@/lib/errors";
-import { BUY_NOW_COOKIE } from "@/lib/plan-intent";
+import { BUY_NOW_COOKIE, PLAN_INTENT_COOKIE, START_COOKIE, intentCookieOptions, parsePlanIntent, readPlanIntentCookie, readStartCookie } from "@/lib/plan-intent";
 import { isValidDocument, onlyDigits } from "@/lib/utils/document";
 import { recordAcceptance } from "@/lib/legal";
 import { isValidSlug } from "@/lib/utils/slug";
@@ -26,13 +26,33 @@ const schema = z.object({
     .refine((v) => !v || isValidDocument(v), "CNPJ/CPF inválido"),
 });
 
+/** Passo 1: plano + "testar grátis" ou "assinar agora". Só guarda a escolha; nada é cobrado aqui. */
+export async function choosePlan(fd: FormData) {
+  await requireUser();
+  const intent = parsePlanIntent(fd.get("plan"), fd.get("cycle"));
+  const mode = readStartCookie(String(fd.get("mode") ?? ""));
+  if (!intent || !mode) redirect("/onboarding/plano?erro=plano");
+  const jar = await cookies();
+  jar.set(PLAN_INTENT_COOKIE, `${intent.plan}:${intent.cycle}`, intentCookieOptions);
+  jar.set(START_COOKIE, mode, intentCookieOptions);
+  jar.delete(BUY_NOW_COOKIE);
+  redirect("/onboarding");
+}
+
 export async function createOrganization(_: OnboardingState, fd: FormData): Promise<OnboardingState> {
   const user = await requireUser();
+  const jar0 = await cookies();
+  const start = readStartCookie(jar0.get(START_COOKIE)?.value);
+  const intent = readPlanIntentCookie(jar0.get(PLAN_INTENT_COOKIE)?.value);
+  if (!start || !intent) redirect("/onboarding/plano");
   const parsed = schema.safeParse(Object.fromEntries(fd));
   if (!parsed.success) {
     const fields: Record<string, string> = {};
     parsed.error.issues.forEach((i) => (fields[String(i.path[0])] ??= i.message));
     return { error: "Revise os campos.", fields };
+  }
+  if (start === "subscribe" && !parsed.data.document) {
+    return { error: "Revise os campos.", fields: { document: "Para assinar, informe o CNPJ ou CPF (vai na cobrança)" } };
   }
   if (fd.get("accept") === "on") await recordAcceptance(user.id, ["terms", "privacy"]);
   const supabase = await createClient();
@@ -42,6 +62,8 @@ export async function createOrganization(_: OnboardingState, fd: FormData): Prom
     p_segment_code: parsed.data.segment,
     p_document: parsed.data.document || undefined,
     p_module_keys: [],
+    p_plan_code: intent.plan,
+    p_start: start,
   });
   if (error) {
     if (error.code === "23505") return { error: "Este endereço já está em uso.", fields: { slug: "Escolha outro endereço" } };
@@ -56,7 +78,9 @@ export async function createOrganization(_: OnboardingState, fd: FormData): Prom
     jar.delete(REF_COOKIE);
   }
   jar.set(ORG_COOKIE, data as string, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 365 });
-  redirect("/onboarding/modulos");
+  jar.delete(START_COOKIE);
+  // Assinar agora: paga antes de entrar. Teste: segue para os módulos.
+  redirect(start === "subscribe" ? "/onboarding/pagamento" : "/onboarding/modulos");
 }
 
 export async function saveModules(_: OnboardingState, fd: FormData): Promise<OnboardingState> {
@@ -69,11 +93,6 @@ export async function saveModules(_: OnboardingState, fd: FormData): Promise<Onb
   if (fd.get("_onboarding") === "1") {
     const { error: e2 } = await supabase.rpc("complete_onboarding", { p_org: ctx.org.id });
     if (e2) return { error: friendlyDbError(e2) };
-    const jar = await cookies();
-    if (jar.get(BUY_NOW_COOKIE)) {
-      jar.delete(BUY_NOW_COOKIE);
-      redirect("/app/configuracoes/assinatura?ok=done");
-    }
     redirect("/app?ok=done");
   }
   redirect("/app/configuracoes/modulos?ok=updated");

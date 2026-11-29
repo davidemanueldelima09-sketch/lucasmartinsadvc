@@ -26,7 +26,7 @@ export default function PartnersPage() {
         <div className="grid gap-4 md:grid-cols-3">
           {[
             [Handshake, "1. Cadastre-se", "Crie sua conta e envie o cadastro de parceiro com CPF/CNPJ e chave PIX. A aprovação sai em até 2 dias úteis."],
-            [Link2, "2. Compartilhe seu link", `Cada empresa que criar conta pelo seu link ganha ${R.referredTrialDays} dias de avaliação, em vez de 14.`],
+            [Link2, "2. Compartilhe seu link", `Cada empresa que criar conta pelo seu link ganha ${R.referredExtraDays} dias a mais de teste grátis.`],
             [BadgePercent, `3. Receba ${R.partnerCommissionPct}% todo mês`, "A cada pagamento confirmado do cliente indicado, a comissão entra no seu painel e cai no seu PIX no dia 10."],
           ].map(([I, t, d]) => {
             const Ic = I as typeof Gift;

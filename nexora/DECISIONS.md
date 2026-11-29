@@ -88,3 +88,6 @@ Canal de aquisição escolhido: indicação (cliente ganha 1 mês grátis quando
 
 ## 2026-11-29 — Repasse automático de comissões (PIX via Asaas)
 Ligado a pedido do dono (`PARTNER_PAYOUT_ENABLED=1`, teto `PARTNER_PAYOUT_MAX=1000`). Cron dia 10 (`/api/cron/partner-payouts`). Só comissões com 30+ dias e pagamento ainda confirmado. Repasse travado no banco (`claim_partner_payout`) antes da transferência; a transferência nunca é repetida automaticamente (timeout = "conferir no Asaas"). Troca de chave PIX volta o parceiro para análise.
+
+## 2026-11-29 — Teste grátis por plano, "assinar agora" e painel bloqueado
+Decisão do dono: teste grátis de 7 dias (Start), 3 (Pro) e 1 (Business), sem cartão. No início o cliente escolhe testar ou assinar já. Assinar já: empresa nasce `pending` e o painel só abre com pagamento confirmado (módulos depois do pagamento). Fim do teste, cancelamento ou atraso > 7 dias: painel bloqueado (`/app/bloqueado`) — só ficam abertos Plano e cobrança, Meu perfil e Privacidade (exportar/excluir, LGPD). O banco continua impedindo gravação; o bloqueio de tela usa o caminho enviado pelo proxy (`x-nexora-path`). Indicação passou a dar +7 dias de teste (antes 30 dias no total). Repasses PIX exigem autorização do dono no Asaas; transferências canceladas lá são reconciliadas (comissão volta a pendente).

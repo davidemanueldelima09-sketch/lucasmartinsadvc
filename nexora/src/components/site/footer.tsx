@@ -23,7 +23,7 @@ export function SiteFooter() {
               Uma plataforma. Todos os negócios. Gestão inteligente para pequenas e médias empresas brasileiras.
             </p>
             <Link href="/cadastro" className="group mt-7 inline-flex items-center gap-1.5 text-[14px] font-medium text-navy">
-              Começar grátis por 14 dias
+              Teste grátis
               <ArrowUpRight className="size-4 text-[#ff168d] transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
             </Link>
           </div>

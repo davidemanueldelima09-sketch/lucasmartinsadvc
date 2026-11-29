@@ -4,7 +4,7 @@ import { subscriptionAllowsAccess, type OrgContext } from "@/lib/auth/context";
 
 export function BillingBanner({ sub, canManage, trialDaysLeft }: { sub: OrgContext["subscription"]; canManage: boolean; trialDaysLeft: number | null }) {
   let msg: string | null = null;
-  if (!sub || !subscriptionAllowsAccess(sub)) msg = "Modo somente leitura: a avaliação terminou ou o plano não está ativo. Contrate um plano para voltar a cadastrar e editar.";
+  if (!sub || !subscriptionAllowsAccess(sub)) msg = "Painel bloqueado: o teste terminou ou o plano não está ativo. Assine um plano para voltar a usar.";
   else if (sub.status === "past_due") msg = "Há uma cobrança em atraso. Regularize para evitar a suspensão do acesso.";
   else if (sub.status === "trialing" && trialDaysLeft !== null && trialDaysLeft <= 3)
     msg = trialDaysLeft === 0 ? "Seu período de avaliação terminou." : `Seu período de avaliação termina em ${trialDaysLeft} dia${trialDaysLeft > 1 ? "s" : ""}.`;

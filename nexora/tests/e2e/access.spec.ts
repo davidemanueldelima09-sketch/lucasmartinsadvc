@@ -1,0 +1,47 @@
+import { test, expect } from "@playwright/test";
+import { admin, createUser, login, newCompany, uniq } from "./helpers";
+
+test("assinar agora: sem pagamento confirmado o painel não abre", async ({ page }) => {
+  test.setTimeout(120_000);
+  const email = await createUser("Quer Assinar");
+  await login(page, email);
+  await page.waitForURL("**/onboarding/plano");
+  await page.getByRole("button", { name: "Assinar Pro" }).click();
+  await page.waitForURL(/\/onboarding(\?|$)/);
+  await page.fill("#name", uniq("Assina "));
+  await page.getByRole("radio", { name: /Comércio e varejo/ }).click();
+  const terms = page.getByRole("checkbox", { name: /Li e aceito/ });
+  if (await terms.isVisible()) await terms.check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await expect(page.getByText(/informe o CNPJ ou CPF/)).toBeVisible(); // documento obrigatório para assinar
+  await page.fill("#document", "11222333000181");
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.waitForURL("**/onboarding/pagamento");
+  await expect(page.getByRole("heading", { name: "Falta só o pagamento" })).toBeVisible();
+
+  // Tentar entrar direto no painel e nos módulos volta para o pagamento
+  for (const path of ["/app", "/app/crm/clientes", "/onboarding/modulos"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/onboarding\/pagamento/);
+  }
+});
+
+test("teste grátis vencido: painel bloqueado, só assinar ou cancelar", async ({ page }) => {
+  test.setTimeout(120_000);
+  const email = await newCompany(page, "Teste Vencido");
+  const db = admin();
+  const { data: u } = await db.from("profiles").select("id").eq("email", email).single();
+  const { data: m } = await db.from("organization_members").select("organization_id").eq("user_id", u!.id).single();
+  const past = new Date(Date.now() - 60_000).toISOString();
+  await db.from("subscriptions").update({ trial_ends_at: past, current_period_end: past }).eq("organization_id", m!.organization_id);
+
+  for (const path of ["/app", "/app/crm/clientes", "/app/financeiro"]) {
+    await page.goto(path);
+    await expect(page).toHaveURL(/\/app\/bloqueado/);
+  }
+  await expect(page.getByRole("heading", { name: "Seu teste grátis acabou" })).toBeVisible();
+  await page.getByRole("link", { name: /Assinar para continuar/ }).click();
+  await expect(page).toHaveURL(/\/app\/configuracoes\/assinatura/);
+  await page.goto("/app/configuracoes/privacidade");
+  await expect(page).toHaveURL(/\/app\/configuracoes\/privacidade/);
+});

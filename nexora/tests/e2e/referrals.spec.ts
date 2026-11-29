@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import { admin, createUser, login, newCompany, onboard, uniq } from "./helpers";
 
-test("indicação: link → cadastro → empresa com 30 dias de avaliação", async ({ page }) => {
+test("indicação: link → cadastro → empresa com 7 dias a mais de teste", async ({ page }) => {
   test.setTimeout(150_000);
   await newCompany(page, "Quem Indica");
   await page.goto("/app/configuracoes/indicacoes");
@@ -25,7 +25,7 @@ test("indicação: link → cadastro → empresa com 30 dias de avaliação", as
   expect(ref?.status).toBe("trial");
   const { data: sub } = await db.from("subscriptions").select("trial_ends_at").eq("organization_id", org!.id).single();
   const days = Math.round((new Date(sub!.trial_ends_at!).getTime() - Date.now()) / 86_400_000);
-  expect(days).toBeGreaterThanOrEqual(29);
+  expect(days).toBeGreaterThanOrEqual(9); // Pro: 3 + 7
 
   await page.goto("/app/configuracoes/indicacoes");
   await expect(page.getByText("Nenhuma indicação ainda")).toBeVisible(); // a indicada não vê a indicação de quem a indicou
@@ -38,7 +38,7 @@ test("parceiro: cadastro fica pendente e, aprovado, recebe o link", async ({ pag
 
   const email = await createUser("Contador Parceiro");
   await login(page, email);
-  await page.waitForURL("**/onboarding");
+  await page.waitForURL(/\/onboarding/);
   await page.goto("/parceiro");
   await page.fill("#name", "Contabilidade Parceira");
   await page.fill("#document", "11222333000181");

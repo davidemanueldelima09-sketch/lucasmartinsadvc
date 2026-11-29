@@ -10,6 +10,7 @@ export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   // Nunca confiar em header vindo do cliente
   requestHeaders.delete("x-nexora-org");
+  requestHeaders.delete("x-nexora-path");
 
   const slug = orgSlugFromHost(request.headers.get("host"), process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3000");
   if (slug) requestHeaders.set("x-nexora-org", slug);
@@ -20,6 +21,8 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", csp);
 
   const url = request.nextUrl.clone();
+  // Caminho real para o layout do painel decidir o bloqueio (sobrescreve qualquer valor do cliente)
+  requestHeaders.set("x-nexora-path", slug && url.pathname === "/" ? "/app" : url.pathname);
   let response: NextResponse;
   // Subdomínio da empresa: a raiz abre o painel
   if (slug && url.pathname === "/") {

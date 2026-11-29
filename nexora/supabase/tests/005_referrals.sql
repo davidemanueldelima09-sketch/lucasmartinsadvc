@@ -45,8 +45,8 @@ select pg_temp.expect_denied('usuário não cria indicação pela API', format($
 select pg_temp.expect_denied('usuário não grava na tabela de indicações', format($q$insert into public.referrals (code_id, referred_org_id) select id, %L from public.referral_codes limit 1$q$, (select v from _ctx where k='orgB')));
 select pg_temp.logout();
 insert into _results select 'indicação válida é vinculada', public.attach_referral((select v::uuid from _ctx where k='orgB'), (select v from _ctx where k='codeA')), null;
-insert into _results select 'indicado ganha 30 dias de avaliação',
-  (select trial_ends_at::date - created_at::date from public.subscriptions where organization_id = (select v::uuid from _ctx where k='orgB')) = 30, null;
+insert into _results select 'indicado ganha 7 dias a mais de avaliação (Pro: 3 + 7)',
+  (select trial_ends_at::date - created_at::date from public.subscriptions where organization_id = (select v::uuid from _ctx where k='orgB')) = 10, null;
 insert into _results select 'a mesma empresa não é vinculada duas vezes', public.attach_referral((select v::uuid from _ctx where k='orgB'), (select v from _ctx where k='codeA')) = false, null;
 
 -- Pagamento confirmado de B → conversão e recompensa pendente para A
@@ -88,9 +88,9 @@ insert into _results select 'estorno cancela a comissão pendente',
 -- Repasse automático (PIX)
 insert into _results select 'comissão recente (< 30 dias) não entra no repasse', not exists (select 1 from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 30, null)), null;
 insert into _results select 'acima do limite fica para aprovação manual',
-  (select over_limit and payout_id is null from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, 10)) and not exists (select 1 from public.partner_payouts), null;
+  (select over_limit and payout_id is null from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, 10)) and not exists (select 1 from public.partner_payouts where partner_user_id = '00000000-0000-0000-0000-0000000000d3'), null;
 insert into _ctx select 'payout', payout_id::text from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, null);
-insert into _results select 'repasse soma só comissões válidas (estornada fica fora)', (select amount from public.partner_payouts) = 129.80, null;
+insert into _results select 'repasse soma só comissões válidas (estornada fica fora)', (select amount from public.partner_payouts where partner_user_id = '00000000-0000-0000-0000-0000000000d3') = 129.80, null;
 insert into _results select 'repasse em andamento impede outro em paralelo', not exists (select 1 from public.claim_partner_payout('00000000-0000-0000-0000-0000000000d3', 0, null)), null;
 select public.finish_partner_payout((select v::uuid from _ctx where k='payout'), 'failed', null, 'saldo insuficiente');
 insert into _results select 'falha na transferência devolve a comissão para pendente',

@@ -4,10 +4,10 @@ import { Pricing, type PricingPlan } from "@/components/site/pricing";
 import { createClient } from "@/lib/supabase/server";
 import { ErrorState } from "@/components/ui/empty-state";
 
-export const metadata = { title: "Planos", description: "Planos do NEXORA com cobrança mensal ou anual e 14 dias de avaliação gratuita." };
+export const metadata = { title: "Planos", description: "Planos do NEXORA com cobrança mensal ou anual e teste grátis." };
 
 const FAQ = [
-  ["Preciso de cartão para testar?", "Não. A avaliação libera o plano Pro completo por 14 dias. Ao final, você escolhe o plano e a forma de pagamento."],
+  ["Preciso de cartão para testar?", "Não. O teste é grátis e sem cartão: 7 dias no Start, 3 no Pro e 1 no Business. Ao final, você escolhe o plano e a forma de pagamento."],
   ["Quais formas de pagamento são aceitas?", "PIX, boleto e cartão de crédito, processados pelo Asaas. Os dados do cartão não passam nem ficam armazenados no NEXORA."],
   ["Posso trocar de plano depois?", "Sim. Upgrade e downgrade podem ser feitos a qualquer momento nas configurações de assinatura."],
   ["E se eu cancelar?", "O acesso continua até o fim do período já pago. Você pode solicitar a exportação dos seus dados conforme a LGPD."],
@@ -32,7 +32,7 @@ export default async function PlansPage() {
       <PageIntro
         eyebrow="Planos"
         title={<>Preço claro. <span className="text-muted">Sem taxa de implantação.</span></>}
-        description="Comece com 14 dias do plano Pro, sem cartão. Escolha mensal ou anual quando estiver pronto."
+        description="Teste grátis sem cartão — 7 dias no Start, 3 no Pro, 1 no Business — ou assine já. Mensal ou anual."
       />
       <Container className="py-16">
         {error || !list.length ? (

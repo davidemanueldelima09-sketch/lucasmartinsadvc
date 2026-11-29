@@ -36,6 +36,7 @@ export default async function AdminPartners() {
         <CardBody className="flex flex-wrap items-center justify-between gap-4 pt-5">
           <div className="text-[13.5px] text-muted">
             <p className="font-medium text-foreground">Repasse automático via PIX (Asaas): {cfg.enabled ? <Badge tone="green" dot>Ligado</Badge> : <Badge dot>Desligado</Badge>}</p>
+            <p className="mt-1">Cada PIX criado pelo sistema precisa ser <strong className="text-foreground">autorizado por você no app/site do Asaas</strong> (ou libere a autorização automática nas configurações de segurança do Asaas). Transferências canceladas lá voltam a “a pagar” sozinhas.</p>
             <p className="mt-1">Todo dia {PAYOUT_DAY}, as comissões com {PAYOUT_HOLD_DAYS}+ dias (passado o prazo de estorno) são pagas do saldo Asaas para a chave PIX de cada parceiro. Acima de {money(cfg.max)} por parceiro, aguarda você.</p>
             {!cfg.enabled && <p className="mt-1 text-[12.5px]">Para ligar: variável <code>PARTNER_PAYOUT_ENABLED=1</code> na Vercel.</p>}
           </div>

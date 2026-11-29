@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
-import { requireOrg } from "@/lib/auth/context";
+import { headers } from "next/headers";
+import { requireOrg, subscriptionAllowsAccess } from "@/lib/auth/context";
 import { visibleNavigation } from "@/lib/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/app/sidebar";
@@ -9,9 +10,16 @@ import { Flash } from "@/components/app/flash";
 import { BillingBanner } from "@/components/app/billing-banner";
 import { daysUntil } from "@/lib/utils/format";
 
+const OPEN_WHEN_BLOCKED = ["/app/bloqueado", "/app/configuracoes/assinatura", "/app/configuracoes/perfil", "/app/configuracoes/privacidade"];
+
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await requireOrg();
-  if (!ctx.org.onboarding_completed_at) redirect("/onboarding/modulos");
+  const path = (await headers()).get("x-nexora-path") ?? "";
+  const open = OPEN_WHEN_BLOCKED.some((p) => path === p || path.startsWith(`${p}/`));
+  const access = subscriptionAllowsAccess(ctx.subscription);
+  // Sem teste válido nem pagamento: painel bloqueado (só cobrança, perfil, privacidade/exportação)
+  if (!access && !open) redirect(ctx.org.onboarding_completed_at ? "/app/bloqueado" : "/onboarding/pagamento");
+  if (!ctx.org.onboarding_completed_at && !open) redirect("/onboarding/modulos");
 
   const supabase = await createClient();
   const [{ data: notes }, { data: reads }] = await Promise.all([

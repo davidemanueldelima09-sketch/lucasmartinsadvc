@@ -26,4 +26,4 @@ export type AsaasList<T> = { object: "list"; hasMore: boolean; totalCount: numbe
 
 export type AsaasPixQrCode = { encodedImage: string; payload: string; expirationDate: string };
 
-export type AsaasTransfer = { id: string; value: number; status: "PENDING" | "BANK_PROCESSING" | "DONE" | "CANCELLED" | "FAILED"; failReason?: string | null };
+export type AsaasTransfer = { id: string; value: number; status: "PENDING" | "BANK_PROCESSING" | "DONE" | "CANCELLED" | "FAILED"; failReason?: string | null; authorized?: boolean };

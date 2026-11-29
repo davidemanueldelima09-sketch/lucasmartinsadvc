@@ -44,7 +44,7 @@ export default async function Home() {
 
   return (
     <>
-      <HeroFilm trialDays={trialDays || 14} />
+      <HeroFilm trialDays={trialDays || 7} />
 
       <div className="relative border-y border-border bg-[#f3faff] py-6">
         <VelocityMarquee items={moduleNames} />
@@ -58,7 +58,7 @@ export default async function Home() {
             [segments?.length ?? 0, "segmentos com configuração própria"],
             [modules?.length ?? 0, "módulos que conversam entre si"],
             [5, "papéis de acesso com permissões por área"],
-            [trialDays || 14, "dias para testar o plano Pro completo"],
+            [trialDays || 7, "dias de teste grátis, sem cartão"],
           ].map(([v, l], i) => (
             <div key={l as string} className={`border-border py-10 pr-4 sm:py-14 ${i % 2 === 0 ? "border-r" : ""} ${i < 2 ? "border-b lg:border-b-0" : ""} lg:border-r lg:px-8 lg:first:pl-0 lg:last:border-r-0 ${i % 2 === 1 ? "pl-5 lg:pl-8" : ""}`}>
               <p className="font-display text-[44px] font-semibold leading-none tracking-[-0.05em] sm:text-[64px]"><Counter value={v as number} /></p>
@@ -131,7 +131,7 @@ export default async function Home() {
 
       {/* SOB MEDIDA */}
       <ZoomSection>
-        <HeroStudio segments={heroSegments} trialDays={trialDays || 14} />
+        <HeroStudio segments={heroSegments} trialDays={trialDays || 7} />
       </ZoomSection>
 
       {/* COMO FUNCIONA */}
@@ -187,9 +187,9 @@ export default async function Home() {
         <Container className="relative flex flex-col items-center py-28 text-center sm:py-36">
           <Reveal>
             <h2 className="font-display text-shimmer text-balance text-[42px] font-bold leading-[0.95] tracking-[-0.045em] sm:text-[80px]">
-              Teste o NEXORA completo <span className="font-serif-accent pr-2 text-[#ff168d] [-webkit-text-fill-color:#ff168d]">por {trialDays || 14} dias.</span>
+              Teste o NEXORA <span className="font-serif-accent pr-2 text-[#ff168d] [-webkit-text-fill-color:#ff168d]">grátis.</span>
             </h2>
-            <p className="mx-auto mt-6 max-w-md text-[16px] text-navy/65">Sem cartão. Seus dados continuam seus se decidir não seguir.</p>
+            <p className="mx-auto mt-6 max-w-md text-[16px] text-navy/65">Até {trialDays || 7} dias sem cartão — ou assine já. Seus dados continuam seus se decidir não seguir.</p>
             <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
               <Magnetic>
                 <Link href="/cadastro" className="btn-shine group inline-flex h-12 items-center gap-2 rounded-full bg-[#ff168d] px-7 text-[15px] font-medium text-white shadow-[0_10px_40px_-10px_rgba(255,22,141,0.7)] transition-colors hover:bg-[#e60f7d]">

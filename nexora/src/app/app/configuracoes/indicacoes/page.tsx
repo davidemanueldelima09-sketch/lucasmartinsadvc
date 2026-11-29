@@ -30,9 +30,9 @@ export default async function ReferralsPage() {
       <div className="space-y-4">
         <Card>
           <CardHeader title="Seu link de indicação"
-            description={`Quem criar uma empresa pelo seu link ganha ${REFERRAL_RULES.referredTrialDays} dias de avaliação. Quando ela assinar, ${ctx.org.name} ganha ${REFERRAL_RULES.customerRewardMonths} mês grátis.`} />
+            description={`Quem criar uma empresa pelo seu link ganha ${REFERRAL_RULES.referredExtraDays} dias a mais de teste grátis. Quando ela assinar, ${ctx.org.name} ganha ${REFERRAL_RULES.customerRewardMonths} mês grátis.`} />
           <CardBody>
-            {link ? <ShareLink link={link} message="Uso o NEXORA para gestão da empresa e recomendo. Pelo meu link você testa 30 dias grátis:" />
+            {link ? <ShareLink link={link} message="Uso o NEXORA para gestão da empresa e recomendo. Pelo meu link você ganha 7 dias a mais de teste grátis:" />
               : <p className="text-[13px] text-danger">{error ? "Não foi possível gerar seu link agora. Tente novamente." : "Link indisponível."}</p>}
           </CardBody>
         </Card>
@@ -63,7 +63,7 @@ export default async function ReferralsPage() {
         <Card className="h-fit">
           <CardBody className="space-y-3 pt-5 text-[13px] leading-relaxed text-muted">
             <p className="flex items-center gap-2 font-medium text-foreground"><Gift className="size-4 text-primary" /> Como funciona</p>
-            <p>1. Envie o link. 2. A empresa cria a conta por ele e testa {REFERRAL_RULES.referredTrialDays} dias. 3. No primeiro pagamento confirmado, você ganha {REFERRAL_RULES.customerRewardMonths} mês grátis: o próximo vencimento é adiado (ou a avaliação, se ainda estiver nela).</p>
+            <p>1. Envie o link. 2. A empresa cria a conta por ele e ganha {REFERRAL_RULES.referredExtraDays} dias a mais de teste. 3. No primeiro pagamento confirmado, você ganha {REFERRAL_RULES.customerRewardMonths} mês grátis: o próximo vencimento é adiado (ou a avaliação, se ainda estiver nela).</p>
             <p>Não vale indicar a própria empresa ou outra criada por você. Indicações são analisadas antes da liberação.</p>
           </CardBody>
         </Card>

@@ -108,6 +108,27 @@ set local role authenticated;
 insert into _results select 'com 2FA verificado (aal2), acesso normal', (select count(*) from public.organizations where id = (select v from _ctx where k='c')) = 1, null;
 reset role;
 
+-- Teste grátis por plano e "assinar agora"
+insert into auth.users (id, email, raw_user_meta_data, aud, role) values
+  ('00000000-0000-0000-0000-00000000c011', 'plano1@test.local', '{"full_name":"Plano Um"}', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-00000000c012', 'plano2@test.local', '{"full_name":"Plano Dois"}', 'authenticated', 'authenticated'),
+  ('00000000-0000-0000-0000-00000000c013', 'plano3@test.local', '{"full_name":"Plano Três"}', 'authenticated', 'authenticated');
+insert into public.legal_acceptances (user_id, document, version) select id, d, '2026-11-29' from auth.users, unnest(array['terms','privacy']) d where id::text like '00000000-0000-0000-0000-00000000c01%';
+select pg_temp.login('00000000-0000-0000-0000-00000000c011');
+insert into _ctx values ('start', public.create_organization('Teste Start', 'teste-start', 'retail', null, '{}', 'start', 'trial'));
+select pg_temp.logout();
+select pg_temp.login('00000000-0000-0000-0000-00000000c012');
+insert into _ctx values ('biz', public.create_organization('Teste Business', 'teste-biz', 'retail', null, '{}', 'business', 'trial'));
+select pg_temp.logout();
+select pg_temp.login('00000000-0000-0000-0000-00000000c013');
+insert into _ctx values ('sub', public.create_organization('Assina Ja', 'assina-ja', 'retail', null, '{}', 'pro', 'subscribe'));
+select pg_temp.expect_denied('assinar agora: sem pagamento não cadastra nada', format($q$insert into public.customers (organization_id, name) values (%L, 'X')$q$, (select v from _ctx where k='sub')));
+select pg_temp.logout();
+insert into _results select 'teste do Start dura 7 dias', (select trial_ends_at::date - created_at::date from public.subscriptions where organization_id = (select v from _ctx where k='start')) = 7, null;
+insert into _results select 'teste do Business dura 1 dia', (select trial_ends_at::date - created_at::date from public.subscriptions where organization_id = (select v from _ctx where k='biz')) = 1, null;
+insert into _results select 'teste usa o plano escolhido', (select p.code from public.subscriptions s join public.plans p on p.id = s.plan_id where s.organization_id = (select v from _ctx where k='biz')) = 'business', null;
+insert into _results select 'assinar agora: empresa aguarda pagamento, sem teste', (select status = 'pending' and trial_ends_at <= now() from public.subscriptions where organization_id = (select v from _ctx where k='sub')), null;
+
 \o
 select name, case when ok then 'ok' else 'FALHOU' end as resultado, detail from _results order by ok, name;
 do $$ begin

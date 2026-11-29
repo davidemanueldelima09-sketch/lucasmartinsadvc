@@ -133,6 +133,10 @@ export class AsaasClient {
     return this.request<AsaasTransfer>("POST", "/transfers", input, { noRetry: true });
   }
 
+  getTransfer(id: string) {
+    return this.request<AsaasTransfer>("GET", `/transfers/${encodeURIComponent(id)}`);
+  }
+
   /** Estorna uma cobrança paga (total). */
   refundPayment(id: string, description: string) {
     return this.request<AsaasPayment>("POST", `/payments/${encodeURIComponent(id)}/refund`, { description });

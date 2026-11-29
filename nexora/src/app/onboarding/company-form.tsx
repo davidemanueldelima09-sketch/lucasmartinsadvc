@@ -19,7 +19,7 @@ const schema = z.object({
 });
 type Values = z.infer<typeof schema>;
 
-export function CompanyForm({ segments, needsTerms }: { segments: { code: string; name: string; description: string; icon: string }[]; needsTerms?: boolean }) {
+export function CompanyForm({ segments, needsTerms, documentRequired }: { segments: { code: string; name: string; description: string; icon: string }[]; needsTerms?: boolean; documentRequired?: boolean }) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(createOrganization, {});
   const [slugTouched, setSlugTouched] = useState(false);
   const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "nexora.app";
@@ -52,7 +52,7 @@ export function CompanyForm({ segments, needsTerms }: { segments: { code: string
               <span className="border-l border-border bg-surface-2 px-3 text-[13px] leading-10 text-muted">.{root}</span>
             </div>
           </Field>
-          <Field label="CNPJ ou CPF (opcional)" htmlFor="document" error={state.fields?.document}>
+          <Field label={documentRequired ? "CNPJ ou CPF" : "CNPJ ou CPF (opcional)"} htmlFor="document" required={documentRequired} error={state.fields?.document} hint={documentRequired ? "Usado na cobrança e na nota." : undefined}>
             <Input id="document" className="h-10" inputMode="numeric" placeholder="Somente números" {...register("document")} />
           </Field>
         </div>

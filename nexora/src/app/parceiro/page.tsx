@@ -67,8 +67,8 @@ export default async function PartnerPanel() {
         ))}
       </div>
       <Card className="mt-4">
-        <CardHeader title="Seu link de parceiro" description={`Empresas que criarem conta por ele ganham ${REFERRAL_RULES.referredTrialDays} dias de avaliação.`} />
-        <CardBody>{code ? <ShareLink link={referralLink(code)} message="Recomendo o NEXORA para a gestão da sua empresa. Pelo meu link você testa 30 dias grátis:" /> : <p className="text-[13px] text-danger">Não foi possível gerar o link agora.</p>}</CardBody>
+        <CardHeader title="Seu link de parceiro" description={`Empresas que criarem conta por ele ganham ${REFERRAL_RULES.referredExtraDays} dias a mais de teste grátis.`} />
+        <CardBody>{code ? <ShareLink link={referralLink(code)} message="Recomendo o NEXORA para a gestão da sua empresa. Pelo meu link você ganha 7 dias a mais de teste grátis:" /> : <p className="text-[13px] text-danger">Não foi possível gerar o link agora.</p>}</CardBody>
       </Card>
       <Card className="mt-4">
         <CardHeader title="Comissões" description="Geradas a cada pagamento confirmado. Depois de 30 dias (prazo de estorno), caem na sua chave PIX no dia 10. Estornos cancelam a comissão." />

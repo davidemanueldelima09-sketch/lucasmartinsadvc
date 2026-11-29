@@ -17,7 +17,8 @@ export function referralLink(code: string) {
 
 /** Regras exibidas no app e no site (fonte única). */
 export const REFERRAL_RULES = {
-  referredTrialDays: 30,
+  /** Dias a mais no teste grátis para quem cria conta por um link de indicação. */
+  referredExtraDays: 7,
   customerRewardMonths: 1,
   partnerCommissionPct: 20,
 };

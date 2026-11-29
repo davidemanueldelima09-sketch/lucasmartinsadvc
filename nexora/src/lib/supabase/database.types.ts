@@ -1805,7 +1805,7 @@ isOneToOne: false
 { Args: { "p_org": string,"p_quote": string }; Returns: string
                            },
 "create_organization":
-{ Args: { "p_document"?: string,"p_module_keys"?: (string)[],"p_name": string,"p_segment_code": string,"p_slug": string }; Returns: string
+{ Args: { "p_document"?: string,"p_module_keys"?: (string)[],"p_name": string,"p_plan_code"?: string,"p_segment_code": string,"p_slug": string,"p_start"?: string }; Returns: string
                            },
 "dashboard_summary":
 { Args: { "p_org": string }; Returns: Json
@@ -1893,6 +1893,9 @@ isOneToOne: false
         isOneToOne: true
         isSetofReturn: false
       } },
+"reopen_partner_payout":
+{ Args: { "p_payout": string,"p_reason": string }; Returns: undefined
+                           },
 "set_organization_modules":
 { Args: { "p_module_keys": (string)[],"p_org": string }; Returns: number
                            },

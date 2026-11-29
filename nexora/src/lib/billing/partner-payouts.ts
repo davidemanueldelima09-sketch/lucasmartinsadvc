@@ -12,7 +12,7 @@ export function payoutConfig() {
   return { enabled: e.PARTNER_PAYOUT_ENABLED === "1", max: e.PARTNER_PAYOUT_MAX };
 }
 
-export type PayoutSummary = { sent: number; failed: number; unknown: number; overLimit: number; total: number; skipped?: string };
+export type PayoutSummary = { sent: number; failed: number; unknown: number; overLimit: number; total: number; reopened?: number; skipped?: string };
 
 type PixType = "CPF" | "CNPJ" | "EMAIL" | "PHONE" | "EVP";
 
@@ -29,6 +29,7 @@ export async function runPartnerPayouts(opts: { force?: boolean } = {}): Promise
   if (!client) return { ...summary, skipped: "Integração Asaas não configurada." };
 
   const db = createAdminClient();
+  await reconcileSentPayouts(db, client);
   const { data: partners } = await db.from("partners").select("user_id, name").eq("status", "approved");
   for (const partner of partners ?? []) {
     const { data: claim, error } = await db.rpc("claim_partner_payout", { p_partner: partner.user_id, p_hold_days: PAYOUT_HOLD_DAYS, p_max: cfg.max });
@@ -48,7 +49,7 @@ export async function runPartnerPayouts(opts: { force?: boolean } = {}): Promise
       });
       transferId = t.id;
       status = t.status === "FAILED" || t.status === "CANCELLED" ? "failed" : "sent";
-      message = t.failReason ?? null;
+      message = t.failReason ?? (t.authorized === false ? "Aguardando sua autorização no Asaas" : null);
     } catch (e) {
       // 4xx = o Asaas recusou (nada saiu). Timeout/rede/5xx = resultado incerto: não arriscar pagar de novo.
       const definitive = e instanceof AsaasError && e.status !== null && e.status >= 400 && e.status < 500;
@@ -64,4 +65,25 @@ export async function runPartnerPayouts(opts: { force?: boolean } = {}): Promise
     if (status === "sent") summary.total += Number(payout.amount);
   }
   return summary;
+}
+
+/**
+ * Confere no Asaas os repasses enviados nos últimos 45 dias: se a transferência foi cancelada
+ * (ex.: não autorizada) ou falhou, as comissões voltam a pendentes para o próximo repasse.
+ */
+async function reconcileSentPayouts(db: ReturnType<typeof createAdminClient>, client: NonNullable<ReturnType<typeof asaas>>) {
+  const since = new Date(Date.now() - 45 * 86_400_000).toISOString();
+  const { data: sent } = await db.from("partner_payouts").select("id, asaas_transfer_id, amount").eq("status", "sent").gte("created_at", since).not("asaas_transfer_id", "is", null).limit(200);
+  let reopened = 0;
+  for (const p of sent ?? []) {
+    try {
+      const t = await client.getTransfer(p.asaas_transfer_id!);
+      if (t.status === "CANCELLED" || t.status === "FAILED") {
+        await db.rpc("reopen_partner_payout", { p_payout: p.id, p_reason: t.failReason ?? (t.status === "CANCELLED" ? "Transferência cancelada no Asaas" : "Transferência falhou no Asaas") });
+        await db.from("audit_logs").insert({ action: "billing", entity: "partner_payouts", entity_id: p.id, summary: `Repasse de R$ ${p.amount} ${t.status === "CANCELLED" ? "cancelado" : "falhou"} no Asaas: comissões voltaram a pendentes` });
+        reopened++;
+      }
+    } catch { /* tenta de novo na próxima execução */ }
+  }
+  return reopened;
 }

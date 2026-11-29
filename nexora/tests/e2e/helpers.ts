@@ -29,7 +29,10 @@ export async function login(page: Page, email: string) {
 }
 
 export async function onboard(page: Page, company: string, segment = "Comércio e varejo") {
-  await page.waitForURL("**/onboarding");
+  // Passo 1: escolher como começar (teste grátis do Pro = 3 dias)
+  await page.waitForURL("**/onboarding/plano**");
+  await page.getByRole("button", { name: "Testar grátis por 3 dias" }).click();
+  await page.waitForURL(/\/onboarding(\?|$)/);
   await page.fill("#name", company);
   await page.getByRole("radio", { name: new RegExp(segment) }).click();
   // Contas criadas fora do formulário de cadastro precisam aceitar os Termos no onboarding
