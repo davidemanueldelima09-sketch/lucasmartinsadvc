@@ -4,9 +4,8 @@
 
 /* =====================================================================
    NEXORA Design Tokens
-   Estrutura: preto #0B0B0D e branco. Destaque: rosa-choque #FF168D.
-   IA/recursos especiais: roxo #852BDE. Alertas/indicadores: amarelo #FFE500.
-   Neutros sem matiz azul (escala neutra pura).
+   Estrutura: branco + azul bebê (superfícies, barra lateral) e texto azul-marinho.
+   Destaque: rosa-choque #FF168D. IA: azul #2F8FD0. Alertas: amarelo #FFE500.
    ===================================================================== */
 :root {
   --nx-black: #0b0b0d;
@@ -17,13 +16,13 @@
 
   --background: #ffffff;
   --surface: #ffffff;
-  --surface-2: #f7f7f6;
-  --surface-3: #efefee;
-  --foreground: #0b0b0d;
-  --muted: #6b6b70;
-  --subtle: #9a9a9f;
-  --border: #e7e7e5;
-  --border-strong: #d6d6d3;
+  --surface-2: #f3faff;
+  --surface-3: #e4f4fe;
+  --foreground: #0f2942;
+  --muted: #5a6d80;
+  --subtle: #8b9cad;
+  --border: #dcebf5;
+  --border-strong: #c3dbeb;
   --ring: #ff168d;
 
   --primary: #ff168d;
@@ -32,9 +31,9 @@
   --primary-soft: #fff0f7;
   --primary-ink: #c20068;
 
-  --ai: #852bde;
-  --ai-soft: #f5edfd;
-  --ai-ink: #6a1fb5;
+  --ai: #2f8fd0;
+  --ai-soft: #e4f4fe;
+  --ai-ink: #1c6ea4;
 
   --warning: #ffe500;
   --warning-soft: #fffbd6;
@@ -47,37 +46,42 @@
 
   /* Séries validadas (CVD/contraste) com scripts/validate_palette.js */
   --chart-1: #ff168d;
-  --chart-2: #852bde;
-  --chart-grid: #ececea;
-  --chart-axis: #8a8a90;
+  --chart-2: #4aa8e0;
+  --chart-grid: #e3eef6;
+  --chart-axis: #7d8fa1;
 
-  --shadow-sm: 0 1px 2px rgb(11 11 13 / 0.04), 0 1px 1px rgb(11 11 13 / 0.03);
-  --shadow-md: 0 4px 16px -4px rgb(11 11 13 / 0.08), 0 2px 4px -2px rgb(11 11 13 / 0.05);
-  --shadow-lg: 0 24px 48px -12px rgb(11 11 13 / 0.18);
+  --sidebar: #e4f4fe;
+  --sidebar-fg: #0f2942;
+
+  --shadow-sm: 0 1px 2px rgb(15 41 66 / 0.05), 0 1px 1px rgb(15 41 66 / 0.03);
+  --shadow-md: 0 4px 16px -4px rgb(28 110 164 / 0.14), 0 2px 4px -2px rgb(15 41 66 / 0.05);
+  --shadow-lg: 0 24px 48px -12px rgb(28 110 164 / 0.25);
 }
 
 .dark {
-  --background: #0b0b0d;
-  --surface: #111114;
-  --surface-2: #17171b;
-  --surface-3: #1f1f24;
-  --foreground: #f4f4f5;
-  --muted: #9b9ba3;
-  --subtle: #6c6c74;
-  --border: #232328;
-  --border-strong: #303037;
+  --background: #0a1520;
+  --surface: #0f1d2b;
+  --surface-2: #132436;
+  --surface-3: #1a2e43;
+  --foreground: #eef6fc;
+  --muted: #9bb2c6;
+  --subtle: #6d8499;
+  --border: #1d3247;
+  --border-strong: #284159;
+  --sidebar: #0f1d2b;
+  --sidebar-fg: #eef6fc;
   --primary-soft: #2a0b1b;
   --primary-ink: #ff5fae;
-  --ai-soft: #1e1030;
-  --ai-ink: #b77cf5;
+  --ai-soft: #10304a;
+  --ai-ink: #7cc4ee;
   --warning-soft: #2a2600;
   --warning-ink: #ffe500;
   --success-soft: #0c2219;
   --danger-soft: #2a0d12;
   --chart-1: #ff3fa0;
-  --chart-2: #a66bf0;
-  --chart-grid: #222227;
-  --chart-axis: #75757d;
+  --chart-2: #7cc4ee;
+  --chart-grid: #1d3247;
+  --chart-axis: #7d93a8;
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 8px 24px -8px rgb(0 0 0 / 0.6);
   --shadow-lg: 0 24px 60px -12px rgb(0 0 0 / 0.7);
@@ -113,6 +117,8 @@
   --color-pink: var(--nx-pink);
   --color-purple: var(--nx-purple);
   --color-yellow: var(--nx-yellow);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-fg: var(--sidebar-fg);
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
@@ -337,4 +343,20 @@
     --ai-soft: #e4f4fe;
     --ai-ink: #1c6ea4;
   }
+}
+
+@keyframes spin-slow { to { transform: rotate(360deg); } }
+@layer components {
+  .spin-slow { animation: spin-slow 18s linear infinite; transform-origin: center; }
+  .site-dots {
+    background-image: radial-gradient(rgb(15 41 66 / 0.16) 1.2px, transparent 1.3px);
+    background-size: 22px 22px;
+  }
+  .scrollbar-none { scrollbar-width: none; }
+  .scrollbar-none::-webkit-scrollbar { display: none; }
+  .outline-word {
+    color: transparent;
+    -webkit-text-stroke: 1.5px rgb(15 41 66 / 0.14);
+  }
+  @media (prefers-reduced-motion: reduce) { .spin-slow { animation: none; } }
 }

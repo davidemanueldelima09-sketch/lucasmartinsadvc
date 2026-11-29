@@ -62,15 +62,15 @@ export default async function Dashboard() {
 
       {isEmpty && (
         <Card className="overflow-hidden">
-          <div className="flex flex-col gap-4 bg-[#0b0b0d] p-6 text-white sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-4 site-sky p-6 sm:flex-row sm:items-center">
             <div className="flex-1">
               <p className="text-[15px] font-semibold">Seu ambiente está pronto. Comece pelos primeiros cadastros.</p>
-              <p className="mt-1 text-[13px] text-white/60">Os indicadores do painel aparecem assim que houver vendas e lançamentos.</p>
+              <p className="mt-1 text-[13px] text-navy/70">Os indicadores do painel aparecem assim que houver vendas e lançamentos.</p>
             </div>
             <div className="flex flex-wrap gap-2">
               {has("crm") && <Button asChild size="sm" variant="primary"><Link href="/app/crm/clientes/novo">Cadastrar cliente</Link></Button>}
-              {has("sales") && <Button asChild size="sm" className="bg-white/10 text-white hover:bg-white/15"><Link href="/app/vendas/produtos/novo">Cadastrar produto</Link></Button>}
-              <Button asChild size="sm" className="bg-white/10 text-white hover:bg-white/15"><Link href="/app/configuracoes/usuarios">Convidar equipe</Link></Button>
+              {has("sales") && <Button asChild size="sm" className="bg-white text-navy hover:bg-white/80"><Link href="/app/vendas/produtos/novo">Cadastrar produto</Link></Button>}
+              <Button asChild size="sm" className="bg-white text-navy hover:bg-white/80"><Link href="/app/configuracoes/usuarios">Convidar equipe</Link></Button>
             </div>
           </div>
         </Card>

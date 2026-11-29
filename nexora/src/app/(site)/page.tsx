@@ -3,7 +3,7 @@ import { ArrowRight, ArrowUpRight, Check, FileLock2, History, Layers3, Lock, Shi
 import { Container, Eyebrow, SectionTitle } from "@/components/site/section";
 import { ProductPreview } from "@/components/site/product-preview";
 import { AiPreview } from "@/components/site/ai-preview";
-import { Hero3D } from "@/components/site/three/hero-3d";
+import { HeroStudio, type HeroSegment } from "@/components/site/hero-studio";
 import { Counter, Magnetic, Marquee, Reveal, Stagger, StaggerItem, Tilt } from "@/components/site/motion";
 import { HowItWorks } from "@/components/site/how-it-works";
 import { Icon } from "@/components/app/icon";
@@ -21,89 +21,45 @@ const SECURITY = [
   { icon: FileLock2, title: "LGPD", text: "Exportação dos seus dados e exclusão da conta direto nas configurações, com retenção configurável." },
 ];
 
-function HeroWords({ text, offset = 0, className }: { text: string; offset?: number; className?: string }) {
-  return (
-    <>
-      {text.split(" ").map((w, i) => (
-        <span key={i} className={`rise-word ${className ?? ""}`} style={{ animationDelay: `${(offset + i) * 70}ms` }}>
-          {w}&nbsp;
-        </span>
-      ))}
-    </>
-  );
-}
-
 export default async function Home() {
   const supabase = await createClient();
-  const [{ data: segments }, { data: modules }, { data: plans }] = await Promise.all([
+  const [{ data: segments }, { data: modules }, { data: plans }, { data: recs }] = await Promise.all([
     supabase.from("segments").select("code, name, icon").order("sort_order"),
     supabase.from("modules").select("name, is_core").order("sort_order"),
     supabase.from("plans").select("trial_days").order("rank"),
+    supabase.from("segment_module_recommendations").select("level, segments(code), modules(name, sort_order)").in("level", ["essential", "recommended"]),
   ]);
   const moduleNames = (modules ?? []).filter((m) => !m.is_core).map((m) => m.name);
   const trialDays = Math.max(0, ...(plans ?? []).map((p) => p.trial_days));
+  const heroSegments: HeroSegment[] = (segments ?? []).map((s) => {
+    const mine = (recs ?? [])
+      .filter((r) => r.segments?.code === s.code && r.modules)
+      .sort((a, b) => (a.modules?.sort_order ?? 0) - (b.modules?.sort_order ?? 0));
+    return {
+      ...s,
+      essential: mine.filter((r) => r.level === "essential").map((r) => r.modules!.name),
+      recommended: mine.filter((r) => r.level === "recommended").map((r) => r.modules!.name),
+    };
+  });
 
   return (
     <>
-      {/* HERO */}
-      <section className="site-sky relative overflow-hidden">
-        <div className="site-grid absolute inset-0 [mask-image:radial-gradient(ellipse_80%_70%_at_70%_30%,black,transparent)]" aria-hidden />
-        <div className="site-noise pointer-events-none absolute inset-0" aria-hidden />
-        <div className="pointer-events-none absolute right-[-10%] top-[8%] h-[520px] w-[620px] max-w-[120vw] animate-glow rounded-full bg-[#ff168d] opacity-[0.09] blur-[130px]" aria-hidden />
-        <div className="pointer-events-none absolute bottom-[-20%] left-[-10%] h-[380px] w-[520px] rounded-full bg-[#4aa8e0] opacity-[0.08] blur-[130px]" aria-hidden />
+      <HeroStudio segments={heroSegments} trialDays={trialDays || 14} />
 
-        <Container className="relative grid items-center gap-6 pb-10 pt-12 sm:pt-16 lg:grid-cols-[1.08fr_1fr] lg:gap-4 lg:pb-16 lg:pt-20">
-          <div className="relative z-10">
-            <Link href="/funcionalidades#ia" className="group inline-flex items-center gap-2.5 rounded-full border border-navy/15 bg-white/55 py-1 pl-1 pr-3.5 text-[12.5px] text-navy/78 backdrop-blur transition-colors hover:border-navy/30">
-              <span className="rounded-full bg-[#ff168d] px-2 py-0.5 text-[11px] font-semibold text-white">Novo</span>
-              NEXORA AI responde com os números da sua empresa
-              <ArrowRight className="size-3.5 text-navy/55 transition-transform group-hover:translate-x-0.5" />
-            </Link>
-            <h1 className="font-display mt-8 text-[46px] font-semibold leading-[0.95] tracking-[-0.05em] sm:text-[78px] lg:text-[88px]">
-              <HeroWords text="Toda a gestão" className="text-hero-gradient" />
-              <br />
-              <HeroWords text="da empresa," offset={3} className="text-hero-gradient" />
-              <br />
-              <HeroWords text="em um" offset={5} className="text-navy/55" />
-              <span className="rise-word font-serif-accent pr-2 text-[1.08em] text-[#ff168d]" style={{ animationDelay: "500ms" }}>só lugar.</span>
-            </h1>
-            <p className="rise-word mt-7 max-w-[34rem] text-pretty text-[17px] leading-relaxed text-navy/70 sm:text-[19px]" style={{ animationDelay: "650ms" }}>
-              CRM, vendas, financeiro, estoque, compras, produção e serviços conectados entre si — configurados para o segmento do seu negócio.
-            </p>
-            <div className="rise-word mt-10 flex flex-col gap-3 sm:flex-row sm:items-center" style={{ animationDelay: "780ms" }}>
-              <Magnetic className="w-full sm:w-auto">
-                <Link
-                  href="/cadastro"
-                  className="group relative inline-flex h-12 w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-[#ff168d] px-7 text-[15px] font-medium text-white shadow-[0_10px_40px_-10px_rgba(255,22,141,0.8),inset_0_1px_0_rgba(255,255,255,0.25)] transition-colors hover:bg-[#ff2d99]"
-                >
-                  Começar grátis por {trialDays || 14} dias
-                  <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </Link>
-              </Magnetic>
-              <Link href="/funcionalidades" className="inline-flex h-12 items-center justify-center gap-2 rounded-full border border-navy/20 px-6 text-[15px] text-navy/85 transition-colors hover:border-navy/35 hover:bg-white/55">
-                Ver funcionalidades
-              </Link>
-            </div>
-            <ul className="rise-word mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-navy/60" style={{ animationDelay: "880ms" }}>
-              {["Sem cartão de crédito", "Plano Pro completo na avaliação", "Cancele quando quiser"].map((t) => (
-                <li key={t} className="flex items-center gap-1.5"><Check className="size-3.5 text-[#ff168d]" />{t}</li>
-              ))}
-            </ul>
-          </div>
-          <div className="relative h-[340px] sm:h-[460px] lg:h-[600px]">
-            <Hero3D />
-          </div>
-        </Container>
-
-        <Container className="relative pb-6">
+      {/* PRODUTO REAL */}
+      <section className="relative overflow-hidden bg-white pt-16 sm:pt-24">
+        <Container className="relative">
+          <Reveal className="mb-10 flex flex-col items-start justify-between gap-4 md:flex-row md:items-end">
+            <SectionTitle className="max-w-2xl">Um painel só. <span className="font-serif-accent text-[#ff168d]">Tudo</span> no lugar.</SectionTitle>
+            <p className="max-w-sm text-[15px] leading-relaxed text-muted">Indicadores, vendas, caixa e estoque em uma tela — atualizados a cada pedido confirmado.</p>
+          </Reveal>
           <Reveal y={60}>
-            <Tilt max={5} className="mx-auto max-w-[1080px]">
+            <Tilt max={4} className="mx-auto max-w-[1080px]">
               <ProductPreview />
             </Tilt>
           </Reveal>
         </Container>
-
-        <div className="relative border-t border-navy/10 py-7">
+        <div className="relative mt-16 border-y border-border bg-[#f3faff] py-6">
           <Marquee items={moduleNames} />
         </div>
       </section>

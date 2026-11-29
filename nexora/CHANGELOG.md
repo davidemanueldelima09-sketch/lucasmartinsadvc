@@ -13,3 +13,8 @@
 - Testes: 29 asserções SQL, 70 unitários. Documentação, skills do projeto, `.mcp.json`, CI.
 ### Corrigido
 - Inserção com campos vazios anulando defaults do banco; perda de valores do formulário após erro.
+
+## 2026-11-29
+- Site: botão "Assinar agora" nos planos (cadastro → onboarding → pagamento).
+- Site: paleta azul bebê/branco/rosa; nova abertura interativa por segmento (sem 3D); novas aberturas das páginas internas.
+- Painel: paleta azul bebê/branco/rosa, barra lateral clara, IA em azul.

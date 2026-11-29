@@ -24,7 +24,7 @@ export function AdminNav() {
   const pathname = usePathname();
   const active = (h: string) => (h === "/admin" ? pathname === h : pathname.startsWith(h));
   return (
-    <div className="flex h-full flex-col bg-[#0b0b0d] text-[#c9c9cf]">
+    <div className="flex h-full flex-col bg-navy text-[#cfe3f2]">
       <div className="flex h-14 items-center gap-2 px-4">
         <Logo inverted />
         <span className="rounded bg-[#ffe500] px-1.5 py-px text-[10px] font-bold tracking-wide text-[#0b0b0d]">ADMIN</span>

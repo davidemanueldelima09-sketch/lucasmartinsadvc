@@ -61,3 +61,6 @@
 
 ## 2026-11-29 — Site público em azul bebê, branco e rosa
 A pedido do dono, o site público e as telas de login/cadastro trocaram o preto por azul bebê (`.site-sky`, `.site-sky-flat`, tokens `sky-*` e texto `navy` em `globals.css`). Roxo e amarelo saem do site (IA vira azul `#1c6ea4`/`#4aa8e0` via variáveis sob `.site-root`). O painel `/app` mantém preto/branco/rosa; a prévia do produto no site continua fiel ao painel.
+
+## 2026-11-29 — Nova abertura do site (sem 3D) e painel em azul bebê
+O "N" 3D (three/R3F) foi removido junto com as dependências. A abertura da página inicial virou uma vitrine interativa (`src/components/site/hero-studio.tsx`): o visitante escolhe o segmento e os cartões mostram os módulos essenciais/recomendados reais do banco, um feed e uma pergunta à IA (exemplos ilustrativos, rotulados). As páginas internas usam `PageIntro` com selo girando e a palavra-chave gigante em contorno. O painel adotou a mesma paleta: tokens neutros azulados, barra lateral azul bebê, IA em azul, texto azul-marinho; modo escuro em azul-marinho.
