@@ -27,3 +27,4 @@
 - Legal: prova de aceite, termos/privacidade completos, aviso de cookies, dados da empresa no rodapé, declaração de maioridade e correção de afirmações de marketing.
 - Segurança: bloqueio no banco para assinatura vencida e módulos fora do plano, avaliação única, 2FA (TOTP), funções restritas, aceite obrigatório, senhas fortes, 0 vulnerabilidades.
 - Cobrança: botão de desistência em até 7 dias com reembolso automático.
+- Programa de indicação e parceiros: link `/r/código`, aba Indique e ganhe, painel `/parceiro`, página `/parceiros`, gestão em `/admin/parceiros`; migration 000004 (aplicada em produção); testes SQL 005 e E2E.

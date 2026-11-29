@@ -82,3 +82,6 @@ Aceites gravados em `legal_acceptances` (documento, versão, data, IP, navegador
 
 ## 2026-11-29 — Segurança anti-burla e arrependimento automático
 Regras de assinatura, módulos por plano, avaliação única e 2FA aplicadas no banco (não só na interface). Desistência em 7 dias com estorno automático via Asaas (botão em Plano e cobrança, `withdrawSubscription`), elegível só para o primeiro pagamento da empresa.
+
+## 2026-11-29 — Programa de indicação e parceiros
+Canal de aquisição escolhido: indicação (cliente ganha 1 mês grátis quando a indicada paga; indicada ganha 30 dias de avaliação) e contadores parceiros (20% recorrente, aprovação manual, pagamento via PIX por fora até o dia 10). Toda regra fica no banco (`attach_referral`, triggers em `payment_transactions`): anti auto-indicação, comissão única por pagamento, estorno cancela comissão pendente. Tabelas só leitura para usuários; `attach_referral` só pelo servidor (service_role) logo após o onboarding. Mês grátis concedido pelo superadmin (adia cobrança pendente e próximo vencimento no Asaas, ou estende a avaliação).

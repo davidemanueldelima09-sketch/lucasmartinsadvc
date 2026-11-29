@@ -25,6 +25,7 @@ Fluxo verificado no navegador (Playwright) contra Supabase local: cadastro → o
 | E2E manual via Playwright (fluxos acima) | sem erros de console/HTTP 5xx |
 
 ## Em desenvolvimento / pendente
+- Programa de indicação/parceiros (29/11): pronto e em produção. Comissões pagas manualmente via PIX; mês grátis concedido pelo superadmin em /admin/parceiros (não automático).
 - Suite Playwright em `tests/e2e/` (auth, negócio, isolamento, API, site) — confirmar execução verde no CI.
 - Cron de expiração: rota `/api/cron/expire-subscriptions` + `vercel.json` (diário 06:17 UTC); requer `CRON_SECRET` na Vercel.
 - `/cadastro?plano=&ciclo=` ignora os parâmetros (deveria pré-selecionar o plano no checkout).
