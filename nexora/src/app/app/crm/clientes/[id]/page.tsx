@@ -14,6 +14,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { Kpi } from "@/components/app/kpi";
 import { WhatsappButton } from "@/components/business/whatsapp-link";
 import { date, dateTime, docNumber, formatDocument, money } from "@/lib/utils/format";
+import { todayISO } from "@/lib/utils/dates";
 
 const KIND: Record<string, string> = { note: "Nota", call: "Ligação", email: "E-mail", meeting: "Reunião", whatsapp: "WhatsApp", visit: "Visita" };
 
@@ -23,7 +24,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
   const supabase = await createClient();
   const { data: c } = await supabase.from("customers").select("*").eq("id", id).eq("organization_id", ctx.org.id).maybeSingle();
   if (!c) notFound();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   const [{ data: interactions }, { data: orders }, { data: entries }] = await Promise.all([
     supabase.from("interactions").select("id, kind, subject, body, occurred_at").eq("customer_id", id).eq("organization_id", ctx.org.id).order("occurred_at", { ascending: false }).limit(30),
     ctx.permissions.has("sales.read") ? supabase.from("orders").select("id, number, status, total, issued_on").eq("customer_id", id).eq("organization_id", ctx.org.id).order("issued_on", { ascending: false }).limit(10) : Promise.resolve({ data: null }),

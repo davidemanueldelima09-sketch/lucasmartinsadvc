@@ -1,5 +1,14 @@
 # CHANGELOG — NEXORA
 
+## [0.2.2] — 2026-11-30 — Correções da varredura completa
+### Corrigido
+- **Agenda e ordens de serviço quebravam** ("Algo deu errado") ao enviar o formulário com data vazia ou inválida (RangeError ao reexibir o campo).
+- **Horários deslocados em 3 horas**: o formulário enviava a hora local sem fuso e o servidor (UTC) a gravava como UTC; e a exibição de data/hora no servidor também usava UTC. Agora o navegador envia o instante com fuso, o servidor assume Brasília quando não há fuso e toda exibição usa America/Sao_Paulo.
+- **"Hoje" virava amanhã depois das 21h**: contas que vencem hoje apareciam como vencidas à noite e a baixa de pagamento sugeria a data de amanhã. `todayISO()` agora usa o fuso de Brasília.
+- **Módulos do nicho**: os módulos que o nicho precisa (ex.: Produção para Indústria) apareciam como essenciais mas não vinham marcados no onboarding.
+### Testes
+- Unitário `datas-fuso.test.ts`; E2E `agenda.spec.ts` (formulário vazio valida; consulta às 10:00 continua às 10:00).
+
 ## [0.2.1] — 2026-11-30
 ### Adicionado
 - **Histórico dos agentes** (`/admin/agentes/historico`): linha do tempo por dia com início do turno, ida para descanso, commits com arquivos adicionados/editados/excluídos/renomeados, mudanças no banco, publicações e erros; filtro por agente; resumo dos últimos 7 dias.

@@ -12,6 +12,7 @@ import { STATUS } from "@/lib/resources/registry";
 import { date, daysSince, delta, docNumber, money } from "@/lib/utils/format";
 import { getNiche, vocabFor } from "@/lib/niches";
 import { Icon } from "@/components/app/icon";
+import { todayISO } from "@/lib/utils/dates";
 
 export const metadata = { title: "Painel" };
 
@@ -27,7 +28,7 @@ export default async function Dashboard() {
   const supabase = await createClient();
   const can = (p: string) => ctx.permissions.has(p);
   const has = (m: string) => ctx.modules.has(m);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   // Nicho em consulta separada: se a coluna ainda não existir, o painel segue no modo genérico.
   const { data: nicheRow } = await supabase.from("organizations").select("niche").eq("id", ctx.org.id).maybeSingle();
   const niche = getNiche((nicheRow as { niche?: string | null } | null)?.niche);

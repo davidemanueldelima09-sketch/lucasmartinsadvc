@@ -44,6 +44,9 @@ function fieldSchema(f: FieldDef): z.ZodTypeAny {
       s = z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/, "Data/hora inválida")
+        // Sem fuso informado, vale o horário de Brasília (o servidor roda em UTC)
+        .transform((v) => (/(Z|[+-]\d{2}:?\d{2})$/.test(v) ? v : `${v.length === 16 ? `${v}:00` : v}-03:00`))
+        .refine((v) => !Number.isNaN(Date.parse(v)), "Data/hora inválida")
         .transform((v) => new Date(v).toISOString());
       break;
     case "select":
