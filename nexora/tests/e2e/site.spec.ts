@@ -22,3 +22,15 @@ test("sem rolagem horizontal no celular", async ({ page }) => {
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
 });
+
+test("Google: robots.txt libera o site e aponta o mapa; sitemap lista os nichos", async ({ request }) => {
+  const robots = await (await request.get("/robots.txt")).text();
+  expect(robots).toContain("Allow: /");
+  expect(robots).toContain("Disallow: /app");
+  expect(robots).toMatch(/Sitemap: .*\/sitemap\.xml/);
+  const res = await request.get("/sitemap.xml");
+  expect(res.status()).toBe(200);
+  const xml = await res.text();
+  expect(xml).toContain("/segmentos/dentistas");
+  expect(xml).toContain("/planos");
+});

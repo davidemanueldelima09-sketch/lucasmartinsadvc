@@ -16,7 +16,12 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: { params: Promise<{ nicho: string }> }) {
   const n = getNiche((await params).nicho);
   if (!n) return {};
-  return { title: `NEXORA para ${n.name.toLowerCase()}`, description: n.tagline };
+  return {
+    title: `Sistema de gestão para ${n.name.toLowerCase()}`,
+    description: n.tagline,
+    alternates: { canonical: `/segmentos/${n.slug}` },
+    openGraph: { title: `NEXORA para ${n.name.toLowerCase()}`, description: n.tagline, url: `/segmentos/${n.slug}` },
+  };
 }
 
 export default async function NichePage({ params }: { params: Promise<{ nicho: string }> }) {

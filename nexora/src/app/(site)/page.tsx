@@ -12,6 +12,7 @@ import { createClient } from "@/lib/supabase/server";
 export const metadata = {
   title: { absolute: "NEXORA — Gestão inteligente para pequenas e médias empresas" },
   description: "CRM, vendas, financeiro, estoque, compras, produção e serviços em uma plataforma que se adapta ao segmento da sua empresa.",
+  alternates: { canonical: "/" },
 };
 
 const SECURITY = [
