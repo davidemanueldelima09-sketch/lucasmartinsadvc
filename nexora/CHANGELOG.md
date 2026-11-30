@@ -9,7 +9,8 @@
 - Módulos usados pelos atalhos do nicho entram como essenciais no onboarding.
 - Site: `/segmentos/<nicho>` (25 páginas estáticas) e lista de nichos em `/segmentos`.
 - Migration `20261130000001_organization_niche.sql` (coluna `organizations.niche`, formato validado; RLS existente).
-- Testes: unitário `niches.test.ts`, banco `006_niche.sql`, E2E `niches.spec.ts`; `access.spec.ts` e `helpers.ts` atualizados ao novo cadastro.
+- **Sede dos agentes no superadmin** (`/admin/agentes`): a empresa de agentes em 3D (three.js), com status real lido de `agent_status`/`agent_log` (migration `20261130000002_agent_status.sql`, leitura só para superadmin). Atualiza a cada 30 s.
+- Testes: unitário `niches.test.ts`, banco `007_agent_status.sql`, E2E `agents.spec.ts`;, banco `006_niche.sql`, E2E `niches.spec.ts`; `access.spec.ts` e `helpers.ts` atualizados ao novo cadastro.
 
 ## [0.1.0] — 2026-11-28
 ### Adicionado

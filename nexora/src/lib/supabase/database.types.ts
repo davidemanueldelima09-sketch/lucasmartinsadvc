@@ -23,7 +23,41 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "ai_conversations": {
+            "agent_log": {
+                  Row: {
+                    "agent_id": string,"created_at": string,"id": number,"texto": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "agent_id": string,"created_at"?: string,"id"?: never,"texto": string
+                  }
+                  Update: {
+                    "agent_id"?: string,"created_at"?: string,"id"?: never,"texto"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "agent_log_agent_id_fkey"
+      columns: ["agent_id"]
+isOneToOne: false
+      referencedRelation: "agent_status"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"agent_status": {
+                  Row: {
+                    "atualizado_em": string,"estado": string,"id": string,"name": string,"tarefa": string | null,"ultimo": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "atualizado_em"?: string,"estado"?: string,"id": string,"name": string,"tarefa"?: string | null,"ultimo"?: string | null
+                  }
+                  Update: {
+                    "atualizado_em"?: string,"estado"?: string,"id"?: string,"name"?: string,"tarefa"?: string | null,"ultimo"?: string | null
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"ai_conversations": {
                   Row: {
                     "created_at": string,"id": string,"organization_id": string,"title": string,"updated_at": string,"user_id": string
                   }

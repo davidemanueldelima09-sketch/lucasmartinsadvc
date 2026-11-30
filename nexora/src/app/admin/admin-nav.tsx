@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, BarChart3, Building2, CreditCard, FileClock, Handshake, Inbox, Layers, Package, Sparkles, Ticket, Users, Webhook } from "lucide-react";
+import { ArrowLeft, BarChart3, Bot, Building2, CreditCard, FileClock, Handshake, Inbox, Layers, Package, Sparkles, Ticket, Users, Webhook } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils/cn";
 
 const ITEMS = [
   { href: "/admin", label: "Visão geral", icon: BarChart3 },
+  { href: "/admin/agentes", label: "Sede dos agentes", icon: Bot },
   { href: "/admin/empresas", label: "Empresas", icon: Building2 },
   { href: "/admin/usuarios", label: "Usuários", icon: Users },
   { href: "/admin/assinaturas", label: "Assinaturas e pagamentos", icon: CreditCard },

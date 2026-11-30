@@ -24,4 +24,7 @@ registra "nada a fazer" em uma linha no diário e encerra, sem gastar mais.
 4. Nunca inventar dados, nunca colocar segredos no repositório, nunca simular cobrança, nunca enviar mensagens em massa ou não solicitadas.
 5. Marketing e vendas só afirmam o que o sistema realmente faz.
 6. Cada execução termina com 1 linha no diário (`empresa/DIARIO.md`): data, agente, o que fez (ou "descansou").
-7. **Painel ao vivo da sede** (https://claude.ai/artifact/Uiu5a3KhCi34z16m8ZSFek): ao começar, gravar com a ferramenta ArtifactData (`action: set`, `collection: agentes`, `doc_id` = id do agente) `{"estado":"trabalhando","tarefa":"<o que vai fazer>","ultimo":"<último trabalho>","atualizado":"<agora, ISO UTC>"}`; ao terminar, `{"estado":"descansando","tarefa":"","ultimo":"<o que fez>","atualizado":"<agora>"}` (ler o documento antes e passar `if_version`). Ids: ceo, mkt, eng, qa, cs, sales, fin, seo, ux, legal.
+7. **Sede dos agentes (superadmin → "Sede dos agentes")**: ao começar e ao terminar, gravar o próprio status no banco de produção (única escrita permitida além das tarefas da sua área), via `POST https://api.supabase.com/v1/projects/fivkekfnztaaexhvorgj/database/query` com `{"query": "..."}`:
+   - Começo: `update public.agent_status set estado='trabalhando', tarefa='<o que vai fazer, até 300 caracteres>', atualizado_em=now() where id='<id>';`
+   - Fim: `update public.agent_status set estado='descansando', tarefa=null, ultimo='<o que fez>', atualizado_em=now() where id='<id>'; insert into public.agent_log (agent_id, texto) values ('<id>', '<o que fez>');`
+   - Ids: ceo, mkt, eng, qa, cs, sales, fin, seo, ux, legal. Escapar aspas simples dobrando-as (''). Nunca gravar dados pessoais de clientes nesses textos.

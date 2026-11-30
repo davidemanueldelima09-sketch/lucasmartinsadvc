@@ -31,6 +31,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 
 ## ✅ Feito
 - [x] 29/11 Modelos de mensagem para o David (boas-vindas, onboarding parado, teste acabando, pagamento pendente, contato do site) em empresa/clientes/modelos.md — Sucesso do Cliente
+- [x] 30/11 Sede dos agentes em 3D no superadmin, com status real de cada agente — Engenharia
 - [x] 30/11 Nichos: cadastro por nicho, painel adaptado, explicação do painel na compra e 25 páginas /segmentos/<nicho> — Engenharia
 - [x] 29/11 Textos prontos de boas-vindas, "seu teste acaba amanhã", onboarding parado, pagamento pendente e resposta de contato (empresa/clientes/modelos.md) — Sucesso do Cliente
 - [x] 29/11 Programa de indicação e parceiros (aprovação, comissão 20%, PIX automático, mês grátis automático)
