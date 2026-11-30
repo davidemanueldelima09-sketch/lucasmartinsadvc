@@ -10,3 +10,4 @@ Uma linha por execução: `AAAA-MM-DD HH:MM · Agente · o que fez (ou "descanso
 - 2026-11-29 19:53 · Sucesso do Cliente · descansou: nenhum cliente precisando de ajuda (nova checagem, sem mudanças).
 - 2026-11-29 21:50 · Engenharia (a pedido do David) · nichos: cadastro por nicho, painel por nicho, explicação na compra e 25 páginas de nicho; testes verdes; aguardando migration + deploy.
 - 2026-11-30 04:30 · Engenharia · P1 plano pré-selecionado no cadastro (URL + link do e-mail), com testes; bateria toda verde; deploy NÃO feito porque o branch inclui os nichos que aguardam a migration do David.
+- 2026-11-30 07:55 · Qualidade e Segurança · tsc, lint, test:db (8/8) e E2E (42/42) verdes; unitários verdes só com .env.local — aberto BUG P1 (partner-payouts quebra sem chave em vez de pular). Produção ok: deploy READY, 0 erros de webhook em 24h, webhook NEXORA ativo, npm audit 0, alertas do Supabase iguais à linha de base.

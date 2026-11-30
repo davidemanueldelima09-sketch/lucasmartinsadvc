@@ -6,6 +6,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 🔥 Em andamento
 
 ## 📋 A fazer — Engenharia
+- [ ] (P1) BUG: `npm test` falha num clone limpo (sem `.env.local`): tests/integration/partner-payouts.test.ts:15 chama `createClient(URL, "")` no carregamento e quebra com "supabaseKey is required" em vez de pular como promete o comentário do arquivo. Com `.env.local` apontando para o Supabase local os 84 testes passam. Corrigir para pular sem chave (ex.: `describe.skipIf(!KEY)` e criar o client só se houver KEY) — Engenharia
 - [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Engenharia + Marketing
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
