@@ -25,3 +25,4 @@ dist-ssr
 vinas-cafe-*.zip
 dist-artifact
 vinas-cafe-artifact.html
+*.tsbuildinfo
