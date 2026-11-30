@@ -15,6 +15,7 @@ export type OrgContext = {
     name: string;
     slug: string;
     segment_id: string | null;
+    niche: string | null;
     onboarding_completed_at: string | null;
     status: string;
     logo_url: string | null;
@@ -59,7 +60,7 @@ export const getOrgContext = cache(async (): Promise<OrgContext | null> => {
     supabase.from("profiles").select("full_name, is_superadmin, avatar_url, last_organization_id").eq("id", user.id).single(),
     supabase
       .from("organization_members")
-      .select("role, organizations!inner(id, name, slug, segment_id, onboarding_completed_at, status, logo_url)")
+      .select("role, organizations!inner(id, name, slug, segment_id, niche, onboarding_completed_at, status, logo_url)")
       .eq("user_id", user.id)
       .eq("status", "active"),
   ]);

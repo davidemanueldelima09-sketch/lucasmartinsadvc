@@ -506,3 +506,28 @@ export const DEFAULT_VOCAB: Vocab = B2B;
 export function vocabFor(slug: string | null | undefined): Vocab {
   return getNiche(slug)?.vocab ?? DEFAULT_VOCAB;
 }
+
+/**
+ * Troca "Cliente(s)" pelo termo do nicho (Paciente, Aluno, Tutor…) em títulos, colunas e campos.
+ * Sem nicho, ou com nicho que usa "Cliente", devolve o mesmo objeto.
+ */
+export function localizeCustomer<T extends { key: string; title: string; singular: string; description?: string; columns?: { label: string }[]; fields?: { label: string }[]; filters?: { label: string }[] }>(
+  def: T,
+  slug: string | null | undefined,
+): T {
+  const v = vocabFor(slug);
+  if (v.customer === "Cliente") return def;
+  const swap = (label: string) => (label === "Cliente" ? v.customer : label === "Clientes" ? v.customers : label);
+  const out: T = {
+    ...def,
+    columns: def.columns?.map((c) => ({ ...c, label: swap(c.label) })),
+    fields: def.fields?.map((f) => ({ ...f, label: swap(f.label) })),
+    filters: def.filters?.map((f) => ({ ...f, label: swap(f.label) })),
+  };
+  if (def.key === "crm/clientes") {
+    out.title = v.customers;
+    out.singular = v.customer.toLowerCase();
+    if (def.description) out.description = def.description.replace(/clientes/gi, v.customers.toLowerCase());
+  }
+  return out;
+}

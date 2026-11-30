@@ -42,3 +42,31 @@ describe("nichos", () => {
     expect(vocabFor("nao-existe")).toEqual(DEFAULT_VOCAB);
   });
 });
+
+describe("vocabulário do nicho nas telas", () => {
+  const def = {
+    key: "crm/clientes", title: "Clientes", singular: "cliente", description: "Carteira de clientes e leads.",
+    columns: [{ label: "Cliente" }, { label: "Status" }], fields: [{ label: "Cliente" }], filters: [{ label: "Status" }],
+  };
+  it("dentistas: Clientes vira Pacientes", async () => {
+    const { localizeCustomer } = await import("@/lib/niches");
+    const d = localizeCustomer(def, "dentistas");
+    expect(d.title).toBe("Pacientes");
+    expect(d.singular).toBe("paciente");
+    expect(d.description).toBe("Carteira de pacientes e leads.");
+    expect(d.columns?.[0].label).toBe("Paciente");
+    expect(d.fields?.[0].label).toBe("Paciente");
+  });
+  it("sem nicho ou nicho que usa 'Cliente': nada muda", async () => {
+    const { localizeCustomer } = await import("@/lib/niches");
+    expect(localizeCustomer(def, null)).toBe(def);
+    expect(localizeCustomer(def, "mercados")).toBe(def);
+  });
+  it("em outros cadastros só troca a coluna/campo Cliente", async () => {
+    const { localizeCustomer } = await import("@/lib/niches");
+    const agenda = { ...def, key: "servicos/agenda", title: "Agenda", singular: "agendamento" };
+    const d = localizeCustomer(agenda, "pediatras");
+    expect(d.title).toBe("Agenda");
+    expect(d.columns?.[0].label).toBe("Paciente");
+  });
+});

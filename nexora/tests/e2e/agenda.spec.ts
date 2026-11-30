@@ -17,8 +17,17 @@ test("agenda: formulário vazio valida sem quebrar e o horário salvo é o mesmo
   await page.getByRole("button", { name: "Concluir e abrir o painel" }).click();
   await page.waitForURL(/\/app(\?|$)/);
 
+  // Dentista: o sistema fala "Pacientes" no menu, na lista e no cadastro
+  const nav = page.getByRole("navigation", { name: "Principal" });
+  await page.goto("/app/crm/clientes");
+  await expect(page.getByRole("heading", { name: "Pacientes" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Novo paciente" })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "Pacientes" })).toBeVisible();
+  await expect(page.getByText("Clientes", { exact: true })).toHaveCount(0);
+
   // Paciente
   await page.goto("/app/crm/clientes/novo");
+  await expect(page.getByRole("heading", { name: "Novo paciente" })).toBeVisible();
   await page.fill("#f-name", "Paciente Teste");
   await page.getByRole("button", { name: /Salvar|Criar|Cadastrar/ }).first().click();
   await page.waitForURL((u) => !u.pathname.endsWith("/novo"));
@@ -37,4 +46,7 @@ test("agenda: formulário vazio valida sem quebrar e o horário salvo é o mesmo
   await page.waitForURL((u) => !u.pathname.endsWith("/novo"));
   await page.goto("/app/servicos/agenda");
   await expect(page.getByText(/10\/12\/2026.{0,6}10:00/).first()).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: "Paciente" })).toBeVisible();
+  await page.goto("/app/crm/clientes");
+  await page.screenshot({ path: "test-results/dentista-pacientes.png" });
 });

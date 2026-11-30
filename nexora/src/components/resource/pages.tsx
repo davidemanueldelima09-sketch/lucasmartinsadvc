@@ -1,6 +1,7 @@
 import { notFound, redirect } from "next/navigation";
 import { requireOrg } from "@/lib/auth/context";
 import { getResource } from "@/lib/resources/registry";
+import { localizeCustomer } from "@/lib/niches";
 import { getRecord, relationOptions, type ListParams } from "@/lib/resources/data";
 import { deleteResource } from "@/lib/resources/actions";
 import { PageHeader } from "@/components/app/page-header";
@@ -17,9 +18,10 @@ export async function flatParams(sp: SearchParams): Promise<ListParams> {
 }
 
 async function load(key: string) {
-  const def = getResource(key);
-  if (!def) notFound();
+  const raw = getResource(key);
+  if (!raw) notFound();
   const ctx = await requireOrg();
+  const def = localizeCustomer(raw, ctx.org.niche);
   if (!ctx.modules.has(def.module)) redirect(`/app/configuracoes/modulos?ativar=${def.module}`);
   if (!ctx.permissions.has(`${def.area}.read`)) redirect("/app?erro=permissao");
   return { def, ctx };

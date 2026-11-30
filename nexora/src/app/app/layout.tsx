@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { requireOrg, subscriptionAllowsAccess } from "@/lib/auth/context";
 import { visibleNavigation } from "@/lib/navigation";
+import { vocabFor } from "@/lib/niches";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/app/sidebar";
 import { Topbar } from "@/components/app/topbar";
@@ -29,7 +30,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const readSet = new Set((reads ?? []).map((r) => r.notification_id));
   const notifications = (notes ?? []).map((n) => ({ ...n, read: readSet.has(n.id) }));
 
-  const sections = visibleNavigation(ctx.modules, ctx.permissions);
+  const sections = visibleNavigation(ctx.modules, ctx.permissions, vocabFor(ctx.org.niche).customers);
   const sub = ctx.subscription;
   const trialDaysLeft = sub?.status === "trialing" && sub.trial_ends_at
     ? daysUntil(sub.trial_ends_at)

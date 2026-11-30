@@ -5,6 +5,7 @@ import { requireModule } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { addInteraction } from "@/lib/actions/business";
 import { STATUS } from "@/lib/resources/registry";
+import { vocabFor } from "@/lib/niches";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +22,7 @@ const KIND: Record<string, string> = { note: "Nota", call: "Ligação", email: "
 export default async function CustomerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const ctx = await requireModule("crm", "crm.read");
+  const v = vocabFor(ctx.org.niche);
   const supabase = await createClient();
   const { data: c } = await supabase.from("customers").select("*").eq("id", id).eq("organization_id", ctx.org.id).maybeSingle();
   if (!c) notFound();
@@ -41,7 +43,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       <PageHeader
         title={<span className="flex items-center gap-3">{c.name}<Badge tone={tone} dot>{statusLabel}</Badge></span>}
         description={[c.trade_name, formatDocument(c.document)].filter((v) => v && v !== "—").join(" · ") || undefined}
-        breadcrumbs={[{ label: "Clientes", href: "/app/crm/clientes" }, { label: c.name }]}
+        breadcrumbs={[{ label: v.customers, href: "/app/crm/clientes" }, { label: c.name }]}
         actions={
           <>
             <WhatsappButton phone={c.phone} message={`Olá, ${c.name.split(" ")[0]}! Aqui é da ${ctx.org.name}.`} />
@@ -57,7 +59,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <Kpi label="Total comprado" value={money(lifetime)} hint={`${confirmed.length} pedido${confirmed.length === 1 ? "" : "s"}`} />
         <Kpi label="Em aberto" value={money(open)} hint="a receber" />
-        <Kpi label="Vencido" value={money(overdue)} tone={overdue > 0 ? "danger" : undefined} hint={overdue > 0 ? "cobrar cliente" : "em dia"} />
+        <Kpi label="Vencido" value={money(overdue)} tone={overdue > 0 ? "danger" : undefined} hint={overdue > 0 ? `cobrar ${v.customer.toLowerCase()}` : "em dia"} />
       </div>
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
@@ -85,7 +87,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
                   </li>
                 ))}
               </ol>
-            ) : <EmptyState title="Nenhuma interação registrada" description="Registre a primeira conversa com este cliente." className="py-10" />}
+            ) : <EmptyState title="Nenhuma interação registrada" description={`Registre a primeira conversa com este ${v.customer.toLowerCase()}.`} className="py-10" />}
           </Card>
           {orders && (
             <Card>
@@ -113,7 +115,7 @@ export default async function CustomerPage({ params }: { params: Promise<{ id: s
             {c.phone && <p className="flex items-center gap-2"><Phone className="size-4 text-subtle" />{c.phone}</p>}
             {(c.city || c.state) && <p className="flex items-center gap-2"><MapPin className="size-4 text-subtle" />{[c.city, c.state].filter(Boolean).join(" / ")}</p>}
             {c.source && <p className="text-muted">Origem: <span className="text-foreground">{c.source}</span></p>}
-            <p className="text-muted">Cliente desde {date(c.created_at)}</p>
+            <p className="text-muted">{v.customer} desde {date(c.created_at)}</p>
             {c.notes && <p className="whitespace-pre-line border-t border-border pt-3 text-muted">{c.notes}</p>}
           </CardBody>
         </Card>

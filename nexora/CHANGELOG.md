@@ -1,5 +1,9 @@
 # CHANGELOG — NEXORA
 
+## [0.2.3] — 2026-11-30
+### Alterado
+- Vocabulário do nicho no sistema todo: dentistas e outros nichos de saúde veem **Pacientes** (alunos, tutores… nos outros) no menu, na lista, no cadastro, nas colunas e campos "Cliente" de todos os cadastros e na ficha. `localizeCustomer()` em `src/lib/niches.ts`; `niche` passou a vir no contexto da empresa.
+
 ## [0.2.2] — 2026-11-30 — Correções da varredura completa
 ### Corrigido
 - **Agenda e ordens de serviço quebravam** ("Algo deu errado") ao enviar o formulário com data vazia ou inválida (RangeError ao reexibir o campo).
