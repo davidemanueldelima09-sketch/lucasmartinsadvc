@@ -22,7 +22,8 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## ⏳ Aguardando David
 - [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md
 - [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade
-- [ ] Conta bancária no Asaas (em análise) — necessária para sacar e para o PIX dos parceiros
+- [ ] Conta bancária no Asaas (ainda PENDING em 30/11) — necessária para sacar e para o PIX dos parceiros
+- [ ] 4 cobranças vencidas no Asaas (R$ 50,00, Duex Store, pedidos #DX-1008/1009/1010 de out/2026): cancelar ou cobrar — Financeiro (empresa/financeiro/2026-11-30.md)
 - [ ] Comprar o domínio (ex.: nexora.com.br) — Engenharia configura depois
 - [ ] Ativar respostas automáticas do direct no Meta Business Suite (textos prontos na conversa)
 - [ ] Provedor de e-mail (ex.: Resend) para e-mails automáticos de boas-vindas/convites
