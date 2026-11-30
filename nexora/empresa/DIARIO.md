@@ -4,3 +4,4 @@ Uma linha por execução: `AAAA-MM-DD HH:MM · Agente · o que fez (ou "descanso
 
 - 2026-11-29 19:50 · Fundação · empresa criada: 7 agentes, quadro e regras.
 - 2026-11-29 19:55 · Fundação · contratados Conteúdo e SEO, Design e Experiência, Jurídico e Conformidade (10 agentes no total).
+- 2026-11-29 22:15 · Sucesso do Cliente · nenhum cliente precisando de contato (0 pedidos novos, 0 onboardings parados, 0 testes acabando em 48h, 0 pagamentos pendentes); feitos os modelos de mensagem em empresa/clientes/modelos.md.

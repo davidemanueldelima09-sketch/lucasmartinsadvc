@@ -20,7 +20,6 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] (P1) Lista de 30 escritórios de contabilidade (dados públicos) com mensagem de parceria pronta e link wa.me — Vendas
 
 ## 📋 A fazer — Sucesso do Cliente
-- [ ] (P2) Textos prontos de boas-vindas e de "seu teste acaba amanhã" para o David enviar aos novos cadastros — Sucesso do Cliente
 
 ## ⏳ Aguardando David
 - [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade
@@ -31,6 +30,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade
 
 ## ✅ Feito
+- [x] 29/11 Modelos de mensagem para o David (boas-vindas, onboarding parado, teste acabando, pagamento pendente, contato do site) em empresa/clientes/modelos.md — Sucesso do Cliente
 - [x] 29/11 Programa de indicação e parceiros (aprovação, comissão 20%, PIX automático, mês grátis automático)
 - [x] 29/11 Teste grátis por plano, assinar agora e painel bloqueado sem pagamento
 - [x] 29/11 Nova identidade visual e logo
