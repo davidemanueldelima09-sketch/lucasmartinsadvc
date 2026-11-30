@@ -24,7 +24,8 @@ registra "nada a fazer" em uma linha no diário e encerra, sem gastar mais.
 4. Nunca inventar dados, nunca colocar segredos no repositório, nunca simular cobrança, nunca enviar mensagens em massa ou não solicitadas.
 5. Marketing e vendas só afirmam o que o sistema realmente faz.
 6. Cada execução termina com 1 linha no diário (`empresa/DIARIO.md`): data, agente, o que fez (ou "descansou").
-7. **Sede dos agentes (superadmin → "Sede dos agentes")**: ao começar e ao terminar, gravar o próprio status no banco de produção (única escrita permitida além das tarefas da sua área), via `POST https://api.supabase.com/v1/projects/fivkekfnztaaexhvorgj/database/query` com `{"query": "..."}`:
-   - Começo: `update public.agent_status set estado='trabalhando', tarefa='<o que vai fazer, até 300 caracteres>', atualizado_em=now() where id='<id>';`
-   - Fim: `update public.agent_status set estado='descansando', tarefa=null, ultimo='<o que fez>', atualizado_em=now() where id='<id>'; insert into public.agent_log (agent_id, texto) values ('<id>', '<o que fez>');`
-   - Ids: ceo, mkt, eng, qa, cs, sales, fin, seo, ux, legal. Escapar aspas simples dobrando-as (''). Nunca gravar dados pessoais de clientes nesses textos.
+7. **Sede e histórico dos agentes** (superadmin → "Sede dos agentes" e "Histórico completo"). Todo agente registra o turno com o script `nexora/scripts/agente.mjs` (é a única escrita permitida no banco de produção além das tarefas da sua área):
+   - **Ao começar**, logo depois do `git pull`: `node nexora/scripts/agente.mjs inicio <id> "<o que vai fazer>"`
+   - **Durante**, para o que não é arquivo do repositório: `node nexora/scripts/agente.mjs evento <id> <tipo> "<texto>"` — tipos: `banco` (mudança no banco), `publicou` (deploy), `excluiu`/`adicionou`/`editou` (algo fora do git, ex.: post agendado, registro apagado), `erro`, `nota`.
+   - **Ao terminar**, depois do commit e do push: `node nexora/scripts/agente.mjs fim <id> "<o que fez>"` — registra sozinho cada commit do turno com os arquivos adicionados, editados, excluídos e renomeados, e põe o agente para descansar na sede.
+   - Ids: ceo, mkt, eng, qa, cs, sales, fin, seo, ux, legal. Nunca escrever dados pessoais de clientes, senhas ou chaves nesses textos.

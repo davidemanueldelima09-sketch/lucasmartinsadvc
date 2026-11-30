@@ -1,5 +1,11 @@
 # CHANGELOG — NEXORA
 
+## [0.2.1] — 2026-11-30
+### Adicionado
+- **Histórico dos agentes** (`/admin/agentes/historico`): linha do tempo por dia com início do turno, ida para descanso, commits com arquivos adicionados/editados/excluídos/renomeados, mudanças no banco, publicações e erros; filtro por agente; resumo dos últimos 7 dias.
+- `scripts/agente.mjs` (`inicio` / `evento` / `fim`): os agentes registram o turno; no `fim` os commits do turno viram eventos com a lista de arquivos.
+- Migration `20261130000003_agent_log_detalhado.sql` (colunas `tipo`, `ref`, `detalhes`; funções `agent_inicio`/`agent_fim` só para o serviço). Teste de banco `008_agent_log.sql`.
+
 ## [0.2.0] — 2026-11-30
 ### Adicionado
 - **Nichos de negócio** (`src/lib/niches.ts`): 25 nichos (dentistas, pediatras, clínicas, psicólogos, fisioterapia, estética, veterinários, salões, barbearias, restaurantes, lanchonetes, padarias, mercados, lojas, materiais de construção, distribuidoras, serviços, agências, academias, oficinas, indústrias, construtoras, escolas, eventos, transportadoras).

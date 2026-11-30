@@ -25,14 +25,14 @@ export type Database = {
           Tables: {
             "agent_log": {
                   Row: {
-                    "agent_id": string,"created_at": string,"id": number,"texto": string
+                    "agent_id": string,"created_at": string,"detalhes": Json | null,"id": number,"ref": string | null,"texto": string,"tipo": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "agent_id": string,"created_at"?: string,"id"?: never,"texto": string
+                    "agent_id": string,"created_at"?: string,"detalhes"?: Json | null,"id"?: never,"ref"?: string | null,"texto": string,"tipo"?: string
                   }
                   Update: {
-                    "agent_id"?: string,"created_at"?: string,"id"?: never,"texto"?: string
+                    "agent_id"?: string,"created_at"?: string,"detalhes"?: Json | null,"id"?: never,"ref"?: string | null,"texto"?: string,"tipo"?: string
                   }
                   Relationships: [
                     {
@@ -1805,6 +1805,12 @@ isOneToOne: false
                            },
 "accept_invitation":
 { Args: { "p_token": string }; Returns: string
+                           },
+"agent_fim":
+{ Args: { "p_agent": string,"p_detalhes"?: Json,"p_resumo": string }; Returns: number
+                           },
+"agent_inicio":
+{ Args: { "p_agent": string,"p_commit"?: string,"p_tarefa": string }; Returns: number
                            },
 "apply_inventory_count":
 { Args: { "p_count": string,"p_org": string }; Returns: number

@@ -35,6 +35,25 @@ test("superadmin vê a sede dos agentes em 3D com o status real", async ({ page 
   await expect(page.getByText("1 trabalhando · 9 descansando")).toBeVisible();
   await page.waitForTimeout(3500);
   await page.screenshot({ path: "test-results/sede-admin.png" });
+
+  // Histórico: início, commit com arquivos e fim
+  const t0 = Date.now();
+  await db.from("agent_log").insert([
+    { agent_id: "eng", tipo: "inicio", texto: "Implementando a página de nichos", ref: "abc1234", created_at: new Date(t0 - 60 * 60e3).toISOString() },
+    { agent_id: "eng", tipo: "commit", texto: "Nichos no cadastro", ref: "0123456789abcdef", created_at: new Date(t0 - 30 * 60e3).toISOString(),
+      detalhes: { adicionados: ["src/lib/niches.ts"], editados: ["src/app/app/page.tsx", "src/app/onboarding/page.tsx"], excluidos: ["src/old.ts"], renomeados: [] } },
+    { agent_id: "eng", tipo: "fim", texto: "Nichos prontos e testados", created_at: new Date(t0 - 5 * 60e3).toISOString(),
+      detalhes: { commits: 1, adicionados: 1, editados: 2, excluidos: 1, renomeados: 0 } },
+  ]);
+  await page.getByRole("link", { name: "Histórico completo" }).click();
+  await expect(page.getByRole("heading", { name: "Histórico dos agentes" })).toBeVisible();
+  await expect(page.getByText("Começou a trabalhar").first()).toBeVisible();
+  await expect(page.getByText("Foi descansar").first()).toBeVisible();
+  await page.getByText(/adicionou 1 · editou 2 · excluiu 1/).first().click();
+  await expect(page.getByText("src/lib/niches.ts").first()).toBeVisible();
+  await page.screenshot({ path: "test-results/historico-agentes.png", fullPage: true });
+  await page.getByRole("link", { name: /Engenharia/ }).first().click();
+  await expect(page).toHaveURL(/agente=eng/);
   await db.from("agent_status").update({ estado: "descansando", tarefa: null }).eq("id", "eng");
 });
 
