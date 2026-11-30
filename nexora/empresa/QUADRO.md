@@ -12,7 +12,6 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Marketing
 - [ ] (P1) Primeiro post do feed sai hoje 30/11 10:00; Reel interativo publicado 29/11 19:50 (https://www.instagram.com/reel/DgV8T-Bhtj-/) — na segunda (agente semanal) contar comentários 1/2/3 — Marketing
 - [ ] (P1) Depois do Reel interativo de 29/11: contar os comentários 1/2/3 e fazer o post especial sobre a dor mais votada — Marketing
-- [ ] (P2) Carrossel "5 erros que travam a pequena empresa" (formato que mais gera salvamentos) — Marketing
 
 ## 📋 A fazer — Vendas
 - [ ] (P1) Completar contatos verificados das 16 empresas sem contato em docs/comercial/prospeccao-nexora.xlsx — Vendas
@@ -30,6 +29,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade
 
 ## ✅ Feito
+- [x] 30/11 Carrossel "5 erros que travam a pequena empresa", agendado para 06/12 10:00 — Marketing
 - [x] 30/11 Nichos publicados: migration `20261130000001_organization_niche.sql` aplicada em produção (29/11) e deploy na Vercel do branch claude/exciting-einstein-n62o9a, levando junto o plano pré-selecionado no cadastro — David + Engenharia
 - [x] 30/11 BUG corrigido: `npm test` num clone limpo (sem `.env.local`) agora pula os testes de partner-payouts em vez de quebrar — Engenharia
 - [x] 30/11 Plano escolhido no site (/cadastro?plano=&ciclo=) já vem selecionado em "Como você quer começar?", inclusive pelo link de confirmação do e-mail — Engenharia

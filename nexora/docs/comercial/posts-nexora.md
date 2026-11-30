@@ -39,3 +39,6 @@ Regenerar as artes: `node scripts/social-posts.mjs`. Só use afirmações que o 
 Reels (sábados 10:00): reel-01 05/12 · reel-02 12/12 · reel-03 19/12 · reel-04 26/12 (cortes do vídeo explicativo, sem áudio).
 Stories: diários às 19:00 de 29/11 a 31/12 (story do post do dia; destaques nos fins de semana).
 Agente semanal: toda segunda 08:23 (America/Fortaleza) mantém 14 dias agendados à frente.
+
+## Carrossel (06/12, domingo 10:00)
+"5 erros que travam a pequena empresa" — public/social/carrossel/erros/01..07.png (scripts/social-carousel.mjs). Pede para salvar.
