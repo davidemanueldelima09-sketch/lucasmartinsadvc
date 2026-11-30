@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## [0.2.4] — 2026-11-30
+- Cadastro: o plano escolhido no site (`/cadastro?plano=&ciclo=`) chega pré-selecionado no passo "Como você quer começar?" (selo "Plano que você escolheu", ciclo certo, botões em destaque só nele), também pelo link de confirmação do e-mail (`/onboarding/plano?plano=&ciclo=&assinar=`).
+
 ## [0.2.3] — 2026-11-30
 ### Alterado
 - Vocabulário do nicho no sistema todo: dentistas e outros nichos de saúde veem **Pacientes** (alunos, tutores… nos outros) no menu, na lista, no cadastro, nas colunas e campos "Cliente" de todos os cadastros e na ficha. `localizeCustomer()` em `src/lib/niches.ts`; `niche` passou a vir no contexto da empresa.

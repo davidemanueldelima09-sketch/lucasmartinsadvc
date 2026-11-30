@@ -22,6 +22,21 @@ export function readPlanIntentCookie(raw: string | undefined): PlanIntent | null
   return parsePlanIntent(plan, cycle);
 }
 
+/**
+ * Leva a escolha do site pela URL (ex.: no link de confirmação do e-mail), para funcionar
+ * mesmo quando o cookie se perde (link aberto em outro navegador/aparelho).
+ */
+export function planIntentQuery(intent: PlanIntent | null, buyNow = false): string {
+  const qs = new URLSearchParams();
+  if (intent) {
+    qs.set("plano", intent.plan);
+    qs.set("ciclo", intent.cycle === "yearly" ? "anual" : "mensal");
+  }
+  if (buyNow) qs.set("assinar", "1");
+  const out = qs.toString();
+  return out ? `?${out}` : "";
+}
+
 /** Marca que o visitante clicou em "Assinar agora": após o onboarding, abre a tela de pagamento. */
 export const BUY_NOW_COOKIE = "nx_buy_now";
 

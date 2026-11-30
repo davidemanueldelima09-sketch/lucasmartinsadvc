@@ -25,12 +25,21 @@ export function PlanStart({ plans, trialAvailable, preferred, defaultCycle, buyN
       <div className="mt-5 grid gap-4 md:grid-cols-3">
         {plans.map((p) => {
           const price = cycle === "yearly" ? p.price_yearly / 12 : p.price_monthly;
-          const focus = preferred ? preferred === p.code : p.highlight;
+          const chosen = preferred === p.code;
+          const focus = preferred ? chosen : p.highlight;
+          // Com plano escolhido no site, só ele recebe os botões em destaque.
+          const dimmed = Boolean(preferred) && !chosen;
           return (
-            <form key={p.code} action={choosePlan}
-              className={cn("flex flex-col rounded-2xl border bg-background p-6", focus ? "border-primary ring-[3px] ring-primary/15" : "border-border")}>
+            <form key={p.code} action={choosePlan} aria-label={`Plano ${p.name}`} aria-current={chosen ? "true" : undefined}
+              data-testid={chosen ? "preferred-plan" : undefined}
+              className={cn("flex flex-col rounded-2xl border bg-background p-6", focus ? "border-primary ring-[3px] ring-primary/15" : "border-border", chosen && "max-md:order-first")}>
               <input type="hidden" name="plan" value={p.code} />
               <input type="hidden" name="cycle" value={cycle} />
+              {chosen && (
+                <p className="mb-2 inline-flex w-fit items-center gap-1.5 rounded-full bg-primary-soft px-2.5 py-0.5 text-[11.5px] font-medium text-primary-ink">
+                  <Check className="size-3" /> Plano que você escolheu
+                </p>
+              )}
               <p className="text-[17px] font-semibold">{p.name}</p>
               <p className="mt-1 min-h-10 text-[13px] text-muted">{p.description}</p>
               <p className="mt-4"><span className="text-[30px] font-bold tracking-[-0.03em]">{money(price)}</span><span className="text-[13px] text-muted">/mês</span></p>
@@ -39,11 +48,11 @@ export function PlanStart({ plans, trialAvailable, preferred, defaultCycle, buyN
                 {p.features.slice(0, 6).map((f) => <li key={f} className="flex gap-2"><Check className="mt-0.5 size-3.5 shrink-0 text-primary" />{f}</li>)}
               </ul>
               <div className="mt-6 space-y-2">
-                <Button type="submit" name="mode" value="subscribe" className="w-full" variant={buyNow || !trialAvailable ? "primary" : "outline"}>
+                <Button type="submit" name="mode" value="subscribe" className="w-full" variant={(buyNow || !trialAvailable) && !dimmed ? "primary" : "outline"}>
                   <CreditCard /> Assinar {p.name}
                 </Button>
                 {trialAvailable && p.trial_days > 0 && (
-                  <Button type="submit" name="mode" value="trial" className="w-full" variant={buyNow ? "ghost" : "primary"}>
+                  <Button type="submit" name="mode" value="trial" className="w-full" variant={buyNow ? "ghost" : dimmed ? "outline" : "primary"}>
                     <Sparkles /> Testar grátis por {p.trial_days} {p.trial_days === 1 ? "dia" : "dias"}
                   </Button>
                 )}
