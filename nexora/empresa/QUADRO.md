@@ -6,10 +6,11 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 🔥 Em andamento
 
 ## 📋 A fazer — Engenharia
-- [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Engenharia + Marketing
+- [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Conteúdo e SEO (quarta)
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
 ## 📋 A fazer — Marketing
+- [ ] (P1) Primeiro post do feed sai hoje 30/11 10:00; Reel interativo publicado 29/11 19:50 (https://www.instagram.com/reel/DgV8T-Bhtj-/) — na segunda (agente semanal) contar comentários 1/2/3 — Marketing
 - [ ] (P1) Depois do Reel interativo de 29/11: contar os comentários 1/2/3 e fazer o post especial sobre a dor mais votada — Marketing
 - [ ] (P2) Carrossel "5 erros que travam a pequena empresa" (formato que mais gera salvamentos) — Marketing
 
@@ -20,6 +21,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md
 - [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade
 - [ ] Conta bancária no Asaas (em análise) — necessária para sacar e para o PIX dos parceiros
 - [ ] Comprar o domínio (ex.: nexora.com.br) — Engenharia configura depois
