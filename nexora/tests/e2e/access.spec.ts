@@ -9,7 +9,7 @@ test("assinar agora: sem pagamento confirmado o painel não abre", async ({ page
   await page.getByRole("button", { name: "Assinar Pro" }).click();
   await page.waitForURL(/\/onboarding(\?|$)/);
   await page.fill("#name", uniq("Assina "));
-  await page.getByRole("radio", { name: /Comércio e varejo/ }).click();
+  await page.getByRole("radio", { name: "Mercados e mercearias" }).click();
   const terms = page.getByRole("checkbox", { name: /Li e aceito/ });
   if (await terms.isVisible()) await terms.check();
   await page.getByRole("button", { name: "Continuar" }).click();
@@ -18,6 +18,8 @@ test("assinar agora: sem pagamento confirmado o painel não abre", async ({ page
   await page.getByRole("button", { name: "Continuar" }).click();
   await page.waitForURL("**/onboarding/pagamento");
   await expect(page.getByRole("heading", { name: "Falta só o pagamento" })).toBeVisible();
+  // Na compra, a explicação do painel do nicho escolhido aparece
+  await expect(page.getByRole("heading", { name: /Como vai funcionar o painel do seu mercado/ })).toBeVisible();
 
   // Tentar entrar direto no painel e nos módulos volta para o pagamento
   for (const path of ["/app", "/app/crm/clientes", "/onboarding/modulos"]) {

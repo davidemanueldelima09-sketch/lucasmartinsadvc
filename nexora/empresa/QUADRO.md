@@ -7,7 +7,6 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 
 ## 📋 A fazer — Engenharia
 - [ ] (P1) /cadastro?plano=&ciclo= deve pré-selecionar o plano escolhido no passo "Como você quer começar?" — Engenharia
-- [ ] (P2) Páginas de segmento para SEO (/segmentos/comercio, /servicos, /industria…) com o que o NEXORA faz para cada um — Engenharia
 - [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Engenharia + Marketing
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
@@ -22,6 +21,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] Publicar os nichos: aplicar a migration `20261130000001_organization_niche.sql` em produção e fazer o deploy (código pronto e testado no branch)
 - [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade
 - [ ] Conta bancária no Asaas (em análise) — necessária para sacar e para o PIX dos parceiros
 - [ ] Comprar o domínio (ex.: nexora.com.br) — Engenharia configura depois
@@ -31,6 +31,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 
 ## ✅ Feito
 - [x] 29/11 Modelos de mensagem para o David (boas-vindas, onboarding parado, teste acabando, pagamento pendente, contato do site) em empresa/clientes/modelos.md — Sucesso do Cliente
+- [x] 30/11 Nichos: cadastro por nicho, painel adaptado, explicação do painel na compra e 25 páginas /segmentos/<nicho> — Engenharia
 - [x] 29/11 Textos prontos de boas-vindas, "seu teste acaba amanhã", onboarding parado, pagamento pendente e resposta de contato (empresa/clientes/modelos.md) — Sucesso do Cliente
 - [x] 29/11 Programa de indicação e parceiros (aprovação, comissão 20%, PIX automático, mês grátis automático)
 - [x] 29/11 Teste grátis por plano, assinar agora e painel bloqueado sem pagamento

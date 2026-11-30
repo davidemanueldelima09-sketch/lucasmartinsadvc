@@ -12,6 +12,7 @@ import { recordAcceptance } from "@/lib/legal";
 import { isValidSlug } from "@/lib/utils/slug";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { REF_COOKIE, parseRefCode } from "@/lib/referral";
+import { nicheMatchesSegment } from "@/lib/niches";
 
 export type OnboardingState = { error?: string; fields?: Record<string, string> };
 
@@ -19,6 +20,7 @@ const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome da empresa").max(120),
   slug: z.string().trim().toLowerCase().refine(isValidSlug, "Use de 3 a 40 letras minúsculas, números ou hífen"),
   segment: z.string().regex(/^[a-z0-9_]{2,40}$/, "Escolha um segmento"),
+  niche: z.string().regex(/^[a-z0-9-]{2,40}$/).optional().or(z.literal("")),
   document: z
     .string()
     .optional()
@@ -69,6 +71,11 @@ export async function createOrganization(_: OnboardingState, fd: FormData): Prom
     if (error.code === "23505") return { error: "Este endereço já está em uso.", fields: { slug: "Escolha outro endereço" } };
     if (error.code === "23514") return { error: "Este endereço é reservado.", fields: { slug: "Endereço reservado" } };
     return { error: friendlyDbError(error) };
+  }
+  // Nicho (ex.: dentistas): só grava se combinar com o segmento. Falha aqui não impede o cadastro.
+  const niche = parsed.data.niche;
+  if (niche && nicheMatchesSegment(niche, parsed.data.segment)) {
+    await supabase.from("organizations").update({ niche }).eq("id", data as string);
   }
   const jar = await cookies();
   // Indicação: o banco valida tudo (auto-indicação, parceiro aprovado, empresa em avaliação)

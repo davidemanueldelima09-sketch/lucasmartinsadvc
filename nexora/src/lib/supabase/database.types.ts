@@ -963,14 +963,14 @@ isOneToOne: true
                   ]
                 },"organizations": {
                   Row: {
-                    "created_at": string,"created_by": string | null,"document": string | null,"email": string | null,"id": string,"legal_name": string | null,"logo_url": string | null,"name": string,"onboarding_completed_at": string | null,"phone": string | null,"segment_id": string | null,"slug": string,"status": string,"updated_at": string
+                    "created_at": string,"created_by": string | null,"document": string | null,"email": string | null,"id": string,"legal_name": string | null,"logo_url": string | null,"name": string,"niche": string | null,"onboarding_completed_at": string | null,"phone": string | null,"segment_id": string | null,"slug": string,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"created_by"?: string | null,"document"?: string | null,"email"?: string | null,"id"?: string,"legal_name"?: string | null,"logo_url"?: string | null,"name": string,"onboarding_completed_at"?: string | null,"phone"?: string | null,"segment_id"?: string | null,"slug": string,"status"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"document"?: string | null,"email"?: string | null,"id"?: string,"legal_name"?: string | null,"logo_url"?: string | null,"name": string,"niche"?: string | null,"onboarding_completed_at"?: string | null,"phone"?: string | null,"segment_id"?: string | null,"slug": string,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "created_at"?: string,"created_by"?: string | null,"document"?: string | null,"email"?: string | null,"id"?: string,"legal_name"?: string | null,"logo_url"?: string | null,"name"?: string,"onboarding_completed_at"?: string | null,"phone"?: string | null,"segment_id"?: string | null,"slug"?: string,"status"?: string,"updated_at"?: string
+                    "created_at"?: string,"created_by"?: string | null,"document"?: string | null,"email"?: string | null,"id"?: string,"legal_name"?: string | null,"logo_url"?: string | null,"name"?: string,"niche"?: string | null,"onboarding_completed_at"?: string | null,"phone"?: string | null,"segment_id"?: string | null,"slug"?: string,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {

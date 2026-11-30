@@ -1,3 +1,4 @@
+import { NICHES, NICHE_GROUPS } from "@/lib/niches";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { START_COOKIE, readStartCookie } from "@/lib/plan-intent";
@@ -24,7 +25,7 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
       <Steps current={2} subscribe={start === "subscribe"} />
       <h1 className="mt-8 text-[28px] font-semibold tracking-[-0.03em]">Vamos montar o NEXORA da sua empresa</h1>
       <p className="mt-2 max-w-xl text-[15px] text-muted">Com base no seu segmento, recomendamos os módulos certos. Você revisa tudo antes de ativar.</p>
-      <CompanyForm segments={segments ?? []} needsTerms={!accepted} documentRequired={start === "subscribe"} />
+      <CompanyForm segments={segments ?? []} niches={NICHES.map(({ slug, name, group, segment, icon }) => ({ slug, name, group, segment, icon }))} groups={NICHE_GROUPS} needsTerms={!accepted} documentRequired={start === "subscribe"} />
     </>
   );
 }

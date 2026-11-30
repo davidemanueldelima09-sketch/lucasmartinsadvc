@@ -1,5 +1,16 @@
 # CHANGELOG — NEXORA
 
+## [0.2.0] — 2026-11-30
+### Adicionado
+- **Nichos de negócio** (`src/lib/niches.ts`): 25 nichos (dentistas, pediatras, clínicas, psicólogos, fisioterapia, estética, veterinários, salões, barbearias, restaurantes, lanchonetes, padarias, mercados, lojas, materiais de construção, distribuidoras, serviços, agências, academias, oficinas, indústrias, construtoras, escolas, eventos, transportadoras).
+- Cadastro: "Qual é o seu negócio?" escolhe o nicho (o segmento vem junto); "Meu negócio não está na lista" mantém a escolha por segmento.
+- Painel por nicho: selo "Painel para …", atalhos do nicho, primeiros passos, vocabulário (Pacientes, Alunos, Tutores, Fretes…) e "Próximos na agenda" para nichos com agenda.
+- Na compra (pagamento, assinatura) e na escolha de módulos: "Como vai funcionar o painel do seu …" (`NichePanelPreview`).
+- Módulos usados pelos atalhos do nicho entram como essenciais no onboarding.
+- Site: `/segmentos/<nicho>` (25 páginas estáticas) e lista de nichos em `/segmentos`.
+- Migration `20261130000001_organization_niche.sql` (coluna `organizations.niche`, formato validado; RLS existente).
+- Testes: unitário `niches.test.ts`, banco `006_niche.sql`, E2E `niches.spec.ts`; `access.spec.ts` e `helpers.ts` atualizados ao novo cadastro.
+
 ## [0.1.0] — 2026-11-28
 ### Adicionado
 - Banco multi-tenant (7 migrations): RLS em todas as tabelas, RBAC por papel, FKs compostas, auditoria, RPCs transacionais, dados de referência (planos Start/Pro/Business, 23 módulos, 11 segmentos, recomendações).

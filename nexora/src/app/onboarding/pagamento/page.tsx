@@ -9,6 +9,8 @@ import { PLAN_INTENT_COOKIE, readPlanIntentCookie } from "@/lib/plan-intent";
 import { PlanPicker } from "@/app/app/configuracoes/assinatura/plan-picker";
 import { money } from "@/lib/utils/format";
 import { Steps } from "../page";
+import { getOrgNiche } from "@/lib/org-niche";
+import { NichePanelPreview } from "@/components/app/niche-panel-preview";
 
 export const metadata = { title: "Pagamento" };
 
@@ -25,6 +27,7 @@ export default async function PaymentStep() {
     supabase.from("payment_transactions").select("value, invoice_url, status").eq("organization_id", ctx.org.id).in("status", ["pending", "overdue"]).order("created_at", { ascending: false }).limit(1).maybeSingle(),
   ]);
   const canPay = ctx.permissions.has("billing.manage");
+  const niche = await getOrgNiche(ctx.org.id);
 
   return (
     <>
@@ -44,6 +47,8 @@ export default async function PaymentStep() {
         <Link href="/onboarding/pagamento" className="inline-flex items-center gap-1.5 font-medium text-primary-ink"><RefreshCw className="size-3.5" /> Já paguei — verificar</Link>
         <Link href="/app/configuracoes/privacidade" className="text-muted hover:text-foreground">Desistir e excluir a empresa</Link>
       </div>
+
+      {niche && <NichePanelPreview niche={niche} className="mt-8" />}
 
       <div className="mt-8">
         {canPay ? (

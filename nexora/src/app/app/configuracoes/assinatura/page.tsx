@@ -12,6 +12,8 @@ import { cancelSubscription, withdrawSubscription } from "@/lib/actions/billing"
 import { withdrawalEligibility } from "@/lib/billing/withdrawal";
 import { date, money } from "@/lib/utils/format";
 import { PlanPicker } from "./plan-picker";
+import { getOrgNiche } from "@/lib/org-niche";
+import { NichePanelPreview } from "@/components/app/niche-panel-preview";
 import { cookies } from "next/headers";
 import { PLAN_INTENT_COOKIE, readPlanIntentCookie } from "@/lib/plan-intent";
 
@@ -48,6 +50,7 @@ export default async function BillingPage() {
   const configured = isAsaasConfigured();
   const [statusLabel, statusTone] = sub ? SUB_STATUS[sub.status] ?? [sub.status, "neutral"] : ["Sem plano", "neutral" as BadgeTone];
   const paid = Boolean(sub?.asaas_subscription_id && (sub.status === "active" || sub.status === "past_due"));
+  const niche = paid ? undefined : await getOrgNiche(ctx.org.id);
   const live = sub && ["trialing", "pending", "active", "past_due"].includes(sub.status);
   const pendingTx = txs?.find((t) => t.status === "pending" || t.status === "overdue");
   const withdrawal = canManage ? await withdrawalEligibility(ctx.org.id) : null;
@@ -131,6 +134,8 @@ export default async function BillingPage() {
           </CardBody>
         </Card>
       </div>
+
+      {niche && canManage && <NichePanelPreview niche={niche} />}
 
       {canManage && (
         <PlanPicker

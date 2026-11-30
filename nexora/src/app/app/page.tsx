@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowRight, Boxes, CircleDollarSign, ListChecks, ShoppingBag, Sparkles } from "lucide-react";
+import { AlertTriangle, ArrowRight, Boxes, CalendarClock, CircleDollarSign, ListChecks, ShoppingBag, Zap } from "lucide-react";
 import { requireOrg } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -10,6 +10,8 @@ import { Kpi } from "@/components/app/kpi";
 import { CashflowChart } from "@/components/charts/cashflow-chart";
 import { STATUS } from "@/lib/resources/registry";
 import { date, daysSince, delta, docNumber, money } from "@/lib/utils/format";
+import { getNiche, vocabFor } from "@/lib/niches";
+import { Icon } from "@/components/app/icon";
 
 export const metadata = { title: "Painel" };
 
@@ -26,8 +28,13 @@ export default async function Dashboard() {
   const can = (p: string) => ctx.permissions.has(p);
   const has = (m: string) => ctx.modules.has(m);
   const today = new Date().toISOString().slice(0, 10);
+  // Nicho em consulta separada: se a coluna ainda não existir, o painel segue no modo genérico.
+  const { data: nicheRow } = await supabase.from("organizations").select("niche").eq("id", ctx.org.id).maybeSingle();
+  const niche = getNiche((nicheRow as { niche?: string | null } | null)?.niche);
+  const vocab = vocabFor(niche?.slug);
+  const showAgenda = !!niche?.focus.includes("agenda") && has("services") && can("services.read");
 
-  const [{ data: summaryRaw }, { data: flow }, { data: orders }, { data: overdue }, { data: low }, { data: tasks }] = await Promise.all([
+  const [{ data: summaryRaw }, { data: flow }, { data: orders }, { data: overdue }, { data: low }, { data: tasks }, { data: agenda }] = await Promise.all([
     supabase.rpc("dashboard_summary", { p_org: ctx.org.id }),
     can("finance.read") ? supabase.rpc("monthly_cashflow", { p_org: ctx.org.id, p_months: 12 }) : Promise.resolve({ data: null }),
     can("sales.read") && has("sales")
@@ -42,6 +49,9 @@ export default async function Dashboard() {
     can("tasks.read") && has("tasks")
       ? supabase.from("tasks").select("id, title, due_on, priority").eq("organization_id", ctx.org.id).in("status", ["todo", "doing"]).order("due_on", { nullsFirst: false }).limit(5)
       : Promise.resolve({ data: null }),
+    showAgenda
+      ? supabase.from("appointments").select("id, starts_at, status, customers(name), services(name), employees(name)").eq("organization_id", ctx.org.id).gte("starts_at", new Date().toISOString()).neq("status", "canceled").order("starts_at").limit(6)
+      : Promise.resolve({ data: null }),
   ]);
   const s = (summaryRaw ?? {}) as Summary;
   const firstName = ctx.profile.full_name.split(" ")[0];
@@ -53,10 +63,23 @@ export default async function Dashboard() {
         <div>
           <p className="text-[13px] text-muted">{new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long", timeZone: "America/Sao_Paulo" })}</p>
           <h1 className="mt-0.5 text-[24px] font-semibold tracking-[-0.03em]">{greeting()}{firstName ? `, ${firstName}` : ""}</h1>
+          {niche && (
+            <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-[12px] font-medium text-muted">
+              <Icon name={niche.icon} className="size-3.5" /> Painel para {niche.name.toLowerCase()}
+            </p>
+          )}
         </div>
-        <div className="flex gap-2">
-          {has("sales") && can("sales.write") && <Button asChild variant="outline"><Link href="/app/vendas/pedidos/novo"><ShoppingBag /> Novo pedido</Link></Button>}
-          {has("finance") && can("finance.write") && <Button asChild><Link href="/app/financeiro/lancamentos/novo"><CircleDollarSign /> Novo lançamento</Link></Button>}
+        <div className="flex flex-wrap gap-2">
+          {niche ? (
+            niche.actions.filter((a) => has(a.module) && can(a.perm)).map((a, i) => (
+              <Button key={a.href + a.label} asChild variant={i === 0 ? "primary" : "outline"}><Link href={a.href}>{i === 0 ? <Zap /> : null}{a.label}</Link></Button>
+            ))
+          ) : (
+            <>
+              {has("sales") && can("sales.write") && <Button asChild variant="outline"><Link href="/app/vendas/pedidos/novo"><ShoppingBag /> Novo pedido</Link></Button>}
+              {has("finance") && can("finance.write") && <Button asChild><Link href="/app/financeiro/lancamentos/novo"><CircleDollarSign /> Novo lançamento</Link></Button>}
+            </>
+          )}
         </div>
       </div>
 
@@ -64,11 +87,17 @@ export default async function Dashboard() {
         <Card className="overflow-hidden">
           <div className="flex flex-col gap-4 site-sky p-6 sm:flex-row sm:items-center">
             <div className="flex-1">
-              <p className="text-[15px] font-semibold">Seu ambiente está pronto. Comece pelos primeiros cadastros.</p>
-              <p className="mt-1 text-[13px] text-navy/70">Os indicadores do painel aparecem assim que houver vendas e lançamentos.</p>
+              <p className="text-[15px] font-semibold">{niche ? `Seu ${niche.business} está pronto. Comece por aqui:` : "Seu ambiente está pronto. Comece pelos primeiros cadastros."}</p>
+              {niche ? (
+                <ol className="mt-2 list-decimal space-y-1 pl-5 text-[13px] text-navy/80">
+                  {niche.firstSteps.map((step) => <li key={step}>{step}</li>)}
+                </ol>
+              ) : (
+                <p className="mt-1 text-[13px] text-navy/70">Os indicadores do painel aparecem assim que houver vendas e lançamentos.</p>
+              )}
             </div>
             <div className="flex flex-wrap gap-2">
-              {has("crm") && <Button asChild size="sm" variant="primary"><Link href="/app/crm/clientes/novo">Cadastrar cliente</Link></Button>}
+              {has("crm") && <Button asChild size="sm" variant="primary"><Link href="/app/crm/clientes/novo">Cadastrar {vocab.customer.toLowerCase()}</Link></Button>}
               {has("sales") && <Button asChild size="sm" className="bg-white text-navy hover:bg-white/80"><Link href="/app/vendas/produtos/novo">Cadastrar produto</Link></Button>}
               <Button asChild size="sm" className="bg-white text-navy hover:bg-white/80"><Link href="/app/configuracoes/usuarios">Convidar equipe</Link></Button>
             </div>
@@ -88,7 +117,7 @@ export default async function Dashboard() {
           <>
             <Kpi label="Vendas do mês" value={money(s.sales_month)} delta={delta(s.sales_month, s.sales_prev_month)} hint="vs. mês anterior" />
             <Kpi label="Pedidos do mês" value={String(s.orders_month ?? 0)} />
-            <Kpi label="Clientes" value={String(s.customers_total ?? 0)} hint={`+${s.new_customers_month ?? 0} este mês`} />
+            <Kpi label={vocab.customers} value={String(s.customers_total ?? 0)} hint={`+${s.new_customers_month ?? 0} este mês`} />
             <Kpi label="Tarefas abertas" value={String(s.open_tasks ?? 0)} />
           </>
         )}
@@ -113,9 +142,31 @@ export default async function Dashboard() {
         </div>
       </div>
 
+      {showAgenda && (
+        <Card>
+          <CardHeader title="Próximos na agenda" description={vocab.appointments} action={<Button asChild variant="ghost" size="sm"><Link href="/app/servicos/agenda">Abrir agenda <ArrowRight /></Link></Button>} />
+          {agenda?.length ? (
+            <ul className="grid divide-y divide-border border-t border-border sm:grid-cols-2 sm:divide-y-0 lg:grid-cols-3">
+              {agenda.map((a) => (
+                <li key={a.id} className="flex items-center gap-3 px-5 py-3">
+                  <CalendarClock className="size-4 shrink-0 text-primary" />
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13.5px] font-medium">{a.customers?.name ?? vocab.customer}</p>
+                    <p className="truncate text-[12px] text-muted">
+                      {new Date(a.starts_at).toLocaleString("pt-BR", { weekday: "short", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo" })}
+                      {a.services?.name ? ` · ${a.services.name}` : ""}{a.employees?.name ? ` · ${a.employees.name}` : ""}
+                    </p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          ) : <EmptyState icon={<CalendarClock />} title="Agenda livre" description="Os próximos horários marcados aparecem aqui." className="py-8" />}
+        </Card>
+      )}
+
       <div className="grid gap-4 lg:grid-cols-2 xl:grid-cols-3">
         <Card>
-          <CardHeader title="Últimos pedidos" action={<Button asChild variant="ghost" size="sm"><Link href="/app/vendas/pedidos">Ver todos</Link></Button>} />
+          <CardHeader title={`${vocab.orders} recentes`} action={<Button asChild variant="ghost" size="sm"><Link href="/app/vendas/pedidos">Ver todos</Link></Button>} />
           {orders?.length ? (
             <ul className="divide-y divide-border border-t border-border">
               {orders.map((o) => {
@@ -134,11 +185,11 @@ export default async function Dashboard() {
                 );
               })}
             </ul>
-          ) : <EmptyState icon={<ShoppingBag />} title="Nenhum pedido ainda" className="py-10" />}
+          ) : <EmptyState icon={<ShoppingBag />} title={`Nenhum registro em ${vocab.orders.toLowerCase()} ainda`} className="py-10" />}
         </Card>
 
         <Card>
-          <CardHeader title="Recebimentos vencidos" description="Clientes com pagamento em atraso" />
+          <CardHeader title="Recebimentos vencidos" description={`${vocab.customers} com pagamento em atraso`} />
           {overdue?.length ? (
             <ul className="divide-y divide-border border-t border-border">
               {overdue.map((e) => {

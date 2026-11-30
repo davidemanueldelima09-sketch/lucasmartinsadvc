@@ -15,16 +15,22 @@ const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome da empresa"),
   slug: z.string().regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/, "Use letras minúsculas, números e hífen"),
   document: z.string().optional(),
-  segment: z.string().min(2, "Escolha o segmento da empresa"),
+  segment: z.string().min(2, "Escolha o tipo do seu negócio"),
+  niche: z.string().optional(),
 });
+
+export type NicheOption = { slug: string; name: string; group: string; segment: string; icon: string };
 type Values = z.infer<typeof schema>;
 
-export function CompanyForm({ segments, needsTerms, documentRequired }: { segments: { code: string; name: string; description: string; icon: string }[]; needsTerms?: boolean; documentRequired?: boolean }) {
+export function CompanyForm({ segments, niches, groups, needsTerms, documentRequired }: { segments: { code: string; name: string; description: string; icon: string }[]; niches: NicheOption[]; groups: Record<string, string>; needsTerms?: boolean; documentRequired?: boolean }) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(createOrganization, {});
   const [slugTouched, setSlugTouched] = useState(false);
   const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "nexora.app";
-  const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { segment: "" } });
+  const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { segment: "", niche: "" } });
   const segment = useWatch({ control, name: "segment" });
+  const niche = useWatch({ control, name: "niche" });
+  const [other, setOther] = useState(false);
+  const pickNiche = (n: NicheOption) => { setValue("niche", n.slug); setValue("segment", n.segment, { shouldValidate: true }); setOther(false); };
   const [accept, setAccept] = useState(false);
 
   const submit = (v: Values) => {
@@ -59,8 +65,48 @@ export function CompanyForm({ segments, needsTerms, documentRequired }: { segmen
       </section>
 
       <section>
-        <h2 className="text-[15px] font-semibold">Qual é o segmento da empresa?</h2>
-        <p className="mt-1 text-[13px] text-muted">Usamos isso para recomendar módulos. Você pode mudar depois.</p>
+        <h2 className="text-[15px] font-semibold">Qual é o seu negócio?</h2>
+        <p className="mt-1 text-[13px] text-muted">O painel, os atalhos e os nomes das telas se adaptam ao seu tipo de negócio. Você pode mudar depois.</p>
+        <div className="mt-4 space-y-4">
+          {Object.entries(groups).map(([g, label]) => {
+            const items = niches.filter((n) => n.group === g);
+            if (!items.length) return null;
+            return (
+              <div key={g}>
+                <p className="mb-2 text-[12px] font-semibold uppercase tracking-[0.06em] text-muted">{label}</p>
+                <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
+                  {items.map((n) => {
+                    const active = niche === n.slug;
+                    return (
+                      <button
+                        type="button"
+                        key={n.slug}
+                        role="radio"
+                        aria-checked={active}
+                        onClick={() => pickNiche(n)}
+                        className={cn(
+                          "inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-medium transition-all hover:border-border-strong",
+                          active ? "border-primary bg-primary text-white" : "border-border bg-background",
+                        )}
+                      >
+                        <Icon name={n.icon} className="size-4" />
+                        {n.name}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            );
+          })}
+          <button
+            type="button"
+            onClick={() => { setOther(true); setValue("niche", ""); setValue("segment", "", { shouldValidate: false }); }}
+            className={cn("text-[13px] font-medium underline underline-offset-4", other ? "text-primary" : "text-muted hover:text-foreground")}
+          >
+            Meu negócio não está na lista
+          </button>
+        </div>
+        {other && (
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="radiogroup" aria-label="Segmento">
           {segments.map((s) => {
             const active = segment === s.code;
@@ -87,6 +133,7 @@ export function CompanyForm({ segments, needsTerms, documentRequired }: { segmen
             );
           })}
         </div>
+        )}
         {errors.segment && <p className="mt-2 text-xs text-danger">{errors.segment.message}</p>}
       </section>
 

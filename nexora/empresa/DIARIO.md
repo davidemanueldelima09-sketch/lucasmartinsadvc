@@ -8,3 +8,4 @@ Uma linha por execução: `AAAA-MM-DD HH:MM · Agente · o que fez (ou "descanso
 - 2026-11-30 01:16 UTC · Sucesso do Cliente · descansou: nenhum cliente precisando de ajuda
 - 2026-11-29 19:52 · Sucesso do Cliente · nenhum cliente precisando de ajuda; modelos de mensagem prontos (clientes/modelos.md); boas-vindas opcional para Empresa do dico; teste dela ficou com 14 dias (Pro = 3) — anotado para o David.
 - 2026-11-29 19:53 · Sucesso do Cliente · descansou: nenhum cliente precisando de ajuda (nova checagem, sem mudanças).
+- 2026-11-29 21:50 · Engenharia (a pedido do David) · nichos: cadastro por nicho, painel por nicho, explicação na compra e 25 páginas de nicho; testes verdes; aguardando migration + deploy.

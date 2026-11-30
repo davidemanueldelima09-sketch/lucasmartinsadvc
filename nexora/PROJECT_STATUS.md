@@ -1,6 +1,10 @@
 # PROJECT_STATUS — NEXORA
 
-_Última atualização: 2026-11-28_
+_Última atualização: 2026-11-30_
+
+## 30/11 — Nichos (pendente de publicação)
+- Pronto e testado localmente (typecheck, lint, 75 unitários, 6/6 banco, 36/36 E2E): nichos no cadastro, painel por nicho, explicação do painel na compra, páginas `/segmentos/<nicho>`.
+- **Para publicar:** 1) aplicar `supabase/migrations/20261130000001_organization_niche.sql` em produção; 2) deploy. O código tolera a coluna ausente, mas o nicho só é gravado depois da migration.
 
 ## Último estado funcional
 Fluxo verificado no navegador (Playwright) contra Supabase local: cadastro → onboarding (segmento + módulos) → painel → produto → entrada de estoque → cliente → pedido com itens → confirmação (baixa estoque, alerta de reposição, conta a receber) → liquidação → faturamento no painel. Webhook Asaas testado com curl (válido, duplicado, token inválido, payload inválido).
