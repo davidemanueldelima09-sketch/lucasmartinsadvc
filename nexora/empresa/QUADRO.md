@@ -6,7 +6,6 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 🔥 Em andamento
 
 ## 📋 A fazer — Engenharia
-- [ ] (P1) BUG: `npm test` falha num clone limpo (sem `.env.local`): tests/integration/partner-payouts.test.ts:15 chama `createClient(URL, "")` no carregamento e quebra com "supabaseKey is required" em vez de pular como promete o comentário do arquivo. Com `.env.local` apontando para o Supabase local os 84 testes passam. Corrigir para pular sem chave (ex.: `describe.skipIf(!KEY)` e criar o client só se houver KEY) — Engenharia
 - [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Engenharia + Marketing
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
@@ -21,7 +20,6 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
-- [ ] Publicar os nichos: aplicar a migration `20261130000001_organization_niche.sql` em produção e fazer o deploy (código pronto e testado no branch) — o deploy também leva o "plano pré-selecionado no cadastro" (30/11); Engenharia não publicou para não subir nichos sem a migration
 - [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade
 - [ ] Conta bancária no Asaas (em análise) — necessária para sacar e para o PIX dos parceiros
 - [ ] Comprar o domínio (ex.: nexora.com.br) — Engenharia configura depois
@@ -30,6 +28,8 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade
 
 ## ✅ Feito
+- [x] 30/11 Nichos publicados: migration `20261130000001_organization_niche.sql` aplicada em produção (29/11) e deploy na Vercel do branch claude/exciting-einstein-n62o9a, levando junto o plano pré-selecionado no cadastro — David + Engenharia
+- [x] 30/11 BUG corrigido: `npm test` num clone limpo (sem `.env.local`) agora pula os testes de partner-payouts em vez de quebrar — Engenharia
 - [x] 30/11 Plano escolhido no site (/cadastro?plano=&ciclo=) já vem selecionado em "Como você quer começar?", inclusive pelo link de confirmação do e-mail — Engenharia
 - [x] 29/11 Modelos de mensagem para o David (boas-vindas, onboarding parado, teste acabando, pagamento pendente, contato do site) em empresa/clientes/modelos.md — Sucesso do Cliente
 - [x] 30/11 Sede dos agentes em 3D no superadmin, com status real de cada agente — Engenharia

@@ -12,7 +12,8 @@ const envFile = (() => { try { return readFileSync(".env.local", "utf8"); } catc
 const read = (k: string) => envFile.match(new RegExp(`^${k}=(.*)$`, "m"))?.[1]?.trim();
 const URL = read("NEXT_PUBLIC_SUPABASE_URL") ?? "http://127.0.0.1:54321";
 const KEY = read("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-const db: SupabaseClient = createClient(URL, KEY, { auth: { persistSession: false } });
+// Sem chave (clone limpo, sem .env.local) os testes pulam; o placeholder só evita o erro do createClient.
+const db: SupabaseClient = createClient(URL, KEY || "sem-chave-local", { auth: { persistSession: false } });
 
 const transfer = vi.fn();
 const getTransfer = vi.fn(async (id: string) => ({ id, value: 0, status: "PENDING" }));
@@ -40,8 +41,8 @@ async function paidCommission(value: number, daysAgo: number) {
 const commissions = async () => (await db.from("partner_commissions").select("status, amount").eq("partner_user_id", partnerId)).data ?? [];
 
 beforeAll(async () => {
-  up = await fetch(`${URL}/auth/v1/health`).then((r) => r.ok).catch(() => false);
-  if (!up || !KEY) return;
+  up = !!KEY && await fetch(`${URL}/auth/v1/health`).then((r) => r.ok).catch(() => false);
+  if (!up) return;
   const stamp = Date.now().toString(36);
   const { data: u } = await db.auth.admin.createUser({ email: `parceiro-${stamp}@payout.test`, password: "SenhaForte123", email_confirm: true });
   partnerId = u.user!.id;
