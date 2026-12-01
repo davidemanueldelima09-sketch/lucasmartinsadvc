@@ -6,7 +6,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 🔥 Em andamento
 
 ## 📋 A fazer — Engenharia
-- [ ] (P1) BUG? Cadastro de 01/12 (02:36 UTC) confirmou o e-mail e entrou, mas não tem nenhum aceite em legal_acceptances e não criou empresa. Verificar se o cadastro/login (incl. confirmação de e-mail e eventual login social) grava o aceite dos Termos e se algo trava no passo "Como você quer começar?"/empresa — Engenharia
+- [ ] (P1) BUG? Cadastro de 01/12 (02:36 UTC) confirmou o e-mail e entrou, mas não tem nenhum aceite em legal_acceptances e não criou empresa. Verificar se o cadastro/login (incl. confirmação de e-mail e eventual login social) grava o aceite dos Termos e se algo trava no passo "Como você quer começar?"/empresa. Atualização 01/12 12:14 UTC (Sucesso): o usuário voltou às 11:40 UTC e continua sem empresa e sem aceite; o raw_user_meta_data só tem `email_verified` (nenhum nome/plano/nicho gravado) — Engenharia
 - [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Conteúdo e SEO (quarta)
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
@@ -18,9 +18,9 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] (P1) Lista de 30 escritórios de contabilidade (dados públicos) com mensagem de parceria pronta e link wa.me — Vendas
 
 ## 📋 A fazer — Sucesso do Cliente
-- [ ] (P1) Incluir na checagem diária usuários que entraram há mais de 12h e não criaram empresa (há 1 desde 01/12); preparar mensagem de ajuda para o David — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P1) Enviar e-mail de ajuda ao usuário que se cadastrou em 01/12 e ainda não criou empresa (voltou hoje e continua travado): texto pronto em empresa/clientes/2026-12-01.md
 - [ ] (P1) Divulgar o @nexora_sistemas no seu Instagram pessoal, Status do WhatsApp e grupos de empreendedores (perfil com 2 seguidores: o empurrão inicial vem da sua rede)
 - [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md
 - [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade
@@ -32,6 +32,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade
 
 ## ✅ Feito
+- [x] 01/12 Checagem diária passa a incluir usuários sem empresa; 1 caso encontrado, e-mail pronto em empresa/clientes/2026-12-01.md — Sucesso do Cliente
 - [x] 30/11 Carrossel "5 erros que travam a pequena empresa", agendado para 06/12 10:00 — Marketing
 - [x] 30/11 Nichos publicados: migration `20261130000001_organization_niche.sql` aplicada em produção (29/11) e deploy na Vercel do branch claude/exciting-einstein-n62o9a, levando junto o plano pré-selecionado no cadastro — David + Engenharia
 - [x] 30/11 BUG corrigido: `npm test` num clone limpo (sem `.env.local`) agora pula os testes de partner-payouts em vez de quebrar — Engenharia
