@@ -96,6 +96,12 @@ Decisão do dono: teste grátis de 7 dias (Start), 3 (Pro) e 1 (Business), sem c
 A pedido do dono: parceiro aprovado na hora (encerrado pelo superadmin volta para análise manual); mês grátis concedido pelo cron diário 8 dias após a indicada pagar, se ela continuar ativa; repasses PIX aprovados automaticamente pelo webhook de validação de saque do Asaas (`/api/webhooks/asaas-transfer`, token `ASAAS_TRANSFER_VALIDATION_TOKEN`), que aprova só repasses criados pelo sistema, uma vez cada, e recusa todo o resto. Proteções no lugar da aprovação manual: chave PIX nova/trocada só recebe após 7 dias; comissão só após 30 dias; teto de R$ 1.000 por repasse.
 
 
+## ADR — Prospecção com OpenStreetMap (01/12/2026)
+- **Contexto:** o dono quer procurar empresas de todo o Brasil para divulgar o NEXORA.
+- **Decisão:** página no superadmin que consulta a API Overpass (OpenStreetMap) no servidor, sem gravar nada no banco; marcação de "contatado" e mensagem modelo ficam no navegador (localStorage).
+- **Justificativa:** gratuito e sem conta/chave nova (Google Places cobra por busca e exige cartão → precisaria de aprovação); só traz dados que o estabelecimento publicou no mapa; sem migration nem tabela de dados de terceiros (LGPD mais simples).
+- **Consequências:** a cobertura varia por cidade (cidades grandes têm mais telefones). Nada é enviado automaticamente: o superadmin abre cada conversa no WhatsApp. Se um dia quiser mais cobertura, plugar Google Places como segunda fonte (custo → aprovação do dono).
+
 ## ADR — Nichos no código, não no banco (30/11/2026)
 - **Contexto:** o dono quer que o NEXORA sirva cada nicho (dentistas, pediatras, restaurantes, mercados…) e que o painel se adapte.
 - **Decisão:** a lista de nichos, o vocabulário, atalhos e textos ficam em `src/lib/niches.ts`; o banco guarda só `organizations.niche` (slug). Cada nicho aponta para um segmento existente, que continua definindo os módulos recomendados.

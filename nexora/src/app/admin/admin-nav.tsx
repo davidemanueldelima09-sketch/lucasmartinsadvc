@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowLeft, BarChart3, Bot, Building2, CreditCard, FileClock, Handshake, Inbox, Layers, Package, Sparkles, Ticket, Users, Webhook } from "lucide-react";
+import { ArrowLeft, BarChart3, Bot, Building2, CreditCard, FileClock, Handshake, Inbox, Layers, Package, Search, Sparkles, Ticket, Users, Webhook } from "lucide-react";
 import { Logo } from "@/components/brand/logo";
 import { cn } from "@/lib/utils/cn";
 
@@ -15,6 +15,7 @@ const ITEMS = [
   { href: "/admin/planos", label: "Planos", icon: Package },
   { href: "/admin/cupons", label: "Cupons", icon: Ticket },
   { href: "/admin/parceiros", label: "Parceiros e indicações", icon: Handshake },
+  { href: "/admin/prospeccao", label: "Prospecção", icon: Search },
   { href: "/admin/segmentos", label: "Segmentos e módulos", icon: Layers },
   { href: "/admin/contatos", label: "Contatos", icon: Inbox },
   { href: "/admin/webhooks", label: "Webhooks Asaas", icon: Webhook },

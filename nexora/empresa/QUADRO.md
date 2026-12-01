@@ -31,6 +31,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade
 
 ## ✅ Feito
+- [x] 01/12 Prospecção no superadmin (/admin/prospeccao): busca empresas por segmento em qualquer cidade/estado do Brasil (OpenStreetMap), com WhatsApp e mensagem pronta, filtros e CSV — Engenharia (pedido do David)
 - [x] 01/12 Contatos verificados no site oficial: 13 empresas com WhatsApp e mensagem pronta (Bamberg e o número antigo da Barone não se confirmaram; Royale Normande é francesa, fora do perfil; Copeli, Destake e Mariposa sem site oficial) — Vendas
 - [x] 01/12 Aba Contadores: 30 escritórios (todas as regiões), 28 com link wa.me e mensagem de parceria 20%; textos da aba Mensagens corrigidos (sem "14 dias" e sem promessa de importar planilha) — Vendas
 - [x] 01/12 Checagem diária passa a incluir usuários sem empresa; 1 caso encontrado, e-mail pronto em empresa/clientes/2026-12-01.md — Sucesso do Cliente

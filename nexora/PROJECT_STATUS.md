@@ -1,6 +1,9 @@
 # PROJECT_STATUS — NEXORA
 
-_Última atualização: 2026-11-30_
+_Última atualização: 2026-12-01_
+
+## 01/12 — Prospecção no superadmin
+- `/admin/prospeccao`: busca empresas por segmento + estado/cidade no OpenStreetMap, com WhatsApp e mensagem pronta, filtros e CSV. Testado: typecheck, lint, 91 unitários, 8/8 banco, 44/44 E2E (com `OVERPASS_URL` falso; a rede deste ambiente bloqueia o Overpass real, então a primeira busca real é em produção).
 
 ## 30/11 — Nichos (pendente de publicação)
 - Pronto e testado localmente (typecheck, lint, 75 unitários, 6/6 banco, 36/36 E2E): nichos no cadastro, painel por nicho, explicação do painel na compra, páginas `/segmentos/<nicho>`.
