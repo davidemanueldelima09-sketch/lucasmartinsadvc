@@ -91,7 +91,7 @@ export function validateSearch(input: Partial<Record<keyof ProspectSearch, strin
 export function buildOverpassQuery(s: ProspectSearch) {
   const cat = PROSPECT_CATEGORIES.find((c) => c.id === s.category);
   if (!cat) throw new Error("Segmento inválido");
-  const lines = [`[out:json][timeout:60];`, `area["ISO3166-2"="BR-${s.uf}"]->.uf;`];
+  const lines = [`[out:json][timeout:25];`, `area["ISO3166-2"="BR-${s.uf}"]->.uf;`];
   let scope = "uf";
   if (s.city) {
     lines.push(`rel(area.uf)["boundary"="administrative"]["admin_level"="8"]["name"~"^${accentInsensitive(s.city)}$",i];`, `map_to_area->.cidade;`);
@@ -205,6 +205,7 @@ export const OVERPASS_ENDPOINTS = [
   "https://overpass-api.de/api/interpreter",
   "https://overpass.kumi.systems/api/interpreter",
   "https://overpass.private.coffee/api/interpreter",
+  "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
 ];
 
 /** CSV (separador ;, compatível com Excel em pt-BR). */
