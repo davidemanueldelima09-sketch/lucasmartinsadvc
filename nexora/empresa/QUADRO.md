@@ -14,12 +14,11 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] (P1) Reel interativo de 29/11 (https://www.instagram.com/reel/DgV8T-Bhtj-/): contar comentários 1/2/3 e fazer o post sobre a dor mais votada (se houver votos) — Marketing
 
 ## 📋 A fazer — Vendas
-- [ ] (P1) Completar contatos verificados das 16 empresas sem contato em docs/comercial/prospeccao-nexora.xlsx — Vendas
-- [ ] (P1) Lista de 30 escritórios de contabilidade (dados públicos) com mensagem de parceria pronta e link wa.me — Vendas
 
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P2) Enviar, um a um (10–20 por dia), as mensagens prontas de docs/comercial/prospeccao-nexora.xlsx: 13 empresas (aba Empresas, coluna "Link WhatsApp") e 28 escritórios de contabilidade (aba Contadores). Onde a planilha diz "confirmar se é WhatsApp", ver se o link abre antes de mandar
 - [ ] (P1) Enviar e-mail de ajuda ao usuário que se cadastrou em 01/12 e ainda não criou empresa (voltou hoje e continua travado): texto pronto em empresa/clientes/2026-12-01.md
 - [ ] (P1) Divulgar o @nexora_sistemas no seu Instagram pessoal, Status do WhatsApp e grupos de empreendedores (perfil com 2 seguidores: o empurrão inicial vem da sua rede)
 - [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md
@@ -32,6 +31,8 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade
 
 ## ✅ Feito
+- [x] 01/12 Contatos verificados no site oficial: 13 empresas com WhatsApp e mensagem pronta (Bamberg e o número antigo da Barone não se confirmaram; Royale Normande é francesa, fora do perfil; Copeli, Destake e Mariposa sem site oficial) — Vendas
+- [x] 01/12 Aba Contadores: 30 escritórios (todas as regiões), 28 com link wa.me e mensagem de parceria 20%; textos da aba Mensagens corrigidos (sem "14 dias" e sem promessa de importar planilha) — Vendas
 - [x] 01/12 Checagem diária passa a incluir usuários sem empresa; 1 caso encontrado, e-mail pronto em empresa/clientes/2026-12-01.md — Sucesso do Cliente
 - [x] 30/11 Carrossel "5 erros que travam a pequena empresa", agendado para 06/12 10:00 — Marketing
 - [x] 30/11 Nichos publicados: migration `20261130000001_organization_niche.sql` aplicada em produção (29/11) e deploy na Vercel do branch claude/exciting-einstein-n62o9a, levando junto o plano pré-selecionado no cadastro — David + Engenharia
