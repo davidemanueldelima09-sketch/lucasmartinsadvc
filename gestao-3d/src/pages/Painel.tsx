@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { useDB, hoje } from '../store'
-import { estoqueFilamento, intervaloMes, mesesAnteriores, resumoPeriodo, totaisVenda, usoImpressoras, vendaAtiva, STATUS } from '../calc'
+import { estoqueInsumo, situacaoManutencao, estoqueFilamento, intervaloMes, mesesAnteriores, resumoPeriodo, totaisVenda, usoImpressoras, vendaAtiva, STATUS } from '../calc'
 import { atrasada } from './Vendas'
 import { Cabecalho, R$, pct, gramas, mesCurto, mesLongo, dataBR, Vazio } from '../ui'
+import Ajuda from '../Ajuda'
 
 export default function Painel() {
   const { db } = useDB()
@@ -60,6 +61,8 @@ export default function Painel() {
   const temMeta = cfg.metaFaturamento > 0 || cfg.metaLucro > 0
   const mesAtual = mes === hoje().slice(0, 7)
   const fracMes = mesAtual ? Number(hoje().slice(8, 10)) / diasNoMes : 1
+  const manut = db.impressoras.map((i) => ({ i, s: situacaoManutencao(db, i) })).filter((x) => x.s.perto)
+  const insBaixos = db.insumos.filter((i) => estoqueInsumo(db, i) <= i.minimo && i.minimo > 0)
   const baixos = db.filamentos.map((f) => ({ f, g: estoqueFilamento(db, f) })).filter((x) => x.g <= x.f.minimoG)
 
   const semDados = db.vendas.length === 0 && db.despesas.length === 0
@@ -69,6 +72,7 @@ export default function Painel() {
       <Cabecalho titulo="Painel" sub={`Resultado de ${mesLongo(mes)}`}>
         <input type="month" value={mes} onChange={(e) => e.target.value && setMes(e.target.value)} aria-label="Mês" />
       </Cabecalho>
+      <Ajuda pagina="painel" />
 
       {semDados && (
         <div className="aviso-inicio">
@@ -171,6 +175,12 @@ export default function Painel() {
               <li key={v.id} className={'sub' + (atrasada(v) ? ' ruim' : '')}>
                 #{v.numero} {v.cliente || 'Sem nome'} · {STATUS[v.status]}{v.prazo ? ` · entrega ${dataBR(v.prazo).slice(0, 5)}` : ''}
               </li>
+            ))}
+            {manut.map(({ i, s }) => (
+              <li key={i.id}><a href="#producao" className="sem-link"><span className={'etiqueta ' + (s.vencida ? 'ruim' : 'aviso')}>Manutenção</span> {i.nome}: {s.vencida ? 'vencida' : `faltam ${Math.round(s.faltam)} h`}</a></li>
+            ))}
+            {insBaixos.map((i) => (
+              <li key={i.id}><span className="etiqueta ruim">Acabando</span> {i.nome}: {estoqueInsumo(db, i)} {i.unidade}</li>
             ))}
             {baixos.length === 0 ? (
               <li><span className="etiqueta bom">Estoque</span> filamentos acima do mínimo</li>

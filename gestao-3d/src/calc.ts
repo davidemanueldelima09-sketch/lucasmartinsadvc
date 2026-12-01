@@ -1,4 +1,4 @@
-import type { Canal, DB, Despesa, Filamento, Insumo, Material, UsoInsumo, Venda } from './types'
+import type { Canal, DB, Despesa, Filamento, Impressora, Insumo, Material, UsoInsumo, Venda } from './types'
 
 export const CAT_FILAMENTO = 'Compra de filamento'
 export const CAT_INSUMO = 'Compra de insumos (embalagem etc.)'
@@ -104,6 +104,7 @@ export function estoqueFilamento(db: DB, f: Filamento): number {
     if (!vendaAtiva(v)) continue
     for (const i of v.itens) for (const m of i.materiais || []) if (m.filamentoId === f.id) consumo += i.qtd * (m.gramas || 0)
   }
+  for (const x of db.falhas) for (const m of x.materiais) if (m.filamentoId === f.id) consumo += m.gramas || 0
   return f.estoqueInicialG + compras - consumo
 }
 
@@ -117,8 +118,9 @@ export function estoqueInsumo(db: DB, ins: Insumo): number {
   return ins.estoqueInicial + compras - consumo
 }
 
-/** compras de estoque (filamento/insumos) não são despesa do mês: o custo entra peça a peça nas vendas */
-export const despesaOperacional = (d: Despesa) => d.categoria !== CAT_FILAMENTO && d.categoria !== CAT_INSUMO
+/** compras de estoque (filamento/insumos) e manutenção de impressora não são despesa do mês:
+ *  o custo já entra peça a peça nas vendas (preço/kg, insumos e "manutenção R$/h" da impressora) */
+export const despesaOperacional = (d: Despesa) => d.categoria !== CAT_FILAMENTO && d.categoria !== CAT_INSUMO && !d.impressoraId
 
 /** quanto de cada filamento e insumo foi usado nas vendas do período (e quanto foi comprado) */
 export function consumoPeriodo(db: DB, inicio: string, fim: string) {
@@ -255,8 +257,73 @@ export function normalizar(db: Partial<DB> & Record<string, unknown>, base: DB):
     canais: db.canais ?? base.canais,
     vendas: (db.vendas ?? []).map((v) => ({ ...v, prazo: v.prazo ?? '', impostoPct: v.impostoPct ?? 0, itens: v.itens.map(migrarPeca) })),
     despesas: db.despesas ?? [],
-    impressoras: (db.impressoras ?? []).map((i) => Object.assign({ valorPago: 0, dataCompra: '', vidaUtilHoras: 0, manutencaoHora: 0 }, i)),
+    impressoras: (db.impressoras ?? []).map((i) => Object.assign({ valorPago: 0, dataCompra: '', vidaUtilHoras: 0, manutencaoHora: 0, intervaloManutencaoH: 0, horasIniciais: 0 }, i)),
     insumos: db.insumos ?? [],
     investimentos: db.investimentos ?? [],
+    falhas: db.falhas ?? [],
   }
+}
+
+/* ---------- falhas e manutenção ---------- */
+
+export const MOTIVOS_FALHA = ['Descolou da mesa', 'Entupiu o bico', 'Faltou filamento', 'Espaguete / soltou no meio', 'Camadas deslocadas', 'Queda de energia', 'Erro no fatiamento', 'Outro']
+
+/** valor do filamento + energia + máquina perdido numa falha */
+export function custoFalha(db: DB, f: { materiais: Material[]; impressoraId: string; horas: number }) {
+  const c = custoProducao({ ...db, config: { ...db.config, taxaFalhaPct: 0 } }, { ...f, minutosTrabalho: 0, insumos: [], extras: 0 })
+  return c.total
+}
+
+/** taxa de falha real: gramas perdidas ÷ gramas usadas (vendas + falhas) no período */
+export function taxaFalhaReal(db: DB, inicio = '0000-01-01', fim = '9999-12-31') {
+  let usadas = 0, perdidas = 0
+  for (const v of db.vendas) {
+    if (!vendaAtiva(v) || v.data < inicio || v.data > fim) continue
+    for (const i of v.itens) usadas += i.qtd * pesoTotal(i.materiais)
+  }
+  for (const x of db.falhas) {
+    if (x.data < inicio || x.data > fim) continue
+    perdidas += pesoTotal(x.materiais)
+  }
+  const total = usadas + perdidas
+  return { usadas, perdidas, taxa: total > 0 ? perdidas / total : 0 }
+}
+
+/** horas impressas por uma impressora (vendas + falhas + horas iniciais), desde sempre ou a partir de uma data */
+export function horasImpressas(db: DB, imp: Impressora, desde = '') {
+  let h = desde ? 0 : imp.horasIniciais || 0
+  for (const v of db.vendas) {
+    if (!vendaAtiva(v) || (desde && v.data < desde)) continue
+    for (const i of v.itens) if (i.impressoraId === imp.id) h += i.qtd * (i.horas || 0)
+  }
+  for (const x of db.falhas) if (x.impressoraId === imp.id && (!desde || x.data >= desde)) h += x.horas || 0
+  return h
+}
+
+/** situação da manutenção: horas desde a última manutenção registrada (despesa com a impressora) */
+export function situacaoManutencao(db: DB, imp: Impressora) {
+  const ultimas = db.despesas.filter((d) => d.impressoraId === imp.id).sort((a, b) => b.data.localeCompare(a.data))
+  const ultima = ultimas[0]
+  const desde = ultima ? horasImpressas(db, imp, ultima.data) : horasImpressas(db, imp)
+  const intervalo = imp.intervaloManutencaoH || 0
+  return {
+    ultima,
+    historico: ultimas,
+    horasDesde: desde,
+    intervalo,
+    faltam: intervalo ? intervalo - desde : Infinity,
+    vencida: intervalo > 0 && desde >= intervalo,
+    perto: intervalo > 0 && desde >= intervalo * 0.85,
+    total: horasImpressas(db, imp),
+  }
+}
+
+/** horas de impressão ainda na fila (pedidos em produção), por impressora */
+export function filaPorImpressora(db: DB) {
+  const m = new Map<string, number>()
+  for (const v of db.vendas) {
+    if (v.status !== 'producao') continue
+    for (const i of v.itens) m.set(i.impressoraId || '', (m.get(i.impressoraId || '') ?? 0) + i.qtd * (i.horas || 0))
+  }
+  return m
 }

@@ -1,4 +1,6 @@
+import { useRef, useState } from 'react'
 import { useDB } from './store'
+import { lerArquivoFatiador } from './fatiador'
 import { pesoTotal, type ParamCusto } from './calc'
 import { Campo, Num, R$ } from './ui'
 
@@ -8,8 +10,45 @@ export default function CamposPeca({ valor, onChange, compacto }: { valor: Param
   const mats = valor.materiais
   const setIns = (idx: number, c: Partial<ParamCusto['insumos'][number]>) => onChange({ insumos: valor.insumos.map((m, i) => (i === idx ? { ...m, ...c } : m)) })
   const setMat = (idx: number, c: Partial<ParamCusto['materiais'][number]>) => onChange({ materiais: mats.map((m, i) => (i === idx ? { ...m, ...c } : m)) })
+  const arq = useRef<HTMLInputElement>(null)
+  const [msgArq, setMsgArq] = useState<{ tipo: 'ok' | 'erro'; texto: string } | null>(null)
+
+  const lerArquivo = async (f: File) => {
+    setMsgArq(null)
+    try {
+      const r = await lerArquivoFatiador(f)
+      // tenta casar cada filamento do arquivo com um cadastrado (mesma linha, ou mesmo tipo)
+      const usados = new Set<string>()
+      const novos = r.gramas.map((g, i) => {
+        let id: string | undefined = mats[i]?.filamentoId
+        if (!id && r.tipos[i]) {
+          const t = r.tipos[i].toUpperCase()
+          id = db.filamentos.find((x) => !usados.has(x.id) && x.material.toUpperCase().replace(/\s+/g, '').startsWith(t))?.id
+        }
+        id = id || db.filamentos[0]?.id || ''
+        usados.add(id)
+        return { filamentoId: id, gramas: Math.round(g * 10) / 10 }
+      })
+      onChange({ ...(novos.length ? { materiais: novos } : {}), ...(r.horas ? { horas: Math.round(r.horas * 100) / 100 } : {}) })
+      const h = Math.floor(r.horas), m = Math.round((r.horas - h) * 60)
+      setMsgArq({
+        tipo: 'ok',
+        texto: `Lido (${r.origem}): ${r.gramas.map((g) => g.toFixed(1).replace('.', ',') + ' g').join(' + ') || 'sem peso'}${r.horas ? ` · ${h}h${String(m).padStart(2, '0')}` : ''}${r.tipos.length ? ` · ${r.tipos.join(', ')}` : ''}. Confira as cores/filamentos abaixo.`,
+      })
+    } catch (e) {
+      setMsgArq({ tipo: 'erro', texto: (e as Error).message })
+    }
+    if (arq.current) arq.current.value = ''
+  }
+
   return (
     <div className={'campos-peca' + (compacto ? ' compacto' : '')}>
+      <div className="ler-arquivo">
+        <button type="button" className="btn" onClick={() => arq.current?.click()}>📄 Preencher pelo arquivo do fatiador</button>
+        <small className="mudo">G-code ou 3MF fatiado (Bambu Studio, Orca, Prusa, Cura): peso e tempo são preenchidos sozinhos.</small>
+        <input ref={arq} type="file" hidden accept=".gcode,.gco,.g,.3mf,.bgcode,.txt" onChange={(e) => e.target.files?.[0] && lerArquivo(e.target.files[0])} />
+      </div>
+      {msgArq && <p className={'msg ' + msgArq.tipo}>{msgArq.texto}</p>}
       <div className="materiais">
         <div className="materiais-cab">
           <span>Filamento{mats.length > 1 ? 's' : ''} {mats.length > 1 && <small className="mudo">· peça multicor, {pesoTotal(mats)} g no total</small>}</span>

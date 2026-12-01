@@ -4,6 +4,7 @@ import { CAT_INSUMO, consumoPeriodo, estoqueInsumo, estoqueFilamento, intervaloM
 import type { Insumo } from '../types'
 import { ListaFilamentos } from './Filamentos'
 import { Cabecalho, Campo, Modal, Num, R$, gramas, mesLongo, Vazio, confirmar } from '../ui'
+import Ajuda from '../Ajuda'
 
 const ABAS = [
   { id: 'filamentos', nome: 'Filamentos' },
@@ -26,6 +27,7 @@ export default function Estoque() {
   return (
     <>
       <Cabecalho titulo="Estoque" sub="Filamentos, embalagens e tudo que é gasto para produzir" />
+      <Ajuda pagina="estoque" />
       <div className="abas" role="tablist">
         {ABAS.map((a) => (
           <button key={a.id} role="tab" aria-selected={aba === a.id} className={aba === a.id ? 'ativa' : ''} onClick={() => trocar(a.id)}>{a.nome}</button>

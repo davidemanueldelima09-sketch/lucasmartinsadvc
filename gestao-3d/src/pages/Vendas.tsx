@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react'
 import { useDB, uid, hoje, salvar, remover } from '../store'
 import { custoProducao, totaisVenda, proximoNumero, STATUS } from '../calc'
 import CamposPeca from '../CamposPeca'
+import { abrirWhats, imprimirOrcamento, msgCobranca, msgOrcamento, msgPronto, numeroWhats } from '../whatsapp'
 import type { DB, ItemVenda, StatusVenda, Venda } from '../types'
 import { Cabecalho, Campo, Modal, Num, R$, pct, dataBR, Vazio, confirmar } from '../ui'
+import Ajuda from '../Ajuda'
 
 function novaVenda(db: DB): Venda {
   const c = db.canais[0]
@@ -78,6 +80,7 @@ export default function Vendas() {
       <Cabecalho titulo="Vendas" sub="Pedidos, orçamentos e entregas">
         <button className="btn primario" onClick={() => setEditando(novaVenda(db))}>+ Nova venda</button>
       </Cabecalho>
+      <Ajuda pagina="vendas" />
 
       <div className="filtros">
         <input type="search" placeholder="Buscar cliente, nº ou produto" value={busca} onChange={(e) => setBusca(e.target.value)} />
@@ -295,6 +298,17 @@ function FormVenda({ inicial, onClose, onSalvar, onExcluir }: { inicial: Venda; 
         <div><dt>Taxas, imposto e envio</dt><dd>{R$(t.taxas + t.impostos + (v.custoEnvio || 0))}</dd></div>
         <div className={t.lucro < 0 ? 'ruim' : 'bom'}><dt>Lucro</dt><dd>{R$(t.lucro)} <small>({pct(t.margem)})</small></dd></div>
       </dl>
+      {v.itens.length > 0 && (
+        <div className="enviar-cliente">
+          <span className="mudo">Enviar para o cliente{numeroWhats(v.contato) ? '' : ' (sem telefone no contato: o WhatsApp vai pedir para escolher a conversa)'}:</span>
+          <div className="linha-botoes">
+            <button className="btn whats" onClick={() => abrirWhats(v.contato, msgOrcamento(db, v))}>💬 Orçamento</button>
+            <button className="btn whats" onClick={() => abrirWhats(v.contato, msgPronto(db, v))}>💬 Avisar que está pronto</button>
+            {!v.pago && <button className="btn whats" onClick={() => abrirWhats(v.contato, msgCobranca(db, v))}>💬 Lembrar pagamento</button>}
+            <button className="btn" onClick={() => imprimirOrcamento(db, v)}>🖨️ Imprimir / PDF</button>
+          </div>
+        </div>
+      )}
     </Modal>
   )
 }

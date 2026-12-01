@@ -3,6 +3,7 @@ import { useDB, uid, hoje, salvar, remover } from '../store'
 import { investimentoTotal, intervaloMes, mesesAnteriores, resumoPeriodo } from '../calc'
 import type { Investimento } from '../types'
 import { Cabecalho, Campo, Modal, Num, R$, pct, dataBR, Vazio, confirmar } from '../ui'
+import Ajuda from '../Ajuda'
 
 const CATS = ['Impressora', 'Ferramentas e acessórios', 'Estoque inicial', 'Móveis e estrutura', 'Computador / software', 'Reforma / instalação', 'Outros']
 
@@ -40,6 +41,7 @@ export default function Investimentos() {
       <Cabecalho titulo="Investimentos" sub="Quanto foi investido para montar a loja e quanto já voltou">
         <button className="btn primario" onClick={() => setEditando(novo())}>+ Novo investimento</button>
       </Cabecalho>
+      <Ajuda pagina="investimentos" />
 
       <section className="kpis">
         <div className="kpi"><span className="kpi-rotulo">Total investido</span><strong className="kpi-valor">{R$(inv.total)}</strong><span className="kpi-det">{inv.itens.length} itens</span></div>

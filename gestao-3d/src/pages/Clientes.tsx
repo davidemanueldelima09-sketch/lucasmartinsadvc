@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react'
 import { useDB, hoje } from '../store'
 import { totaisVenda, vendaAtiva } from '../calc'
 import { Cabecalho, R$, dataBR, Vazio } from '../ui'
+import Ajuda from '../Ajuda'
 
 type Cliente = { nome: string; contato: string; pedidos: number; total: number; lucro: number; ultima: string; primeira: string; aReceber: number }
 
@@ -49,6 +50,7 @@ export default function Clientes() {
         titulo="Clientes"
         sub={clientes.length ? `${clientes.length} clientes · ${recorrentes} voltaram a comprar (${Math.round((recorrentes / clientes.length) * 100)}%)` : 'Montado automaticamente a partir das vendas'}
       />
+      <Ajuda pagina="clientes" />
       {clientes.length === 0 ? (
         <Vazio titulo="Nenhum cliente ainda" texto="Ao registrar vendas com o nome do cliente, ele aparece aqui com o histórico de compras, total gasto e contato." />
       ) : (

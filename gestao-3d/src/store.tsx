@@ -38,6 +38,7 @@ export function dbInicial(): DB {
     impressoras: [],
     insumos: [],
     investimentos: [],
+    falhas: [],
   }
 }
 
@@ -66,7 +67,7 @@ export const temDadosLocais = (d: DB | null) =>
   !!d && (d.vendas.length > 0 || d.produtos.length > 0 || d.filamentos.length > 0 || d.despesas.length > 0)
 
 /* ---------- coleções sincronizadas ---------- */
-export const COLECOES = ['filamentos', 'produtos', 'canais', 'vendas', 'despesas', 'impressoras', 'insumos', 'investimentos'] as const
+export const COLECOES = ['filamentos', 'produtos', 'canais', 'vendas', 'despesas', 'impressoras', 'insumos', 'investimentos', 'falhas'] as const
 type Colecao = (typeof COLECOES)[number]
 type Op = { colecao: Colecao | 'config'; id: string; dados: unknown | null } // dados null = apagar
 const chaveOp = (o: { colecao: string; id: string }) => `${o.colecao}/${o.id}`

@@ -34,6 +34,21 @@ export interface Impressora {
   vidaUtilHoras: number
   /** bicos, correias, mesa… por hora de uso (R$/h) */
   manutencaoHora: number
+  /** fazer manutenção a cada X horas impressas (0 = sem aviso) */
+  intervaloManutencaoH: number
+  /** horas que a impressora já tinha antes de usar o sistema */
+  horasIniciais: number
+}
+
+/** impressão que deu errado: gasta filamento e tempo de máquina */
+export interface Falha {
+  id: ID
+  data: string
+  impressoraId: ID
+  materiais: Material[]
+  horas: number
+  motivo: string
+  descricao: string
 }
 
 /** embalagem, ímã, argola, tinta… com estoque próprio */
@@ -151,6 +166,8 @@ export interface Despesa {
   /** compra de insumo: entra no estoque */
   insumoId?: ID
   qtd?: number
+  /** manutenção: qual impressora */
+  impressoraId?: ID
 }
 
 export interface DB {
@@ -164,4 +181,5 @@ export interface DB {
   impressoras: Impressora[]
   insumos: Insumo[]
   investimentos: Investimento[]
+  falhas: Falha[]
 }

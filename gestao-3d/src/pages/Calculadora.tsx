@@ -4,6 +4,7 @@ import type { ParamCusto } from '../calc'
 import CamposPeca from '../CamposPeca'
 import PainelCalculo from '../PainelCalculo'
 import { Cabecalho, Campo, Num, R$ } from '../ui'
+import Ajuda from '../Ajuda'
 
 export default function Calculadora() {
   const { db, update } = useDB()
@@ -27,6 +28,7 @@ export default function Calculadora() {
       <Cabecalho titulo="Calculadora" sub="Quanto custa fazer uma peça e por quanto vender. Bom para orçamentos rápidos.">
         <button className="btn" onClick={() => { setP(vazio()); setPreco(0); setSalvo('') }}>Limpar</button>
       </Cabecalho>
+      <Ajuda pagina="calculadora" />
       <section className="cartao">
         <h3>Dados da peça <small className="mudo">(veja no fatiador: peso e tempo)</small></h3>
         <CamposPeca valor={p} onChange={(c) => setP((x) => ({ ...x, ...c }))} />

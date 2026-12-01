@@ -3,6 +3,7 @@ import { useDB, uid, hoje, salvar, remover } from '../store'
 import { CATEGORIAS_DESPESA, CAT_FILAMENTO, CAT_INSUMO, despesaOperacional } from '../calc'
 import type { Despesa } from '../types'
 import { Cabecalho, Campo, Modal, Num, R$, dataBR, gramas, Vazio, confirmar } from '../ui'
+import Ajuda from '../Ajuda'
 
 export default function Despesas() {
   const { db, update } = useDB()
@@ -28,6 +29,7 @@ export default function Despesas() {
       <Cabecalho titulo="Despesas" sub="Tudo o que sai do caixa">
         <button className="btn primario" onClick={() => setEditando(novo())}>+ Nova despesa</button>
       </Cabecalho>
+      <Ajuda pagina="despesas" />
       <div className="filtros">
         <input type="month" value={mes} onChange={(e) => setMes(e.target.value)} aria-label="Mês" />
         {mes && <button className="btn" onClick={() => setMes('')}>Todos os meses</button>}

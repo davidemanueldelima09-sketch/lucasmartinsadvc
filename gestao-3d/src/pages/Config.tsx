@@ -5,6 +5,7 @@ import { useConta } from '../conta'
 import { supabase } from '../supabase'
 import type { Canal, Config as Cfg, DB, Impressora } from '../types'
 import { Cabecalho, Campo, Modal, Num, R$, confirmar } from '../ui'
+import Ajuda from '../Ajuda'
 
 export default function Config() {
   const { db, update, substituir, modo } = useDB()
@@ -55,6 +56,7 @@ export default function Config() {
   return (
     <>
       <Cabecalho titulo="Ajustes" sub="Conta, equipe e parâmetros usados no cálculo de custo" />
+      <Ajuda pagina="config" />
 
       <Conta />
 
@@ -82,7 +84,7 @@ export default function Config() {
               <span className="mudo">luz {R$((i.watts / 1000) * c.kwhPreco)}/h</span>
             </button>
           ))}
-          <button className="cartao imp-card nova" onClick={() => setImpEdit({ id: uid(), nome: `Impressora ${db.impressoras.length + 1}`, watts: 150, custoHora: 0, valorPago: 0, dataCompra: hoje(), vidaUtilHoras: 5000, manutencaoHora: 0.3 })}>
+          <button className="cartao imp-card nova" onClick={() => setImpEdit({ id: uid(), nome: `Impressora ${db.impressoras.length + 1}`, watts: 150, custoHora: 0, valorPago: 0, dataCompra: hoje(), vidaUtilHoras: 5000, manutencaoHora: 0.3, intervaloManutencaoH: 300, horasIniciais: 0 })}>
             + Adicionar impressora
           </button>
         </div>
@@ -188,6 +190,8 @@ function FormImpressora({ inicial, existe, onClose, onSalvar, onExcluir }: { ini
         <Campo label="Data da compra"><input type="date" value={i.dataCompra} onChange={(e) => set({ dataCompra: e.target.value })} /></Campo>
         <Campo label="Vida útil (horas de impressão)" dica="Comum: 3.000 a 10.000 h"><Num value={i.vidaUtilHoras} onChange={(n) => set({ vidaUtilHoras: n })} /></Campo>
         <Campo label="Manutenção (R$ por hora)" dica="Bicos, correias, mesa… ex.: R$ 300 a cada 1.000 h = 0,30"><Num value={i.manutencaoHora} onChange={(n) => set({ manutencaoHora: n })} /></Campo>
+        <Campo label="Avisar manutenção a cada (h)" dica="Limpeza, lubrificação, revisão. Comum: 200–500 h. 0 = sem aviso"><Num value={i.intervaloManutencaoH} onChange={(n) => set({ intervaloManutencaoH: n })} /></Campo>
+        <Campo label="Horas que ela já tinha" dica="Uso antes de começar a usar o sistema"><Num value={i.horasIniciais} onChange={(n) => set({ horasIniciais: n })} /></Campo>
       </div>
       <dl className="cascata" style={{ marginTop: 16 }}>
         <div><dt>Desgaste: {R$(i.valorPago)} ÷ {(i.vidaUtilHoras || 0).toLocaleString('pt-BR')} h</dt><dd>{R$(i.vidaUtilHoras > 0 ? i.valorPago / i.vidaUtilHoras : 0)}/h</dd></div>
@@ -358,8 +362,8 @@ function exemplo(atual: DB): DB {
     x.setDate(x.getDate() - diasAtras)
     return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
   }
-  const i1 = { id: uid(), nome: 'Bambu A1', watts: 95, valorPago: 3800, dataCompra: d(200), vidaUtilHoras: 6000, manutencaoHora: 0.3, custoHora: 0 }
-  const i2 = { id: uid(), nome: 'Ender 3 V3', watts: 160, valorPago: 1900, dataCompra: d(300), vidaUtilHoras: 5000, manutencaoHora: 0.3, custoHora: 0 }
+  const i1 = { id: uid(), nome: 'Bambu A1', watts: 95, valorPago: 3800, dataCompra: d(200), vidaUtilHoras: 6000, manutencaoHora: 0.3, custoHora: 0, intervaloManutencaoH: 300, horasIniciais: 120 }
+  const i2 = { id: uid(), nome: 'Ender 3 V3', watts: 160, valorPago: 1900, dataCompra: d(300), vidaUtilHoras: 5000, manutencaoHora: 0.3, custoHora: 0, intervaloManutencaoH: 200, horasIniciais: 410 }
   for (const i of [i1, i2]) i.custoHora = custoHoraImpressora(i.valorPago, i.vidaUtilHoras, i.manutencaoHora)
   db.impressoras = [i1, i2]
   const caixaP = { id: uid(), nome: 'Caixa kraft P', categoria: 'Embalagem', unidade: 'un', precoUnit: 1.8, estoqueInicial: 60, minimo: 15 }
@@ -415,6 +419,11 @@ function exemplo(atual: DB): DB {
   desp(100, 'Manutenção / peças', 'Bico 0.4 + correia', 85)
   desp(45, 'Embalagem', 'Caixas e plástico bolha', 120)
   db.despesas.push({ id: uid(), data: d(10), categoria: 'Compra de filamento', descricao: '2× PLA Preto Voolt', valor: 199.8, filamentoId: f1.id, gramas: 2000 })
+  db.falhas = [
+    { id: uid(), data: d(40), impressoraId: i2.id, materiais: [{ filamentoId: f1.id, gramas: 65 }], horas: 3, motivo: 'Descolou da mesa', descricao: 'Suporte de headset' },
+    { id: uid(), data: d(15), impressoraId: i1.id, materiais: [{ filamentoId: f4.id, gramas: 12 }], horas: 1.5, motivo: 'Espaguete / soltou no meio', descricao: '' },
+  ]
+  db.despesas.push({ id: uid(), data: d(60), categoria: 'Manutenção / peças', descricao: 'Troca de bico', valor: 35, impressoraId: i2.id })
   db.despesas.push({ id: uid(), data: d(12), categoria: CAT_INSUMO, descricao: '50 un Caixa kraft P', valor: 90, insumoId: caixaP.id, qtd: 50 })
   return db
 }

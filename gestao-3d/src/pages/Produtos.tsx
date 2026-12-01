@@ -5,6 +5,7 @@ import PainelCalculo from '../PainelCalculo'
 import CamposPeca from '../CamposPeca'
 import type { Produto } from '../types'
 import { Cabecalho, Campo, Modal, R$, pct, Vazio, confirmar } from '../ui'
+import Ajuda from '../Ajuda'
 
 export default function Produtos() {
   const { db, update } = useDB()
@@ -31,6 +32,7 @@ export default function Produtos() {
       <Cabecalho titulo="Produtos" sub="Catálogo com custo real e preço sugerido">
         <button className="btn primario" onClick={() => setEditando(novo())}>+ Novo produto</button>
       </Cabecalho>
+      <Ajuda pagina="produtos" />
 
       {db.produtos.length === 0 ? (
         <Vazio
