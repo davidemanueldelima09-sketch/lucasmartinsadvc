@@ -1,18 +1,21 @@
 /* ============ Duex 3D Store ============ */
 :root {
   color-scheme: dark;
-  --bg: #050507;
-  --bg-2: #0b0b10;
-  --cartao: #101017;
-  --cartao-2: #17171f;
-  --linha: rgb(255 255 255 / 0.08);
-  --linha-forte: rgb(255 255 255 / 0.16);
-  --texto: #f5f5f8;
-  --texto-2: #a6a6b8;
-  --texto-3: #6f6f82;
-  --claro-bg: #f4f4f6;
-  --claro-texto: #0c0c12;
-  --claro-texto-2: #56566a;
+  --bg: #000000;
+  --bg-2: #080808;
+  --cartao: #0f0f0f;
+  --cartao-2: #191919;
+  --linha: rgb(255 255 255 / 0.09);
+  --linha-forte: rgb(255 255 255 / 0.18);
+  --texto: #ffffff;
+  --texto-2: #a8a8a8;
+  --texto-3: #6e6e6e;
+  --claro-bg: #ffffff;
+  --claro-texto: #0a0a0a;
+  --claro-texto-2: #5c5c5c;
+  --pink: #ff128c;
+  --pink-forte: #e6007a;
+  --pink-suave: rgb(255 18 140 / 0.12);
   --rosa: #ff2d87;
   --laranja: #ff6a2b;
   --amarelo: #ffc21a;
@@ -20,7 +23,7 @@
   --ciano: #1ec8ff;
   --azul: #3b6bff;
   --roxo: #a43bff;
-  --arco: linear-gradient(90deg, var(--rosa), var(--laranja) 20%, var(--amarelo) 38%, var(--verde) 56%, var(--ciano) 72%, var(--azul) 86%, var(--roxo));
+  --arco: linear-gradient(90deg, var(--pink), var(--pink));
   --raio: 20px;
   --max: 1240px;
   --fonte-titulo: 'Unbounded Variable', 'Unbounded', system-ui, sans-serif;
@@ -420,3 +423,123 @@ svg.preenchido, svg .preenchido { fill: currentColor; stroke: none; }
   .filtros { position: static; background: none; border: 0; padding: 0; backdrop-filter: none; -webkit-backdrop-filter: none; }
 }
 .cores button { transition: background .15s, color .15s, border-color .15s; }
+
+/* =====================================================================
+   Identidade preto, branco e rosa choque
+   ===================================================================== */
+::selection { background: var(--pink); color: #fff; }
+:focus-visible { outline-color: var(--pink); }
+.texto-arco { background: none; color: var(--pink); -webkit-background-clip: border-box; background-clip: border-box; animation: none; }
+.btn-arco { background: var(--pink); color: #fff; box-shadow: 0 10px 34px -10px rgb(255 18 140 / .75); animation: none; }
+.btn-arco:hover:not(:disabled) { background: #ff2a98; box-shadow: 0 14px 40px -10px rgb(255 18 140 / .9); }
+.btn-vidro { background: transparent; border-color: rgb(255 255 255 / .28); }
+.btn-vidro:hover { background: #fff; color: #000; }
+.aviso-topo { background: var(--pink); color: #fff; letter-spacing: .01em; }
+.bolha { background: var(--pink); color: #fff; }
+.etiqueta-hero { background: transparent; border-color: rgb(255 255 255 / .18); color: #d9d9d9; }
+.etiqueta-hero i { background: var(--pink); box-shadow: 0 0 0 4px rgb(255 18 140 / .25); }
+@keyframes pisca { 50% { box-shadow: 0 0 0 9px rgb(255 18 140 / 0); } }
+.hero-chips li { background: transparent; border-color: var(--linha-forte); color: #cfcfcf; }
+.hero-chips li::before { color: var(--pink); }
+.campo input:focus, .campo textarea:focus { border-color: var(--pink); }
+.opcoes label.ativa { border-color: var(--pink); background: var(--pink-suave); }
+.opcoes input { accent-color: var(--pink); }
+.selo-promo { background: var(--pink); }
+.selo-destaque { background: #fff; color: #000; border: 0; backdrop-filter: none; }
+.preco .desconto { color: var(--pink); }
+.preco.grande .desconto { background: var(--pink-suave); }
+.economia { color: var(--pink); }
+.btn-add.ok { background: var(--pink); color: #fff; }
+.btn-sec.ok { border-color: var(--pink); color: var(--pink); }
+.ok-msg { color: var(--pink); }
+.feito-icone { background: var(--pink); color: #fff; }
+.erro { color: #ff5fa9; background: var(--pink-suave); }
+.card-produto:hover { border-color: rgb(255 18 140 / .45); }
+.foto-vazia { background: var(--cartao-2); }
+.foto-vazia img { opacity: .35; }
+
+/* ---------- abertura: tela preta + logo impressa de baixo para cima ---------- */
+.intro { background: #000; }
+.intro-palco { width: min(560px, 78vw); }
+.intro-logo { position: relative; width: 100%; animation: none; filter: none; }
+.intro-logo img { width: 100%; clip-path: inset(100% 0 0 0); animation: imprime-logo 1.7s .45s steps(34, end) forwards; }
+.intro-bico { position: absolute; left: -4%; right: -4%; bottom: 0; height: 2px; background: var(--pink); box-shadow: 0 0 18px 3px rgb(255 18 140 / .8); opacity: 0; animation: sobe-bico 1.7s .45s steps(34, end) forwards, some-bico .4s 2.2s forwards; }
+@keyframes imprime-logo { to { clip-path: inset(0 0 0 0); } }
+@keyframes sobe-bico { 0% { opacity: 1; bottom: 0; } 100% { opacity: 1; bottom: 100%; } }
+@keyframes some-bico { to { opacity: 0; } }
+.intro.saindo { opacity: 0; visibility: hidden; transition: opacity .7s ease, visibility .7s; }
+
+/* ---------- hero ---------- */
+.hero { background: #000; padding-top: 130px; padding-bottom: 70px; }
+.hero::after { display: none; }
+.hero-fundo { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 45% 55% at 72% 55%, rgb(255 18 140 / .16), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / .09) 1px, transparent 0) 0 0 / 26px 26px;
+  mask-image: linear-gradient(180deg, #000 70%, transparent);
+  -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); }
+.hero h1 { font-size: clamp(42px, 6.2vw, 88px); letter-spacing: -0.035em; }
+.hero-grade { grid-template-columns: 1fr 1.05fr; }
+.hero-visual { min-height: 0; display: block; }
+.palco-3d { position: relative; width: 100%; aspect-ratio: 1 / 1; max-height: 640px; }
+.palco-3d canvas { width: 100%; height: 100%; display: block; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity 1s ease; }
+.palco-3d.ok canvas { opacity: 1; }
+.palco-3d canvas:active { cursor: grabbing; }
+.palco-3d.carregando::after { content: ''; position: absolute; inset: 30%; border-radius: 50%; background: radial-gradient(circle, rgb(255 18 140 / .18), transparent 70%); animation: pulsa 1.6s ease-in-out infinite; }
+@keyframes pulsa { 50% { transform: scale(1.1); opacity: .6; } }
+.palco-fallback { width: 100%; max-width: 520px; margin: 18% auto 0; }
+.palco-dica { position: absolute; left: 50%; bottom: 4%; transform: translateX(-50%); font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--texto-3); pointer-events: none; white-space: nowrap; }
+.hero-rolar { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); width: 26px; height: 42px; border: 2px solid rgb(255 255 255 / .3); border-radius: 14px; }
+.hero-rolar span { position: absolute; left: 50%; top: 8px; width: 4px; height: 8px; margin-left: -2px; border-radius: 2px; background: var(--pink); animation: rolar 1.8s ease-in-out infinite; }
+@keyframes rolar { 60% { transform: translateY(12px); opacity: 0; } 61% { transform: none; opacity: 0; } 100% { opacity: 1; } }
+@media (max-width: 900px) {
+  .hero { padding-top: 104px; padding-bottom: 30px; }
+  .hero-grade { grid-template-columns: 1fr; }
+  .palco-3d { aspect-ratio: 1 / .95; max-width: 520px; margin: 0 auto; }
+  .hero-rolar { display: none; }
+}
+
+/* ---------- faixa ---------- */
+.faixa { background: #fff; border: 0; padding: 16px 0; }
+.faixa-trilho { gap: 0; }
+.faixa-item { font-family: var(--fonte-titulo); font-size: clamp(18px, 2.3vw, 28px); font-weight: 600; color: #000; white-space: nowrap; display: inline-flex; align-items: center; letter-spacing: -.01em; }
+.faixa-item::after { content: ''; width: 12px; height: 12px; border-radius: 50%; background: var(--pink); margin: 0 30px; }
+
+/* ---------- seções ---------- */
+.claro { background: #fff; }
+.passos li { background: #f5f5f5; box-shadow: none; border: 1px solid #ececec; }
+.passo-num { background: none; color: var(--pink); -webkit-background-clip: border-box; background-clip: border-box; }
+.passos li:nth-child(n) .passo-num { background: none; }
+.bento-brilho { background: radial-gradient(circle at 88% 8%, rgb(255 18 140 / .42), transparent 46%); }
+.bento-icone { margin-bottom: auto; padding-bottom: 22px; color: var(--pink); }
+.bento-icone svg { width: 34px; height: 34px; stroke-width: 1.6; }
+.bento-item:hover { border-color: rgb(255 18 140 / .4); }
+.faq details[open] summary span { background: var(--pink); }
+.faq summary span { background: #f2f2f2; box-shadow: none; }
+
+/* ---------- CTA final em rosa choque ---------- */
+.cta-caixa { background: var(--pink); border: 0; color: #fff; }
+.cta-caixa .hero-brilho { display: none; }
+.cta-caixa::before { content: ''; position: absolute; inset: 0; z-index: -1; background: radial-gradient(circle at 1px 1px, rgb(255 255 255 / .18) 1px, transparent 0) 0 0 / 22px 22px; mask-image: radial-gradient(ellipse at center, #000, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at center, #000, transparent 75%); }
+.cta-caixa .texto-arco { color: #000; }
+.cta-caixa p { color: rgb(255 255 255 / .85); }
+.cta-caixa .btn-claro { background: #000; color: #fff; }
+.cta-caixa .btn-vidro { border-color: rgb(255 255 255 / .7); color: #fff; }
+.cta-caixa .btn-vidro:hover { background: #fff; color: var(--pink); }
+
+/* ---------- rodapé e flutuantes ---------- */
+.rodape { background: #000; }
+@media (max-width: 760px) {
+  .barra-carrinho { background: var(--pink); color: #fff; }
+  .barra-qtd { background: #fff; color: #000; }
+}
+.chips button.ativo { background: #fff; color: #000; border-color: #fff; }
+.cores button.ativa { background: #fff; color: #000; border-color: #fff; }
+.galeria-miniaturas button.ativa { border-color: var(--pink); }
+.faixa { background: #000; border-block: 1px solid var(--linha); }
+.faixa .faixa-trilho .faixa-item { background: none; -webkit-background-clip: border-box; background-clip: border-box; color: #fff; }
+.faixa .faixa-trilho .faixa-item::after { background: var(--pink); }
+.palco-dica { bottom: -6px; }
+.whats-flutuante { background: var(--pink); box-shadow: 0 10px 30px -6px rgb(255 18 140 / .7); }
+.btn-whats { background: var(--pink); color: #fff; }
+.nav-links .so-menu { color: var(--pink); }

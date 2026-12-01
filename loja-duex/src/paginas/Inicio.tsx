@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useVitrine } from '../App'
 import { CardProduto, Foto, Icone, Preco, Secao } from '../componentes'
+import Hero3D from '../Hero3D'
 import { linkProduto, linkWhats, numeroWhats, precoFinal, temPromo, type Produto } from '../api'
 
 const ORDENS = { destaques: 'Destaques', menor: 'Menor preço', maior: 'Maior preço', az: 'Nome (A–Z)', promo: 'Promoções' } as const
@@ -21,7 +22,6 @@ export default function Inicio() {
   const whats = s.whatsapp
   const temWhats = !!numeroWhats(whats)
   const destaques = produtos.filter((p) => p.destaque)
-  const vitrineHero = (destaques.length ? destaques : produtos).filter((p) => p.fotos[0]).slice(0, 3)
 
   useEffect(() => {
     document.title = 'Duex 3D Store · Peças em impressão 3D'
@@ -31,8 +31,7 @@ export default function Inicio() {
     <>
       {/* ---------- HERO ---------- */}
       <section className="hero">
-        <div className="hero-brilho" aria-hidden><span /><span /><span /></div>
-        <div className="hero-camadas" aria-hidden />
+        <div className="hero-fundo" aria-hidden />
         <div className="hero-grade">
           <div className="hero-texto">
             <span className="etiqueta-hero"><i aria-hidden /> Impressão 3D sob encomenda</span>
@@ -46,35 +45,21 @@ export default function Inicio() {
               <li>Várias cores</li>
               <li>Feito sob encomenda</li>
               <li>Personalizável</li>
-              {s.entrega && <li>{s.entrega.length > 34 ? 'Entrega combinada' : s.entrega}</li>}
             </ul>
           </div>
           <div className="hero-visual">
-            {vitrineHero.length >= 2 ? (
-              <div className="hero-cartas">
-                {vitrineHero.map((p, i) => (
-                  <a key={p.id} href={linkProduto(p)} className={'hero-carta c' + i}>
-                    <Foto src={p.fotos[0]} alt={p.nome} prioridade />
-                    <div className="hero-carta-info"><span>{p.nome}</span><Preco p={p} /></div>
-                  </a>
-                ))}
-              </div>
-            ) : (
-              <div className="hero-logo">
-                <div className="anel" aria-hidden />
-                <img src="/img/logo-duex-1100.webp" alt="Duex 3D Store" fetchPriority="high" />
-              </div>
-            )}
+            <Hero3D />
           </div>
         </div>
+        <a href="/#catalogo" className="hero-rolar" aria-label="Ir para o catálogo"><span /></a>
       </section>
 
       {/* ---------- FAIXA ---------- */}
       <div className="faixa" aria-hidden>
         <div className="faixa-trilho">
-          {Array.from({ length: 2 }).map((_, k) => (
-            <span key={k}>Decoração ✦ Presentes ✦ Chaveiros ✦ Colecionáveis ✦ Utilidades ✦ Peças sob medida ✦ Brindes ✦ Personalizados ✦&nbsp;</span>
-          ))}
+          {Array.from({ length: 2 }).flatMap((_, k) =>
+            ['Decoração', 'Presentes', 'Chaveiros', 'Colecionáveis', 'Utilidades', 'Sob medida', 'Brindes', 'Personalizados'].map((t) => <span key={k + t} className="faixa-item">{t}</span>),
+          )}
         </div>
       </div>
 
@@ -127,12 +112,12 @@ export default function Inicio() {
             {temWhats && <a className="btn btn-arco grande" href={linkWhats(whats, 'Olá! Tenho uma ideia de peça personalizada para imprimir em 3D:')} target="_blank" rel="noreferrer">{Icone.whats} Contar minha ideia</a>}
           </div>
           {[
-            ['🎨', 'Na cor que você quiser', 'Escolha entre as cores de filamento disponíveis, ou combine várias.'],
-            ['📐', 'Do seu tamanho', 'Aumentamos, diminuímos ou ajustamos a peça para o seu espaço.'],
-            ['🎁', 'Presentes e brindes', 'Lembrancinhas, chaveiros e peças com nome para eventos e empresas.'],
-            ['🛠️', 'Utilidades e reposição', 'Suportes, organizadores e peças para consertar o que quebrou.'],
+            [ICONES.cor, 'Na cor que você quiser', 'Escolha entre as cores de filamento disponíveis, ou combine várias.'],
+            [ICONES.medida, 'Do seu tamanho', 'Aumentamos, diminuímos ou ajustamos a peça para o seu espaço.'],
+            [ICONES.presente, 'Presentes e brindes', 'Lembrancinhas, chaveiros e peças com nome para eventos e empresas.'],
+            [ICONES.ferramenta, 'Utilidades e reposição', 'Suportes, organizadores e peças para consertar o que quebrou.'],
           ].map(([ic, t, d], i) => (
-            <div key={t} className="bento-item revelar" style={{ transitionDelay: `${i * 70}ms` }}>
+            <div key={t as string} className="bento-item revelar" style={{ transitionDelay: `${i * 70}ms` }}>
               <span className="bento-icone" aria-hidden>{ic}</span>
               <h3>{t}</h3>
               <p>{d}</p>
@@ -194,6 +179,13 @@ export default function Inicio() {
       </Secao>
     </>
   )
+}
+
+const ICONES = {
+  cor: <svg viewBox="0 0 24 24" aria-hidden><circle cx="12" cy="12" r="9" /><circle cx="8.5" cy="10" r="1.3" /><circle cx="12" cy="7.5" r="1.3" /><circle cx="15.5" cy="10" r="1.3" /><path d="M12 21a3 3 0 0 1 0-6h1.5a2.5 2.5 0 0 0 0-5" /></svg>,
+  medida: <svg viewBox="0 0 24 24" aria-hidden><path d="M3 17 17 3l4 4L7 21z" /><path d="m7 13 2 2M10 10l2 2M13 7l2 2" /></svg>,
+  presente: <svg viewBox="0 0 24 24" aria-hidden><rect x="3" y="8" width="18" height="5" rx="1" /><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z" /></svg>,
+  ferramenta: <svg viewBox="0 0 24 24" aria-hidden><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg>,
 }
 
 function CartaoDestaque({ p }: { p: Produto }) {

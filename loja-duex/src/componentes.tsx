@@ -34,7 +34,7 @@ export function useRevelar<T extends HTMLElement>() {
   return ref
 }
 
-/* ---------- abertura com a logo (uma vez por visita) ---------- */
+/* ---------- abertura: tela preta, a logo é "impressa" de baixo para cima (uma vez por visita) ---------- */
 export function Intro() {
   const [fase, setFase] = useState<'on' | 'saindo' | 'off'>(() => {
     try {
@@ -43,27 +43,22 @@ export function Intro() {
     return 'on'
   })
   useEffect(() => {
-    if (fase !== 'on') return
+    if (fase === 'off') return
     try { sessionStorage.setItem('duex:intro', '1') } catch { /* ignora */ }
     document.body.style.overflow = 'hidden'
-    const t1 = setTimeout(() => setFase('saindo'), 1900)
-    const t2 = setTimeout(() => { setFase('off'); document.body.style.overflow = '' }, 2600)
+    const t1 = fase === 'on' ? setTimeout(() => setFase('saindo'), 2700) : undefined
+    const t2 = setTimeout(() => { setFase('off'); document.body.style.overflow = ''; window.dispatchEvent(new Event('duex:intro-fim')) }, fase === 'on' ? 3400 : 700)
     return () => { clearTimeout(t1); clearTimeout(t2); document.body.style.overflow = '' }
   }, [fase])
   if (fase === 'off') return null
+  ;(window as { __duexIntro?: boolean }).__duexIntro = true
   return (
     <div className={'intro ' + fase} aria-hidden onClick={() => setFase('saindo')}>
       <div className="intro-palco">
-        <img src="/img/logo-duex-marca-480.webp" alt="" className="intro-logo" />
-        <svg className="intro-fio" viewBox="0 0 400 20" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="arcoiris" x1="0" x2="1">
-              <stop offset="0" stopColor="#ff2d87" /><stop offset=".2" stopColor="#ff6a2b" /><stop offset=".4" stopColor="#ffc21a" />
-              <stop offset=".6" stopColor="#2bd96b" /><stop offset=".8" stopColor="#1ec8ff" /><stop offset="1" stopColor="#a43bff" />
-            </linearGradient>
-          </defs>
-          <path d="M2 10 H398" stroke="url(#arcoiris)" strokeWidth="6" strokeLinecap="round" fill="none" />
-        </svg>
+        <div className="intro-logo">
+          <img src="/img/logo-duex-1100.webp" alt="" />
+          <span className="intro-bico" />
+        </div>
       </div>
     </div>
   )
@@ -218,12 +213,12 @@ export function Rodape() {
           <a href="/#personalizado">Peça personalizada</a>
           <a href="/#duvidas">Dúvidas</a>
         </div>
-        <div>
+        {(numeroWhats(s.whatsapp) || insta || s.cidade) && <div>
           <h4>Contato</h4>
           {numeroWhats(s.whatsapp) && <a href={linkWhats(s.whatsapp, 'Olá! Vim pelo site da Duex 3D.')} target="_blank" rel="noreferrer">{Icone.whats} WhatsApp</a>}
           {insta && <a href={insta} target="_blank" rel="noreferrer">{Icone.insta} {s.instagram?.startsWith('@') ? s.instagram : 'Instagram'}</a>}
           {s.cidade && <span className="mudo">{s.cidade}</span>}
-        </div>
+        </div>}
       </div>
       <div className="rodape-base">
         <span>© {new Date().getFullYear()} Duex 3D Store</span>
