@@ -1,9 +1,11 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { createContext, lazy, Suspense, useCallback, useContext, useEffect, useState } from 'react'
 import { carregarVitrine, vitrineEmCache, type Vitrine } from './api'
 import { Nav, Rodape, AvisoTopo, BotaoWhats, Intro, BarraCarrinho } from './componentes'
 import { CarrinhoGaveta } from './Checkout'
 import Inicio from './paginas/Inicio'
 import PaginaProduto from './paginas/Produto'
+
+const Admin = lazy(() => import('./admin/Admin'))
 
 type Estado = { vitrine: Vitrine | null; erro: string; carregando: boolean; recarregar: () => void }
 const VitrineCtx = createContext<Estado>({ vitrine: null, erro: '', carregando: true, recarregar: () => {} })
@@ -67,6 +69,14 @@ export default function App() {
       document.removeEventListener('click', clique)
     }
   }, [navegar])
+
+  // área da loja: tela própria, sem menu nem rodapé do site
+  if (rota === '/admin' || rota.startsWith('/admin/'))
+    return (
+      <Suspense fallback={<div style={{ minHeight: '100svh', background: '#000' }} />}>
+        <Admin />
+      </Suspense>
+    )
 
   const idProduto = rota.startsWith('/produto/') ? rota.slice(9).split('-')[0] : ''
 

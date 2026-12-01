@@ -199,6 +199,16 @@ function Catalogo({ produtos, carregando, erro, recarregar, whats }: { produtos:
     return l.sort(ord[ordem])
   }, [produtos, busca, cat, ordem])
   const temPromos = produtos.some(temPromo)
+  // sem busca e sem categoria escolhida: mostra o catálogo dividido por categoria
+  const agrupar = !busca.trim() && !cat && (ordem === 'destaques' || ordem === 'az')
+  const grupos = useMemo(() => {
+    const m = new Map<string, Produto[]>()
+    for (const p of lista) {
+      const c = p.categoria.trim() || 'Outros'
+      m.set(c, [...(m.get(c) ?? []), p])
+    }
+    return [...m.entries()].sort((a, b) => (a[0] === 'Outros' ? 1 : b[0] === 'Outros' ? -1 : a[0].localeCompare(b[0])))
+  }, [lista])
 
   return (
     <Secao id="catalogo" className="catalogo">
@@ -245,8 +255,21 @@ function Catalogo({ produtos, carregando, erro, recarregar, whats }: { produtos:
         </div>
       ) : (
         <>
-          <p className="contagem mudo">{lista.length} {lista.length === 1 ? 'produto' : 'produtos'}</p>
-          <div className="grade-produtos">{lista.map((p, i) => <CardProduto key={p.id} p={p} prioridade={i < 4} />)}</div>
+          <p className="contagem mudo">{lista.length} {lista.length === 1 ? 'produto' : 'produtos'}{agrupar && grupos.length > 1 ? ` em ${grupos.length} categorias` : ''}</p>
+          {agrupar && grupos.length > 1 ? (
+            grupos.map(([c, ps]) => (
+              <div key={c} className="grupo-cat" id={'cat-' + c.normalize('NFD').replace(/[^a-zA-Z0-9]+/g, '-').toLowerCase()}>
+                <div className="grupo-cat-cab">
+                  <h3>{c}</h3>
+                  <span className="mudo">{ps.length} {ps.length === 1 ? 'produto' : 'produtos'}</span>
+                  {c !== 'Outros' && <button className="ver-todos" onClick={() => setCat(c)}>Ver só {c} {Icone.seta}</button>}
+                </div>
+                <div className="grade-produtos">{ps.map((p, i) => <CardProduto key={p.id} p={p} prioridade={i < 4} />)}</div>
+              </div>
+            ))
+          ) : (
+            <div className="grade-produtos">{lista.map((p, i) => <CardProduto key={p.id} p={p} prioridade={i < 4} />)}</div>
+          )}
         </>
       )}
     </Secao>

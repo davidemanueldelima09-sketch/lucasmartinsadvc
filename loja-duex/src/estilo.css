@@ -600,3 +600,12 @@ img.intro-logo { width: 100%; clip-path: none; opacity: 0; animation: logo-apare
 .hp.estatico .hp-carta-in, .hp.estatico .hp-info, .hp.estatico .hp-texto > * { opacity: 1; transform: none; animation: none; }
 .hp.estatico .hp-final { position: static; opacity: 1; margin-top: 30px; }
 .hp.estatico .hp-progresso { display: none; }
+
+/* catálogo por categoria */
+.grupo-cat { margin-bottom: 54px; scroll-margin-top: 170px; }
+.grupo-cat-cab { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--linha); }
+.grupo-cat-cab h3 { font-size: clamp(22px, 2.6vw, 32px); }
+.grupo-cat-cab h3::before { content: ''; display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: var(--pink); margin-right: 12px; vertical-align: middle; transform: translateY(-3px); }
+.ver-todos { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--texto-2); font-weight: 700; font-size: 14px; }
+.ver-todos:hover { color: var(--pink); }
+.ver-todos svg { width: 16px; height: 16px; }

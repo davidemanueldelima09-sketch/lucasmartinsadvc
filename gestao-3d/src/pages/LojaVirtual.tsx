@@ -53,6 +53,7 @@ export default function LojaVirtual() {
                 : `${publicados.length} produto${publicados.length === 1 ? '' : 's'} no site. Mudanças aparecem no site na hora.`}
               {!s.whatsapp && ' ⚠️ Coloque o WhatsApp da loja abaixo para os pedidos chegarem até você.'}
             </p>
+            <p className="nota">📱 Você também pode cuidar da loja pelo próprio site, em <b>{url}/admin</b> (pedidos, catálogo, configurações e avisos no celular), com a senha do admin.</p>
           </>
         ) : (
           <p className="nota">O site ainda não foi criado para esta loja.</p>
