@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useVitrine } from './App'
 import { useCarrinho } from './carrinho'
-import { brl, descontoPct, linkInstagram, linkProduto, linkWhats, listaCores, numeroWhats, precoFinal, temPromo, SISTEMA_URL, type Produto } from './api'
+import { brl, descontoPct, linkInstagram, linkProduto, linkWhats, listaCores, numeroWhats, precoFinal, temPromo, type Produto } from './api'
+import { LOGO, LOGO_MARCA } from './logos'
 
 /* ---------- ícones ---------- */
 export const Icone = {
@@ -34,7 +35,7 @@ export function useRevelar<T extends HTMLElement>() {
   return ref
 }
 
-/* ---------- abertura: tela preta, a logo é "impressa" de baixo para cima (uma vez por visita) ---------- */
+/* ---------- abertura: tela preta e a logo aparece (uma vez por visita) ---------- */
 export function Intro() {
   const [fase, setFase] = useState<'on' | 'saindo' | 'off'>(() => {
     try {
@@ -46,8 +47,8 @@ export function Intro() {
     if (fase === 'off') return
     try { sessionStorage.setItem('duex:intro', '1') } catch { /* ignora */ }
     document.body.style.overflow = 'hidden'
-    const t1 = fase === 'on' ? setTimeout(() => setFase('saindo'), 2700) : undefined
-    const t2 = setTimeout(() => { setFase('off'); document.body.style.overflow = ''; window.dispatchEvent(new Event('duex:intro-fim')) }, fase === 'on' ? 3400 : 700)
+    const t1 = fase === 'on' ? setTimeout(() => setFase('saindo'), 2300) : undefined
+    const t2 = setTimeout(() => { setFase('off'); document.body.style.overflow = ''; window.dispatchEvent(new Event('duex:intro-fim')) }, fase === 'on' ? 3000 : 700)
     return () => { clearTimeout(t1); clearTimeout(t2); document.body.style.overflow = '' }
   }, [fase])
   if (fase === 'off') return null
@@ -55,10 +56,7 @@ export function Intro() {
   return (
     <div className={'intro ' + fase} aria-hidden onClick={() => setFase('saindo')}>
       <div className="intro-palco">
-        <div className="intro-logo">
-          <img src="/img/logo-duex-1100.webp" alt="" />
-          <span className="intro-bico" />
-        </div>
+        <img src={LOGO} alt="" className="intro-logo" />
       </div>
     </div>
   )
@@ -96,7 +94,7 @@ export function Nav() {
   return (
     <header className={'nav' + (rolou ? ' rolou' : '')}>
       <div className="nav-pilula">
-        <a href="/" className="nav-logo" aria-label="Duex 3D Store, página inicial"><img src="/img/logo-duex-marca-480.webp" alt="Duex 3D Store" width="120" height="50" /></a>
+        <a href="/" className="nav-logo" aria-label="Duex 3D Store, página inicial"><img src={LOGO_MARCA} alt="Duex 3D Store" width="120" height="50" /></a>
         <nav className={'nav-links' + (menu ? ' aberto' : '')} aria-label="Seções">
           {links.map(([h, t]) => <a key={h} href={h} onClick={() => setMenu(false)}>{t}</a>)}
           {numeroWhats(whats) && <a className="so-menu" href={linkWhats(whats, 'Olá! Vim pelo site da Duex 3D.')} target="_blank" rel="noreferrer">Falar no WhatsApp</a>}
@@ -119,7 +117,7 @@ export function Foto({ src, alt, className, prioridade }: { src?: string; alt: s
   if (!src || erro)
     return (
       <div className={'foto-vazia ' + (className || '')} role="img" aria-label={alt}>
-        <img src="/img/logo-duex-marca-480.webp" alt="" />
+        <img src={LOGO_MARCA} alt="" />
       </div>
     )
   return <img src={src} alt={alt} className={className} loading={prioridade ? 'eager' : 'lazy'} decoding="async" onError={() => setErro(true)} />
@@ -203,7 +201,7 @@ export function Rodape() {
     <footer className="rodape">
       <div className="rodape-grade">
         <div>
-          <img src="/img/logo-duex-1100.webp" alt="Duex 3D Store" className="rodape-logo" loading="lazy" />
+          <img src={LOGO} alt="Duex 3D Store" className="rodape-logo" loading="lazy" />
           <p className="mudo">Peças em impressão 3D feitas sob encomenda{s.cidade ? `, em ${s.cidade}` : ''}.</p>
         </div>
         <div>
@@ -222,7 +220,6 @@ export function Rodape() {
       </div>
       <div className="rodape-base">
         <span>© {new Date().getFullYear()} Duex 3D Store</span>
-        <a href={SISTEMA_URL + '/#loja'} className="mudo">Área do lojista</a>
       </div>
     </footer>
   )

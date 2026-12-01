@@ -1,6 +1,7 @@
 // Cena 3D do hero: o bico da impressora imprime um vaso torcido camada por camada, ao vivo.
 // O filamento quente aparece em rosa choque e a logo da Duex fica gravada na mesa de impressão.
 import * as THREE from 'three'
+import { LOGO_MARCA } from './logos'
 
 const ROSA = 0xff128c
 const ALTURA = 2.5
@@ -156,7 +157,7 @@ export function iniciarCena(canvas: HTMLCanvasElement, opcoes: { reduzido: boole
   aro.position.y = 0.002
   mundo.add(aro)
   const logo = new Image()
-  logo.src = '/img/logo-duex-marca-480.webp'
+  logo.src = LOGO_MARCA
   logo.onload = () => {
     matMesa.map?.dispose()
     matMesa.map = texturaMesa(logo)

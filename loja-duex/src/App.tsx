@@ -1,5 +1,5 @@
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { carregarVitrine, vitrineEmCache, SISTEMA_URL, type Vitrine } from './api'
+import { carregarVitrine, vitrineEmCache, type Vitrine } from './api'
 import { Nav, Rodape, AvisoTopo, BotaoWhats, Intro, BarraCarrinho } from './componentes'
 import { CarrinhoGaveta } from './Checkout'
 import Inicio from './paginas/Inicio'
@@ -52,7 +52,7 @@ export default function App() {
       const a = (e.target as HTMLElement).closest('a')
       if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return
       const href = a.getAttribute('href') || ''
-      if (href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/admin')) {
+      if (href.startsWith('/') && !href.startsWith('//')) {
         e.preventDefault()
         navegar(href)
       } else if (href.startsWith('#')) {
@@ -67,11 +67,6 @@ export default function App() {
       document.removeEventListener('click', clique)
     }
   }, [navegar])
-
-  if (rota.startsWith('/admin')) {
-    location.replace(SISTEMA_URL + '/#loja')
-    return null
-  }
 
   const idProduto = rota.startsWith('/produto/') ? rota.slice(9).split('-')[0] : ''
 

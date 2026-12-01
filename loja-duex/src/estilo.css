@@ -543,3 +543,60 @@ svg.preenchido, svg .preenchido { fill: currentColor; stroke: none; }
 .whats-flutuante { background: var(--pink); box-shadow: 0 10px 30px -6px rgb(255 18 140 / .7); }
 .btn-whats { background: var(--pink); color: #fff; }
 .nav-links .so-menu { color: var(--pink); }
+
+/* abertura: só a logo aparecendo no preto */
+.intro-palco { width: min(600px, 80vw); }
+img.intro-logo { width: 100%; clip-path: none; opacity: 0; animation: logo-aparece 1.3s .35s cubic-bezier(.2, .7, .2, 1) forwards; }
+@keyframes logo-aparece { from { opacity: 0; transform: scale(.94); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+/* =====================================================================
+   Hero com os produtos em destaque (anima com a rolagem)
+   ===================================================================== */
+.hp { position: relative; margin-top: -88px; background: #000; }
+.hp-palco { position: sticky; top: 0; height: 100svh; min-height: 560px; overflow: hidden; perspective: 1400px; isolation: isolate; }
+.hp-fundo { position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 50% 45% at 50% 48%, rgb(255 18 140 / .16), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgb(255 255 255 / .08) 1px, transparent 0) 0 0 / 26px 26px; }
+.hp-texto { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 90px 20px 20px; will-change: transform, opacity; }
+.hp-texto h1 { font-size: clamp(40px, 7vw, 104px); letter-spacing: -0.04em; margin: 20px 0 18px; max-width: 12ch; line-height: 1.02; text-shadow: 0 10px 60px rgb(0 0 0 / .8); }
+.hp-texto .hero-sub { max-width: 520px; text-shadow: 0 4px 24px rgb(0 0 0 / .9); }
+.hp-texto .hero-ctas { justify-content: center; }
+.hp-cartas { position: absolute; inset: 0; z-index: 5; transform-style: preserve-3d; }
+.hp-carta { position: absolute; left: 50%; top: 50%; width: var(--cw, 260px); will-change: transform; transform-style: preserve-3d; display: block; }
+.hp-carta-in { border-radius: 26px; overflow: hidden; background: #0e0e0e; border: 1px solid rgb(255 255 255 / .12); box-shadow: 0 40px 80px -30px rgb(0 0 0 / .9), 0 0 0 1px rgb(0 0 0 / .4); opacity: 0; transform: translateY(80px) scale(.6); transition: border-color .3s, box-shadow .3s; }
+.hp.entrou .hp-carta-in { animation: carta-entra 1.1s cubic-bezier(.2, .9, .2, 1.05) forwards; animation-delay: calc(var(--i) * 90ms + 150ms); }
+@keyframes carta-entra { to { opacity: 1; transform: none; } }
+.hp-carta:hover .hp-carta-in { border-color: var(--pink); box-shadow: 0 40px 90px -30px rgb(255 18 140 / .55); }
+.hp-foto { aspect-ratio: 1; background: #161616; }
+.hp-foto img, .hp-foto .foto-vazia { width: 100%; height: 100%; object-fit: cover; }
+.hp-info { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; padding: 14px 16px 16px; opacity: 0; }
+.hp-nome { font-weight: 700; font-size: 15px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.hp-info .preco { flex-direction: column; align-items: flex-end; gap: 0; flex-shrink: 0; text-align: right; }
+.hp-info .preco s { width: auto; }
+.hp-info .preco .desconto { display: none; }
+.hp-final { position: absolute; left: 0; right: 0; bottom: max(8svh, 46px); z-index: 30; display: flex; flex-direction: column; align-items: center; gap: 14px; opacity: 0; }
+.hp-final .sobretitulo { margin: 0; color: var(--pink); }
+.hp-progresso { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: rgb(255 255 255 / .06); z-index: 30; }
+.hp-progresso div { height: 100%; background: var(--pink); transform-origin: left; transform: scaleX(0); box-shadow: 0 0 12px var(--pink); }
+.hp-texto .etiqueta-hero { opacity: 0; animation: sobe-texto .9s .1s cubic-bezier(.2, .8, .2, 1) forwards; animation-play-state: paused; }
+.hp-texto h1, .hp-texto .hero-sub, .hp-texto .hero-ctas { opacity: 0; animation: sobe-texto 1s cubic-bezier(.2, .8, .2, 1) forwards; animation-play-state: paused; }
+.hp-texto h1 { animation-delay: .2s; } .hp-texto .hero-sub { animation-delay: .35s; } .hp-texto .hero-ctas { animation-delay: .5s; }
+.hp.entrou .hp-texto > * { animation-play-state: running; }
+@keyframes sobe-texto { from { opacity: 0; transform: translateY(30px); filter: blur(6px); } to { opacity: 1; transform: none; filter: none; } }
+@media (max-width: 760px) {
+  .hp-texto { padding-top: 70px; }
+  .hp-texto h1 { font-size: clamp(38px, 11vw, 56px); }
+  .hp-texto .hero-sub { font-size: 16px; }
+  .hp-texto .hero-ctas { width: 100%; max-width: 360px; }
+  .hp-carta-in { border-radius: 20px; }
+  .hp-info { padding: 12px 14px 14px; }
+}
+/* sem animação (preferência do sistema): tudo parado e em grade */
+.hp.estatico .hp-palco { position: relative; height: auto; min-height: 0; overflow: visible; padding: 140px 20px 60px; }
+.hp.estatico .hp-texto { position: relative; inset: auto; padding: 0 0 40px; }
+.hp.estatico .hp-cartas { position: relative; inset: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; max-width: var(--max); margin: 0 auto; }
+.hp.estatico .hp-carta { position: static; width: auto; }
+.hp.estatico .hp-carta-in, .hp.estatico .hp-info, .hp.estatico .hp-texto > * { opacity: 1; transform: none; animation: none; }
+.hp.estatico .hp-final { position: static; opacity: 1; margin-top: 30px; }
+.hp.estatico .hp-progresso { display: none; }

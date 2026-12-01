@@ -2,7 +2,6 @@
 const URL_BASE = import.meta.env.VITE_SUPABASE_URL || 'https://fivkekfnztaaexhvorgj.supabase.co'
 const CHAVE = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_MJ-YJau9CW8pcT0E-b9QuA_CZ1oJJ-i'
 export const SLUG = import.meta.env.VITE_LOJA_SLUG || 'duex3d'
-export const SISTEMA_URL = 'https://gestao-3d-iota.vercel.app'
 
 export interface Produto {
   id: string

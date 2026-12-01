@@ -79,7 +79,10 @@ export default function LojaVirtual() {
 
       <section className="cartao sem-pad">
         <div className="sub-cab" style={{ padding: '16px 16px 0' }}>
-          <h3 style={{ margin: 0 }}>Produtos no site</h3>
+          <div>
+            <h3 style={{ margin: 0 }}>Produtos no site</h3>
+            <small className="mudo">"Topo do site": os produtos que aparecem na abertura animada do site ({db.produtos.filter((p) => p.site.publicado && p.site.destaque && p.site.fotos.length).length} de 6 escolhidos). Precisam ter foto.</small>
+          </div>
           <a className="btn" href="#produtos">+ Cadastrar produto</a>
         </div>
         {db.produtos.length === 0 ? (
@@ -87,7 +90,7 @@ export default function LojaVirtual() {
         ) : (
           <div className="rolagem">
             <table className="tabela">
-              <thead><tr><th>Produto</th><th className="n">Preço no site</th><th>No site</th><th>Destaque</th><th /></tr></thead>
+              <thead><tr><th>Produto</th><th className="n">Preço no site</th><th>No site</th><th title="Aparece no topo do site (até 6)">Topo do site</th><th /></tr></thead>
               <tbody>
                 {[...db.produtos].sort((a, b) => Number(b.site.publicado) - Number(a.site.publicado) || a.nome.localeCompare(b.nome)).map((p) => {
                   const promo = p.site.precoPromo > 0 && p.site.precoPromo < p.preco
@@ -240,7 +243,7 @@ function FormVitrine({ lojaId, inicial, onClose, onSalvar }: { lojaId: string; i
       rodape={<><span className="espaco" /><button className="btn" onClick={fechar}>Cancelar</button><button className="btn primario" disabled={enviando > 0} onClick={salvarTudo}>{enviando ? 'Enviando fotos…' : 'Salvar'}</button></>}
     >
       <label className="check" style={{ marginBottom: 8 }}><input type="checkbox" checked={s.publicado} onChange={(e) => set({ publicado: e.target.checked })} /> <b>Mostrar este produto no site</b></label>
-      <label className="check" style={{ marginBottom: 12 }}><input type="checkbox" checked={s.destaque} onChange={(e) => set({ destaque: e.target.checked })} /> Destaque (aparece no topo do site)</label>
+      <label className="check" style={{ marginBottom: 12 }}><input type="checkbox" checked={s.destaque} onChange={(e) => set({ destaque: e.target.checked })} /> Destaque: aparece no topo do site, na abertura animada (até 6, pela ordem)</label>
 
       <h4 className="secao">Fotos <small className="mudo">(a primeira é a capa · até 10)</small></h4>
       <div className="fotos-grade">

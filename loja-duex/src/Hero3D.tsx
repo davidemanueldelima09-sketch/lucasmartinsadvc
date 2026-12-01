@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { LOGO } from './logos'
 
 /** palco 3D do hero: carrega o three.js só depois da página aparecer */
 export default function Hero3D() {
@@ -37,7 +38,7 @@ export default function Hero3D() {
   return (
     <div className={'palco-3d ' + estado}>
       {estado !== 'sem3d' && <canvas ref={canvas} aria-label="Animação: impressora 3D imprimindo um vaso camada por camada" role="img" />}
-      {estado === 'sem3d' && <img src="/img/logo-duex-1100.webp" alt="Duex 3D Store" className="palco-fallback" />}
+      {estado === 'sem3d' && <img src={LOGO} alt="Duex 3D Store" className="palco-fallback" />}
       {estado === 'ok' && <span className="palco-dica" aria-hidden>↔ arraste para girar</span>}
     </div>
   )

@@ -109,7 +109,8 @@ export const AJUDAS: Record<string, Texto> = {
     passos: [
       'Preencha o WhatsApp da loja em "Informações do site": é para ele que o cliente manda o pedido.',
       'Em "Produtos no site", clique em "Fotos e descrição" de cada produto: adicione fotos, descrição, cores e, se quiser, um preço promocional.',
-      'Marque "Publicado" para o produto aparecer no site. Marque "Destaque" para ele aparecer no topo.',
+      'Marque "Publicado" para o produto aparecer no site.',
+      'Marque "Topo do site" nos produtos que você quer na abertura animada do site (até 6, com foto). A ordem segue o campo "Ordem no site".',
       'Toque em "Ativar notificações" em cada celular que deve tocar quando chegar pedido.',
     ],
     itens: [

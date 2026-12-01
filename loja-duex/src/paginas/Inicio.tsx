@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useVitrine } from '../App'
-import { CardProduto, Foto, Icone, Preco, Secao } from '../componentes'
+import { CardProduto, Icone, Secao } from '../componentes'
 import Hero3D from '../Hero3D'
-import { linkProduto, linkWhats, numeroWhats, precoFinal, temPromo, type Produto } from '../api'
+import HeroProdutos from '../HeroProdutos'
+import { linkWhats, numeroWhats, precoFinal, temPromo, type Produto } from '../api'
+import { LOGO, LOGO_MARCA } from '../logos'
 
 const ORDENS = { destaques: 'Destaques', menor: 'Menor preço', maior: 'Maior preço', az: 'Nome (A–Z)', promo: 'Promoções' } as const
 type Ordem = keyof typeof ORDENS
@@ -22,6 +24,20 @@ export default function Inicio() {
   const whats = s.whatsapp
   const temWhats = !!numeroWhats(whats)
   const destaques = produtos.filter((p) => p.destaque)
+  // hero: os produtos marcados como destaque no sistema (com foto); se nenhum, os primeiros com foto
+  const comFoto = (l: Produto[]) => l.filter((p) => p.fotos[0])
+  const heroItens = (comFoto(destaques).length ? comFoto(destaques) : comFoto(produtos)).slice(0, 6)
+  const textoHero = (
+    <>
+      <span className="etiqueta-hero"><i aria-hidden /> Impressão 3D sob encomenda</span>
+      <h1><TituloArco texto={s.titulo?.trim() || 'Ideias que saem da impressora.'} /></h1>
+      <p className="hero-sub">{s.subtitulo?.trim() || 'Peças em 3D feitas camada por camada, nas cores que você escolher. Decoração, presentes, utilidades e projetos sob medida.'}</p>
+      <div className="hero-ctas">
+        <a href="/#catalogo" className="btn btn-arco grande">Ver catálogo {Icone.seta}</a>
+        {temWhats && <a href={linkWhats(whats, 'Olá! Quero fazer uma peça personalizada em 3D.')} target="_blank" rel="noreferrer" className="btn btn-vidro grande">{Icone.whats} Peça personalizada</a>}
+      </div>
+    </>
+  )
 
   useEffect(() => {
     document.title = 'Duex 3D Store · Peças em impressão 3D'
@@ -30,29 +46,18 @@ export default function Inicio() {
   return (
     <>
       {/* ---------- HERO ---------- */}
-      <section className="hero">
-        <div className="hero-fundo" aria-hidden />
-        <div className="hero-grade">
-          <div className="hero-texto">
-            <span className="etiqueta-hero"><i aria-hidden /> Impressão 3D sob encomenda</span>
-            <h1><TituloArco texto={s.titulo?.trim() || 'Ideias que saem da impressora.'} /></h1>
-            <p className="hero-sub">{s.subtitulo?.trim() || 'Peças em 3D feitas camada por camada, nas cores que você escolher. Decoração, presentes, utilidades e projetos sob medida.'}</p>
-            <div className="hero-ctas">
-              <a href="/#catalogo" className="btn btn-arco grande">Ver catálogo {Icone.seta}</a>
-              {temWhats && <a href={linkWhats(whats, 'Olá! Quero fazer uma peça personalizada em 3D.')} target="_blank" rel="noreferrer" className="btn btn-vidro grande">{Icone.whats} Peça personalizada</a>}
-            </div>
-            <ul className="hero-chips">
-              <li>Várias cores</li>
-              <li>Feito sob encomenda</li>
-              <li>Personalizável</li>
-            </ul>
+      {heroItens.length > 0 ? (
+        <HeroProdutos produtos={heroItens} texto={textoHero} />
+      ) : (
+        <section className="hero">
+          <div className="hero-fundo" aria-hidden />
+          <div className="hero-grade">
+            <div className="hero-texto">{textoHero}</div>
+            <div className="hero-visual"><Hero3D /></div>
           </div>
-          <div className="hero-visual">
-            <Hero3D />
-          </div>
-        </div>
-        <a href="/#catalogo" className="hero-rolar" aria-label="Ir para o catálogo"><span /></a>
-      </section>
+          <a href="/#catalogo" className="hero-rolar" aria-label="Ir para o catálogo"><span /></a>
+        </section>
+      )}
 
       {/* ---------- FAIXA ---------- */}
       <div className="faixa" aria-hidden>
@@ -62,19 +67,6 @@ export default function Inicio() {
           )}
         </div>
       </div>
-
-      {/* ---------- DESTAQUES ---------- */}
-      {destaques.length > 0 && (
-        <Secao id="destaques" className="destaques">
-          <div className="secao-cab revelar">
-            <span className="sobretitulo">Destaques</span>
-            <h2>Os queridinhos da <span className="texto-arco">vitrine</span></h2>
-          </div>
-          <div className="trilho-destaques">
-            {destaques.map((p) => <CartaoDestaque key={p.id} p={p} />)}
-          </div>
-        </Secao>
-      )}
 
       {/* ---------- CATÁLOGO ---------- */}
       <Catalogo produtos={produtos} carregando={carregando && !vitrine} erro={!vitrine ? erro : ''} recarregar={recarregar} whats={whats} />
@@ -130,7 +122,7 @@ export default function Inicio() {
       {s.sobre?.trim() && (
         <Secao id="sobre" className="sobre">
           <div className="sobre-grade revelar">
-            <img src="/img/logo-duex-1100.webp" alt="" loading="lazy" />
+            <img src={LOGO} alt="" loading="lazy" />
             <div>
               <span className="sobretitulo">Sobre a Duex</span>
               <p className="sobre-texto">{s.sobre}</p>
@@ -188,20 +180,6 @@ const ICONES = {
   ferramenta: <svg viewBox="0 0 24 24" aria-hidden><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg>,
 }
 
-function CartaoDestaque({ p }: { p: Produto }) {
-  return (
-    <a href={linkProduto(p)} className="cartao-destaque revelar">
-      <Foto src={p.fotos[0]} alt={p.nome} />
-      <div className="cd-info">
-        {p.categoria && <span className="card-cat">{p.categoria}</span>}
-        <h3>{p.nome}</h3>
-        <Preco p={p} />
-        <span className="cd-ver">Ver produto {Icone.seta}</span>
-      </div>
-    </a>
-  )
-}
-
 function Catalogo({ produtos, carregando, erro, recarregar, whats }: { produtos: Produto[]; carregando: boolean; erro: string; recarregar: () => void; whats?: string }) {
   const [busca, setBusca] = useState('')
   const [cat, setCat] = useState('')
@@ -255,7 +233,7 @@ function Catalogo({ produtos, carregando, erro, recarregar, whats }: { produtos:
         </div>
       ) : produtos.length === 0 ? (
         <div className="aviso-vazio">
-          <img src="/img/logo-duex-marca-480.webp" alt="" />
+          <img src={LOGO_MARCA} alt="" />
           <h3>Catálogo em montagem</h3>
           <p>Estamos preparando as fotos dos produtos. Enquanto isso, chame a gente e conte o que você procura.</p>
           {numeroWhats(whats) && <a className="btn btn-arco" href={linkWhats(whats, 'Olá! Vim pelo site e queria ver os produtos disponíveis.')} target="_blank" rel="noreferrer">{Icone.whats} Falar no WhatsApp</a>}
