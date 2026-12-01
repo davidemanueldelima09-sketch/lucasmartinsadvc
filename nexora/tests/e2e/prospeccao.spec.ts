@@ -9,9 +9,10 @@ let server: Server;
 const queries: string[] = [];
 
 test.beforeAll(async () => {
-  server = createServer((req, res) => {
-    const q = new URL(req.url ?? "/", "http://x").searchParams.get("data") ?? "";
-    queries.push(q);
+  server = createServer(async (req, res) => {
+    let body = "";
+    for await (const chunk of req) body += chunk;
+    queries.push(new URLSearchParams(body).get("data") ?? new URL(req.url ?? "/", "http://x").searchParams.get("data") ?? "");
     res.setHeader("content-type", "application/json");
     res.end(JSON.stringify({ elements: [
       { type: "node", id: 101, tags: { name: "Padaria Teste Zap", "contact:whatsapp": "+55 41 99999-8888", "addr:city": "Curitiba", website: "https://padariateste.com.br" } },

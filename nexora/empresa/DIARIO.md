@@ -23,3 +23,4 @@ Uma linha por execução: `AAAA-MM-DD HH:MM · Agente · o que fez (ou "descanso
 - 2026-12-01 · Engenharia · Prospecção: corrigido erro HTTP 406 do servidor de mapas (cabeçalho Accept) e busca passa a tentar 3 servidores; publicado.
 - 2026-12-01 16:30 · Jurídico e Conformidade · revisão mensal (juridico/2026-12.md): 3 promessas de plano sem lastro (módulos por segmento, subdomínio, suporte por e-mail) → P1 Engenharia; post 26 → P2 Marketing; Termos (arrependimento) e Privacidade (parceiros, indicação, cookies nx_ref/nx_start, prospecção) → advogado; dados legais ainda vazios na Vercel.
 - 2026-12-01 · Engenharia · Prospecção: busca em segundo plano com limite de 50 s e 4 servidores (antes uma busca lenta derrubava a página no Safari); publicado.
+- 2026-12-01 · Engenharia · Prospecção: corrigido 406 do overpass-api.de (POST + User-Agent + Referer, como pedem os operadores) e servidores consultados em paralelo; publicado.
