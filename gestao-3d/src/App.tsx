@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useDB } from './store'
 import { ContaCtx } from './conta'
 import type { AcoesConta } from './Acesso'
@@ -11,6 +11,7 @@ import Calculadora from './pages/Calculadora'
 import Investimentos from './pages/Investimentos'
 import Producao from './pages/Producao'
 import Guia from './pages/Guia'
+import LojaVirtual from './pages/LojaVirtual'
 import Despesas from './pages/Despesas'
 import Config from './pages/Config'
 
@@ -24,6 +25,7 @@ const PAGINAS = [
   { id: 'estoque', nome: 'Estoque', icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', C: Estoque },
   { id: 'despesas', nome: 'Despesas', icone: 'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5', C: Despesas },
   { id: 'investimentos', nome: 'Investimentos', icone: 'M3 20h18M5 20V10l7-6 7 6v10M9 20v-6h6v6', C: Investimentos },
+  { id: 'loja', nome: 'Loja virtual', icone: 'M3 9l1.5-5h15L21 9M3 9h18M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0M5 12v8h14v-8M10 20v-5h4v5', C: LojaVirtual },
   { id: 'guia', nome: 'Guia', icone: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01', C: Guia },
   { id: 'config', nome: 'Ajustes', icone: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15l1.6 1-2 3.4-1.8-.7a7 7 0 0 1-2.2 1.3L14.7 22h-4l-.3-2a7 7 0 0 1-2.2-1.3l-1.8.7-2-3.4 1.6-1a7 7 0 0 1 0-2.6l-1.6-1 2-3.4 1.8.7A7 7 0 0 1 10.4 4l.3-2h4l.3 2a7 7 0 0 1 2.2 1.3l1.8-.7 2 3.4-1.6 1a7 7 0 0 1 0 2.6z', C: Config },
 ] as const
@@ -87,6 +89,7 @@ export default function App({ conta }: { conta: AcoesConta }) {
       <main className="conteudo">
         <Atual />
       </main>
+      <AvisoPedidosSite />
       {mais && (
         <div className="modal-fundo" onMouseDown={(e) => e.target === e.currentTarget && setMais(false)}>
           <div className="folha-mais" role="dialog" aria-label="Mais telas">
@@ -101,6 +104,53 @@ export default function App({ conta }: { conta: AcoesConta }) {
       )}
     </div>
     </ContaCtx.Provider>
+  )
+}
+
+/** aviso na tela quando chega pedido do site enquanto o sistema está aberto */
+function AvisoPedidosSite() {
+  const { db, modo } = useDB()
+  const chave = 'g3d:site-vistos:' + (modo.tipo === 'nuvem' ? modo.lojaId : 'local')
+  const [novos, setNovos] = useState<{ id: string; numero: number; cliente: string }[]>([])
+  const iniciado = useRef(false)
+  useEffect(() => {
+    const doSite = db.vendas.filter((v) => v.origem === 'site')
+    let vistos: string[] = []
+    try { vistos = JSON.parse(localStorage.getItem(chave) || '[]') } catch { /* ignora */ }
+    const conhecidos = new Set(vistos)
+    if (!iniciado.current) {
+      iniciado.current = true
+      // primeira carga: só avisa dos que chegaram nas últimas 12 h e ainda não foram vistos
+      const recente = Date.now() - 12 * 3600000
+      const pendentes = doSite.filter((v) => !conhecidos.has(v.id) && v.status === 'orcamento' && Date.parse(v.criadoEm || '') > recente)
+      setNovos(pendentes.map((v) => ({ id: v.id, numero: v.numero, cliente: v.cliente })))
+      for (const v of doSite) if (!pendentes.includes(v)) conhecidos.add(v.id)
+    } else {
+      const chegaram = doSite.filter((v) => !conhecidos.has(v.id) && !novos.some((n) => n.id === v.id))
+      if (chegaram.length) setNovos((n) => [...n, ...chegaram.map((v) => ({ id: v.id, numero: v.numero, cliente: v.cliente }))])
+    }
+    try { localStorage.setItem(chave, JSON.stringify([...conhecidos].slice(-500))) } catch { /* ignora */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [db.vendas, chave])
+  const dispensar = (id: string) => {
+    setNovos((n) => n.filter((x) => x.id !== id))
+    try {
+      const v = JSON.parse(localStorage.getItem(chave) || '[]') as string[]
+      localStorage.setItem(chave, JSON.stringify([...v, id].slice(-500)))
+    } catch { /* ignora */ }
+  }
+  if (!novos.length) return null
+  return (
+    <div className="toasts" role="status" aria-live="polite">
+      {novos.slice(-3).map((n) => (
+        <div key={n.id} className="toast">
+          <span className="toast-icone" aria-hidden>🛒</span>
+          <div><strong>Novo pedido #{n.numero} pelo site</strong><small className="bloco">{n.cliente}</small></div>
+          <a className="btn mini primario" href={'#vendas?q=' + n.numero} onClick={() => dispensar(n.id)}>Ver</a>
+          <button className="btn-icone" aria-label="Dispensar" onClick={() => dispensar(n.id)}>✕</button>
+        </div>
+      ))}
+    </div>
   )
 }
 

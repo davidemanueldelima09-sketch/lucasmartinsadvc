@@ -248,12 +248,15 @@ const migrarPeca = <T extends Antigo>(p: T): T => {
 }
 
 /** completa campos novos e converte dados de versões anteriores */
+export const SITE_PRODUTO_VAZIO = { publicado: false, fotos: [] as string[], descricao: '', precoPromo: 0, destaque: false, cores: '', prazo: '', ordem: 0 }
+
 export function normalizar(db: Partial<DB> & Record<string, unknown>, base: DB): DB {
+  const cfg = (db.config || {}) as Partial<DB['config']>
   return {
     versao: 1,
-    config: { ...base.config, ...(db.config || {}) },
+    config: { ...base.config, ...cfg, site: { ...base.config.site, ...(cfg.site || {}) } },
     filamentos: db.filamentos ?? [],
-    produtos: (db.produtos ?? []).map(migrarPeca),
+    produtos: (db.produtos ?? []).map((p) => ({ ...migrarPeca(p), site: { ...SITE_PRODUTO_VAZIO, ...((p as { site?: object }).site || {}) } })),
     canais: db.canais ?? base.canais,
     vendas: (db.vendas ?? []).map((v) => ({ ...v, prazo: v.prazo ?? '', impostoPct: v.impostoPct ?? 0, itens: v.itens.map(migrarPeca) })),
     despesas: db.despesas ?? [],

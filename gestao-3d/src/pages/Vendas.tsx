@@ -46,8 +46,9 @@ export default function Vendas() {
       .filter((v) => {
         if (filtroStatus === 'abertas' && !['producao', 'pronto'].includes(v.status)) return false
         if (filtroStatus === 'naopagas' && (v.pago || v.status === 'cancelado' || v.status === 'orcamento')) return false
-        if (!['todas', 'abertas', 'naopagas'].includes(filtroStatus) && v.status !== filtroStatus) return false
+        if (!['todas', 'abertas', 'naopagas', 'site'].includes(filtroStatus) && v.status !== filtroStatus) return false
         if (mes && !v.data.startsWith(mes)) return false
+        if (filtroStatus === ('site' as never) && v.origem !== 'site') return false
         if (b && !`${v.numero} ${v.cliente} ${v.contato} ${v.itens.map((i) => i.descricao).join(' ')}`.toLowerCase().includes(b)) return false
         return true
       })
@@ -88,6 +89,7 @@ export default function Vendas() {
           <option value="todas">Todos os status</option>
           <option value="abertas">Em aberto (produção/pronto)</option>
           <option value="naopagas">Não pagas</option>
+          <option value="site">🛒 Vindos do site</option>
           {Object.entries(STATUS).map(([k, n]) => <option key={k} value={k}>{n}</option>)}
         </select>
         <input type="month" value={mes} onChange={(e) => setMes(e.target.value)} aria-label="Mês" />
@@ -119,7 +121,7 @@ export default function Vendas() {
                       <td>#{v.numero}</td>
                       <td>{dataBR(v.data)}</td>
                       <td className={atrasada(v) ? 'ruim' : ''}>{v.prazo ? dataBR(v.prazo).slice(0, 5) : <span className="mudo">—</span>}{atrasada(v) && <small className="bloco">atrasado</small>}</td>
-                      <td>{v.cliente || <span className="mudo">—</span>}</td>
+                      <td>{v.cliente || <span className="mudo">—</span>}{v.origem === 'site' && <span className="selo-site" title="Pedido feito pelo site">🛒 Site</span>}</td>
                       <td className="itens-resumo">{v.itens.map((i) => `${i.qtd}× ${i.descricao}`).join(', ') || <span className="mudo">—</span>}</td>
                       <td>{db.canais.find((c) => c.id === v.canalId)?.nome ?? '—'}</td>
                       <td className="n">{R$(t.receita)}</td>

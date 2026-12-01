@@ -23,6 +23,7 @@ export function dbInicial(): DB {
       metaFaturamento: 0,
       metaLucro: 0,
       impostoPct: 0,
+      site: { whatsapp: '', instagram: '', cidade: '', emailNotificacao: '', titulo: '', subtitulo: '', sobre: '', entrega: '', pagamento: '', prazoPadrao: '', aviso: '' },
     },
     filamentos: [],
     produtos: [],

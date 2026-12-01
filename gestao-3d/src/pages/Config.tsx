@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDB, uid, salvar, remover, dbInicial, hoje, lerDBLocal, temDadosLocais, COLECOES } from '../store'
-import { totaisVenda, custoProducao, custoHoraImpressora, normalizar, CAT_INSUMO, STATUS } from '../calc'
+import { totaisVenda, custoProducao, custoHoraImpressora, normalizar, CAT_INSUMO, STATUS, SITE_PRODUTO_VAZIO } from '../calc'
 import { useConta } from '../conta'
 import { supabase } from '../supabase'
 import type { Canal, Config as Cfg, DB, Impressora } from '../types'
@@ -389,7 +389,7 @@ function exemplo(atual: DB): DB {
     { id: uid(), nome: 'Organizador de mesa', categoria: 'Escritório', materiais: [{ filamentoId: f3.id, gramas: 210 }], impressoraId: i2.id, horas: 8, minutosTrabalho: 10, insumos: [{ insumoId: caixaM.id, qtd: 1 }], extras: 0, preco: 89.9 },
     { id: uid(), nome: 'Miniatura colorida', categoria: 'Colecionáveis', materiais: [{ filamentoId: f4.id, gramas: 25 }, { filamentoId: f1.id, gramas: 10 }, { filamentoId: f3.id, gramas: 15 }], impressoraId: i1.id, horas: 4, minutosTrabalho: 20, insumos: [{ insumoId: caixaP.id, qtd: 1 }, { insumoId: tinta.id, qtd: 5 }], extras: 0, preco: 59.9 },
   ]
-  db.produtos = p
+  db.produtos = p.map((x) => ({ ...x, site: { ...SITE_PRODUTO_VAZIO } }))
   const [balcao, insta, cartao, shopee] = db.canais
   let n = 1
   const venda = (dias: number, cliente: string, contato: string, canal: Canal, itens: [number, number][], status: DB['vendas'][number]['status'], pago: boolean, frete = 0, envio = 0, prazo = '') => {

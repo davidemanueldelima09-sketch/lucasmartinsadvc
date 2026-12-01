@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useDB, uid } from '../store'
-import type { ParamCusto } from '../calc'
+import { SITE_PRODUTO_VAZIO, type ParamCusto } from '../calc'
 import CamposPeca from '../CamposPeca'
 import PainelCalculo from '../PainelCalculo'
 import { Cabecalho, Campo, Num, R$ } from '../ui'
@@ -18,7 +18,7 @@ export default function Calculadora() {
   const [salvo, setSalvo] = useState('')
 
   const salvarProduto = () => {
-    update((d) => ({ ...d, produtos: [...d.produtos, { id: uid(), nome: nome.trim(), categoria: '', ...p, preco }] }))
+    update((d) => ({ ...d, produtos: [...d.produtos, { id: uid(), nome: nome.trim(), categoria: '', ...p, preco, site: { ...SITE_PRODUTO_VAZIO } }] }))
     setSalvo(nome.trim())
     setNome('')
   }

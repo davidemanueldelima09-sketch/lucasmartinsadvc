@@ -104,6 +104,21 @@ export const AJUDAS: Record<string, Texto> = {
       ['Por que não é despesa?', 'Investimento é algo que dura anos. O desgaste da impressora já entra aos poucos no custo de cada peça.'],
     ],
   },
+  loja: {
+    resumo: 'Seu site de vendas. Aqui você escolhe o que aparece nele e como quer ser avisado quando alguém fizer um pedido.',
+    passos: [
+      'Preencha o WhatsApp da loja em "Informações do site": é para ele que o cliente manda o pedido.',
+      'Em "Produtos no site", clique em "Fotos e descrição" de cada produto: adicione fotos, descrição, cores e, se quiser, um preço promocional.',
+      'Marque "Publicado" para o produto aparecer no site. Marque "Destaque" para ele aparecer no topo.',
+      'Toque em "Ativar notificações" em cada celular que deve tocar quando chegar pedido.',
+    ],
+    itens: [
+      ['Como o pedido chega', 'O cliente escolhe os produtos e finaliza no site. O pedido entra em Vendas como "Orçamento" (selo 🛒 Site), você recebe a notificação e o cliente é levado ao seu WhatsApp com o pedido escrito.'],
+      ['Preço e custo', 'O site usa o preço do produto (ou o promocional). O custo nunca aparece no site.'],
+      ['Promoção', 'Coloque um preço promocional menor que o preço normal: o site mostra o valor antigo riscado e a porcentagem de desconto.'],
+      ['Depois do pedido', 'Combine frete, pagamento e prazo pelo WhatsApp. Quando o cliente confirmar, mude o pedido para "Em produção".'],
+    ],
+  },
   config: {
     resumo: 'Os números que o sistema usa em todas as contas. Preencha uma vez e ajuste quando algo mudar.',
     itens: [

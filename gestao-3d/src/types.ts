@@ -19,6 +19,40 @@ export interface Config {
   metaLucro: number
   /** imposto sobre a venda (% do valor vendido), ex.: Simples Nacional */
   impostoPct: number
+  /** textos e contatos do site da loja */
+  site: ConfigSite
+}
+
+export interface ConfigSite {
+  /** número que recebe os pedidos, com DDD */
+  whatsapp: string
+  instagram: string
+  cidade: string
+  /** e-mail que recebe aviso de pedido (vazio = e-mail do dono) */
+  emailNotificacao: string
+  titulo: string
+  subtitulo: string
+  sobre: string
+  entrega: string
+  pagamento: string
+  prazoPadrao: string
+  /** faixa de aviso no topo do site (promoção, recesso…) */
+  aviso: string
+}
+
+/** como o produto aparece no site */
+export interface SiteProduto {
+  publicado: boolean
+  fotos: string[]
+  descricao: string
+  /** preço promocional (0 = sem promoção) */
+  precoPromo: number
+  destaque: boolean
+  /** cores que o cliente pode escolher, separadas por vírgula */
+  cores: string
+  /** prazo de produção mostrado no site */
+  prazo: string
+  ordem: number
 }
 
 export interface Impressora {
@@ -105,6 +139,7 @@ export interface Produto {
   /** outros custos avulsos (R$ por unidade) */
   extras: number
   preco: number
+  site: SiteProduto
 }
 
 export interface Canal {
@@ -152,6 +187,9 @@ export interface Venda {
   status: StatusVenda
   pago: boolean
   obs: string
+  /** 'site' quando o pedido veio do site da loja */
+  origem?: string
+  criadoEm?: string
 }
 
 export interface Despesa {

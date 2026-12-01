@@ -13,7 +13,7 @@ const gravar = (k: string, v: string | null) => {
   try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* ignora */ }
 }
 
-export type Loja = { id: string; nome: string; dono: string }
+export type Loja = { id: string; nome: string; dono: string; slug?: string | null }
 
 /** ações de conta disponíveis para as telas internas (Ajustes) */
 export type AcoesConta = {
@@ -40,7 +40,7 @@ export default function Acesso() {
   const userId = sessao?.user.id
   const recarregarLojas = useCallback(async () => {
     if (!userId) return
-    const { data, error } = await supabase.from('g3d_lojas').select('id,nome,dono').order('criado_em')
+    const { data, error } = await supabase.from('g3d_lojas').select('id,nome,dono,slug').order('criado_em')
     if (error) {
       // sem internet: usa a última loja conhecida (dados em cache)
       const ultima = ler(CHAVE_LOJA)

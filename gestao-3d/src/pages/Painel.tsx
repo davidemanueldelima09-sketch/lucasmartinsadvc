@@ -176,6 +176,9 @@ export default function Painel() {
                 #{v.numero} {v.cliente || 'Sem nome'} · {STATUS[v.status]}{v.prazo ? ` · entrega ${dataBR(v.prazo).slice(0, 5)}` : ''}
               </li>
             ))}
+            {db.vendas.some((v) => v.origem === 'site' && v.status === 'orcamento') && (
+              <li><a href="#vendas" className="sem-link"><span className="etiqueta info">🛒 Site</span> {db.vendas.filter((v) => v.origem === 'site' && v.status === 'orcamento').length} pedido(s) do site esperando resposta</a></li>
+            )}
             {manut.map(({ i, s }) => (
               <li key={i.id}><a href="#producao" className="sem-link"><span className={'etiqueta ' + (s.vencida ? 'ruim' : 'aviso')}>Manutenção</span> {i.nome}: {s.vencida ? 'vencida' : `faltam ${Math.round(s.faltam)} h`}</a></li>
             ))}

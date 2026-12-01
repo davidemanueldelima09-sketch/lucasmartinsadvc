@@ -17,6 +17,7 @@ export default function Guia() {
     { feito: db.produtos.length > 0, titulo: 'Cadastre seus produtos', texto: 'Produtos → + Novo produto. Envie o arquivo do fatiador para preencher peso e tempo.', link: '#produtos' },
     { feito: db.investimentos.length > 0 || db.impressoras.some((i) => i.valorPago > 0), titulo: 'Registre o que investiu na loja', texto: 'Investimentos: ferramentas, móveis, estoque inicial. As impressoras entram sozinhas.', link: '#investimentos' },
     { feito: db.vendas.length > 0, titulo: 'Registre sua primeira venda', texto: 'Vendas → + Nova venda. A partir daí o Painel mostra seu lucro.', link: '#vendas' },
+    { feito: db.produtos.some((p) => p.site.publicado) && !!db.config.site.whatsapp, titulo: 'Publique produtos no seu site', texto: 'Loja virtual: coloque o WhatsApp da loja, fotos e descrição, e marque "Publicado".', link: '#loja' },
     { feito: modo.tipo === 'nuvem', titulo: 'Salve na nuvem e instale no celular', texto: 'Com conta, os dados sincronizam entre aparelhos. No celular, "Adicionar à tela inicial".', link: '#config' },
   ]
   const feitos = passos.filter((p) => p.feito).length

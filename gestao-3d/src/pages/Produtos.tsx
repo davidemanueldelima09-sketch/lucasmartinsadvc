@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useDB, uid, salvar, remover } from '../store'
-import { custoProducao, pesoTotal, nomeMateriais } from '../calc'
+import { custoProducao, pesoTotal, nomeMateriais, SITE_PRODUTO_VAZIO } from '../calc'
 import PainelCalculo from '../PainelCalculo'
 import CamposPeca from '../CamposPeca'
 import type { Produto } from '../types'
@@ -14,7 +14,7 @@ export default function Produtos() {
 
   const novo = (): Produto => ({
     id: uid(), nome: '', categoria: '', materiais: db.filamentos[0] ? [{ filamentoId: db.filamentos[0].id, gramas: 0 }] : [],
-    impressoraId: db.impressoras[0]?.id ?? '', horas: 0, minutosTrabalho: 0, insumos: [], extras: 0, preco: 0,
+    impressoraId: db.impressoras[0]?.id ?? '', horas: 0, minutosTrabalho: 0, insumos: [], extras: 0, preco: 0, site: { ...SITE_PRODUTO_VAZIO },
   })
 
   const vendidos = useMemo(() => {
