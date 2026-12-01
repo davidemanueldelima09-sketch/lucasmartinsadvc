@@ -46,9 +46,7 @@ export default function App({ conta }: { conta: AcoesConta }) {
     <div className="app">
       <nav className="nav">
         <div className="marca">
-          <span className="marca-logo" aria-hidden>
-            <svg viewBox="0 0 32 32"><path d="M9 22h14M11 18h10M13 14h6M15 10h2" /></svg>
-          </span>
+          <img className="marca-logo" src="./logo.svg" alt="" />
           <span className="marca-nome">{db.config.nomeLoja}</span>
         </div>
         <ul>
