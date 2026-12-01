@@ -1,4 +1,4 @@
-import type { Canal, Config, DB, Despesa, Filamento, Venda } from './types'
+import type { Canal, DB, Despesa, Filamento, Material, Venda } from './types'
 
 export const CAT_FILAMENTO = 'Compra de filamento'
 export const CATEGORIAS_DESPESA = [
@@ -32,18 +32,39 @@ export interface Custo {
   total: number
 }
 
-export function custoProducao(
-  cfg: Config,
-  fil: Filamento | undefined,
-  p: { gramas: number; horas: number; minutosTrabalho: number; extras: number },
-): Custo {
-  const material = ((p.gramas || 0) / 1000) * (fil?.precoKg || 0)
-  const energia = (p.horas || 0) * ((cfg.impressoraWatts || 0) / 1000) * (cfg.kwhPreco || 0)
-  const maquina = (p.horas || 0) * (cfg.custoHoraMaquina || 0)
+export interface ParamCusto {
+  materiais: Material[]
+  impressoraId: string
+  horas: number
+  minutosTrabalho: number
+  extras: number
+}
+
+export function custoProducao(db: Pick<DB, 'config' | 'filamentos' | 'impressoras'>, p: ParamCusto): Custo {
+  const cfg = db.config
+  const imp = db.impressoras.find((i) => i.id === p.impressoraId)
+  const watts = imp ? imp.watts : cfg.impressoraWatts
+  const custoHora = imp ? imp.custoHora : cfg.custoHoraMaquina
+  const material = (p.materiais || []).reduce((s, m) => {
+    const f = db.filamentos.find((x) => x.id === m.filamentoId)
+    return s + ((m.gramas || 0) / 1000) * (f?.precoKg || 0)
+  }, 0)
+  const energia = (p.horas || 0) * ((watts || 0) / 1000) * (cfg.kwhPreco || 0)
+  const maquina = (p.horas || 0) * (custoHora || 0)
   const falha = (material + energia + maquina) * ((cfg.taxaFalhaPct || 0) / 100)
   const trabalho = ((p.minutosTrabalho || 0) / 60) * (cfg.valorHoraTrabalho || 0)
   const extras = p.extras || 0
   return { material, energia, maquina, trabalho, falha, extras, total: material + energia + maquina + falha + trabalho + extras }
+}
+
+export const pesoTotal = (m: Material[]) => (m || []).reduce((s, x) => s + (x.gramas || 0), 0)
+
+export function nomeMateriais(db: Pick<DB, 'filamentos'>, m: Material[]): string {
+  const nomes = (m || []).map((x) => {
+    const f = db.filamentos.find((y) => y.id === x.filamentoId)
+    return f ? `${f.material} ${f.cor}`.trim() : ''
+  }).filter(Boolean)
+  return nomes.length > 2 ? `${nomes.slice(0, 2).join(', ')} +${nomes.length - 2}` : nomes.join(', ')
 }
 
 /** preço para que, depois das taxas do canal, sobre `margemPct`% do preço como lucro */
@@ -68,11 +89,11 @@ export function estoqueFilamento(db: DB, f: Filamento): number {
   const compras = db.despesas
     .filter((d) => d.filamentoId === f.id)
     .reduce((s, d) => s + (d.gramas || 0), 0)
-  const consumo = db.vendas
-    .filter(vendaAtiva)
-    .flatMap((v) => v.itens)
-    .filter((i) => i.filamentoId === f.id)
-    .reduce((s, i) => s + i.qtd * i.gramas, 0)
+  let consumo = 0
+  for (const v of db.vendas) {
+    if (!vendaAtiva(v)) continue
+    for (const i of v.itens) for (const m of i.materiais || []) if (m.filamentoId === f.id) consumo += i.qtd * (m.gramas || 0)
+  }
   return f.estoqueInicialG + compras - consumo
 }
 
@@ -126,4 +147,37 @@ export function mesesAnteriores(ym: string, n: number): string[] {
     out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`)
   }
   return out
+}
+
+export const proximoNumero = (db: DB) => db.vendas.reduce((m, v) => Math.max(m, v.numero || 0), 0) + 1
+
+/** horas de impressão por impressora no período */
+export function usoImpressoras(db: DB, inicio: string, fim: string) {
+  const mapa = new Map<string, number>()
+  for (const v of db.vendas) {
+    if (!vendaAtiva(v) || v.data < inicio || v.data > fim) continue
+    for (const i of v.itens) mapa.set(i.impressoraId || '', (mapa.get(i.impressoraId || '') ?? 0) + i.qtd * (i.horas || 0))
+  }
+  return mapa
+}
+
+type Antigo = { filamentoId?: string; gramas?: number; materiais?: Material[]; impressoraId?: string }
+const migrarPeca = <T extends Antigo>(p: T): T => {
+  if (Array.isArray(p.materiais)) return { ...p, impressoraId: p.impressoraId ?? '' }
+  const { filamentoId, gramas, ...resto } = p
+  return { ...(resto as T), materiais: filamentoId || gramas ? [{ filamentoId: filamentoId ?? '', gramas: gramas ?? 0 }] : [], impressoraId: p.impressoraId ?? '' }
+}
+
+/** completa campos novos e converte dados de versões anteriores */
+export function normalizar(db: Partial<DB> & Record<string, unknown>, base: DB): DB {
+  return {
+    versao: 1,
+    config: { ...base.config, ...(db.config || {}) },
+    filamentos: db.filamentos ?? [],
+    produtos: (db.produtos ?? []).map(migrarPeca),
+    canais: db.canais ?? base.canais,
+    vendas: (db.vendas ?? []).map((v) => ({ ...v, prazo: v.prazo ?? '', itens: v.itens.map(migrarPeca) })),
+    despesas: db.despesas ?? [],
+    impressoras: db.impressoras ?? [],
+  }
 }

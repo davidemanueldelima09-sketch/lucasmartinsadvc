@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react'
 import { useDB, uid, hoje, salvar, remover } from '../store'
-import { custoProducao, totaisVenda, STATUS } from '../calc'
+import { custoProducao, totaisVenda, proximoNumero, STATUS } from '../calc'
+import CamposPeca from '../CamposPeca'
 import type { DB, ItemVenda, StatusVenda, Venda } from '../types'
 import { Cabecalho, Campo, Modal, Num, R$, pct, dataBR, Vazio, confirmar } from '../ui'
 
 function novaVenda(db: DB): Venda {
   const c = db.canais[0]
   return {
-    id: uid(), numero: db.proxNumero, data: hoje(), cliente: '', contato: '',
+    id: uid(), numero: proximoNumero(db), data: hoje(), prazo: '', cliente: '', contato: '',
     canalId: c?.id ?? '', taxaPct: c?.taxaPct ?? 0, taxaFixa: c?.taxaFixa ?? 0,
     itens: [], freteCobrado: 0, custoEnvio: 0, desconto: 0, status: 'producao', pago: false, obs: '',
   }
@@ -17,23 +18,25 @@ function itemDoProduto(db: DB, produtoId: string): ItemVenda {
   const p = db.produtos.find((x) => x.id === produtoId)
   const base: ItemVenda = {
     id: uid(), produtoId: p?.id ?? '', descricao: p?.nome ?? '', qtd: 1, precoUnit: p?.preco ?? 0,
-    filamentoId: p?.filamentoId ?? db.filamentos[0]?.id ?? '', gramas: p?.gramas ?? 0, horas: p?.horas ?? 0,
+    materiais: p ? p.materiais.map((m) => ({ ...m })) : db.filamentos[0] ? [{ filamentoId: db.filamentos[0].id, gramas: 0 }] : [],
+    impressoraId: p?.impressoraId ?? '', horas: p?.horas ?? 0,
     minutosTrabalho: p?.minutosTrabalho ?? 0, extras: p?.extras ?? 0, custoUnit: 0,
   }
   return recalcular(db, base)
 }
 
 function recalcular(db: DB, i: ItemVenda): ItemVenda {
-  const f = db.filamentos.find((x) => x.id === i.filamentoId)
-  return { ...i, custoUnit: custoProducao(db.config, f, i).total }
+  return { ...i, custoUnit: custoProducao(db, i).total }
 }
+
+export const atrasada = (v: Venda) => !!v.prazo && v.prazo < hoje() && (v.status === 'producao' || v.status === 'pronto')
 
 export default function Vendas() {
   const { db, update } = useDB()
   const [editando, setEditando] = useState<Venda | null>(null)
   const [filtroStatus, setFiltroStatus] = useState<'todas' | 'abertas' | StatusVenda | 'naopagas'>('todas')
   const [mes, setMes] = useState('')
-  const [busca, setBusca] = useState('')
+  const [busca, setBusca] = useState(() => decodeURIComponent(location.hash.split('?q=')[1] ?? ''))
 
   const lista = useMemo(() => {
     const b = busca.trim().toLowerCase()
@@ -52,8 +55,9 @@ export default function Vendas() {
   const salvarVenda = (v: Venda) => {
     update((d) => {
       const nova = !d.vendas.some((x) => x.id === v.id)
-      const r = salvar(d, 'vendas', v)
-      return nova ? { ...r, proxNumero: Math.max(d.proxNumero, v.numero) + 1 } : r
+      // outro aparelho pode ter usado o mesmo número enquanto o formulário estava aberto
+      const numero = nova && d.vendas.some((x) => x.numero === v.numero) ? proximoNumero(d) : v.numero
+      return salvar(d, 'vendas', { ...v, numero })
     })
     setEditando(null)
   }
@@ -99,7 +103,7 @@ export default function Vendas() {
             <table className="tabela">
               <thead>
                 <tr>
-                  <th>Nº</th><th>Data</th><th>Cliente</th><th>Itens</th><th>Canal</th>
+                  <th>Nº</th><th>Data</th><th>Entrega</th><th>Cliente</th><th>Itens</th><th>Canal</th>
                   <th className="n">Valor</th><th className="n">Lucro</th><th>Status</th><th>Pago</th>
                 </tr>
               </thead>
@@ -111,6 +115,7 @@ export default function Vendas() {
                     <tr key={v.id} className={'clicavel' + (inativa ? ' inativa' : '')} onClick={() => setEditando(v)}>
                       <td>#{v.numero}</td>
                       <td>{dataBR(v.data)}</td>
+                      <td className={atrasada(v) ? 'ruim' : ''}>{v.prazo ? dataBR(v.prazo).slice(0, 5) : <span className="mudo">—</span>}{atrasada(v) && <small className="bloco">atrasado</small>}</td>
                       <td>{v.cliente || <span className="mudo">—</span>}</td>
                       <td className="itens-resumo">{v.itens.map((i) => `${i.qtd}× ${i.descricao}`).join(', ') || <span className="mudo">—</span>}</td>
                       <td>{db.canais.find((c) => c.id === v.canalId)?.nome ?? '—'}</td>
@@ -132,7 +137,7 @@ export default function Vendas() {
               </tbody>
               <tfoot>
                 <tr>
-                  <td colSpan={5}>{lista.length} registro{lista.length === 1 ? '' : 's'} (orçamentos e cancelados fora da soma)</td>
+                  <td colSpan={6}>{lista.length} registro{lista.length === 1 ? '' : 's'} (orçamentos e cancelados fora da soma)</td>
                   <td className="n">{R$(tot.receita)}</td>
                   <td className="n">{R$(tot.lucro)}</td>
                   <td colSpan={2} />
@@ -172,6 +177,14 @@ function FormVenda({ inicial, onClose, onSalvar, onExcluir }: { inicial: Venda; 
   const setItem = (id: string, c: Partial<ItemVenda>) =>
     setV((x) => ({ ...x, itens: x.itens.map((i) => (i.id === id ? recalcular(db, { ...i, ...c }) : i)) }))
   const t = totaisVenda(v)
+  // clientes já atendidos: nome → contato (para preencher automaticamente)
+  const clientes = new Map<string, string>()
+  const nomesClientes = new Set<string>()
+  for (const x of [...db.vendas].sort((a, b) => a.data.localeCompare(b.data))) {
+    if (!x.cliente.trim()) continue
+    nomesClientes.add(x.cliente.trim())
+    if (x.contato) clientes.set(x.cliente.trim().toLowerCase(), x.contato)
+  }
 
   const addItem = (produtoId: string) => {
     const it = itemDoProduto(db, produtoId)
@@ -195,9 +208,22 @@ function FormVenda({ inicial, onClose, onSalvar, onExcluir }: { inicial: Venda; 
       }
     >
       <div className="form-grade">
-        <Campo label="Cliente"><input value={v.cliente} onChange={(e) => set({ cliente: e.target.value })} placeholder="Nome" /></Campo>
+        <Campo label="Cliente">
+          <input
+            value={v.cliente}
+            list="clientes-conhecidos"
+            placeholder="Nome"
+            onChange={(e) => {
+              const nome = e.target.value
+              const anterior = !v.contato && clientes.get(nome.trim().toLowerCase())
+              set(anterior ? { cliente: nome, contato: anterior } : { cliente: nome })
+            }}
+          />
+          <datalist id="clientes-conhecidos">{[...nomesClientes].map((n) => <option key={n} value={n} />)}</datalist>
+        </Campo>
         <Campo label="Contato"><input value={v.contato} onChange={(e) => set({ contato: e.target.value })} placeholder="WhatsApp, @instagram…" /></Campo>
-        <Campo label="Data"><input type="date" value={v.data} onChange={(e) => set({ data: e.target.value })} /></Campo>
+        <Campo label="Data do pedido"><input type="date" value={v.data} onChange={(e) => set({ data: e.target.value })} /></Campo>
+        <Campo label="Prazo de entrega"><input type="date" value={v.prazo} onChange={(e) => set({ prazo: e.target.value })} /></Campo>
         <Campo label="Canal de venda">
           <select
             value={v.canalId}
@@ -238,16 +264,7 @@ function FormVenda({ inicial, onClose, onSalvar, onExcluir }: { inicial: Venda; 
             </div>
             {aberto === i.id && (
               <div className="item-custo">
-                <Campo label="Filamento">
-                  <select value={i.filamentoId} onChange={(e) => setItem(i.id, { filamentoId: e.target.value })}>
-                    <option value="">—</option>
-                    {db.filamentos.map((f) => <option key={f.id} value={f.id}>{f.material} {f.cor}</option>)}
-                  </select>
-                </Campo>
-                <Campo label="Gramas (un.)"><Num value={i.gramas} onChange={(n) => setItem(i.id, { gramas: n })} /></Campo>
-                <Campo label="Horas de impressão"><Num value={i.horas} onChange={(n) => setItem(i.id, { horas: n })} /></Campo>
-                <Campo label="Min. de acabamento"><Num value={i.minutosTrabalho} onChange={(n) => setItem(i.id, { minutosTrabalho: n })} /></Campo>
-                <Campo label="Extras R$ (un.)"><Num value={i.extras} onChange={(n) => setItem(i.id, { extras: n })} /></Campo>
+                <CamposPeca compacto valor={i} onChange={(c) => setItem(i.id, c)} />
               </div>
             )}
           </div>

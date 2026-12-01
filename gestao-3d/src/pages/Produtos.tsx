@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useDB, uid, salvar, remover } from '../store'
-import { custoProducao, precoSugerido } from '../calc'
+import { custoProducao, precoSugerido, pesoTotal, nomeMateriais } from '../calc'
+import CamposPeca from '../CamposPeca'
 import type { Produto } from '../types'
 import { Cabecalho, Campo, Modal, Num, R$, pct, Vazio, confirmar } from '../ui'
 
@@ -10,8 +11,8 @@ export default function Produtos() {
   const [busca, setBusca] = useState('')
 
   const novo = (): Produto => ({
-    id: uid(), nome: '', categoria: '', filamentoId: db.filamentos[0]?.id ?? '',
-    gramas: 0, horas: 0, minutosTrabalho: 0, extras: 0, preco: 0,
+    id: uid(), nome: '', categoria: '', materiais: db.filamentos[0] ? [{ filamentoId: db.filamentos[0].id, gramas: 0 }] : [],
+    impressoraId: '', horas: 0, minutosTrabalho: 0, extras: 0, preco: 0,
   })
 
   const vendidos = useMemo(() => {
@@ -49,14 +50,14 @@ export default function Produtos() {
                 </thead>
                 <tbody>
                   {lista.map((p) => {
-                    const f = db.filamentos.find((x) => x.id === p.filamentoId)
-                    const c = custoProducao(db.config, f, p).total
+                    const c = custoProducao(db, p).total
+                    const nm = nomeMateriais(db, p.materiais)
                     const lucro = p.preco - c
                     return (
                       <tr key={p.id} className="clicavel" onClick={() => setEditando(p)}>
                         <td><strong>{p.nome}</strong>{p.categoria && <small className="bloco mudo">{p.categoria}</small>}</td>
-                        <td>{f ? `${f.material} ${f.cor}` : <span className="mudo">—</span>}</td>
-                        <td className="n">{p.gramas} g · {String(p.horas).replace('.', ',')} h</td>
+                        <td>{nm || <span className="mudo">—</span>}{p.materiais.length > 1 && <small className="bloco mudo">{p.materiais.length} cores</small>}</td>
+                        <td className="n">{pesoTotal(p.materiais)} g · {String(p.horas).replace('.', ',')} h</td>
                         <td className="n">{R$(c)}</td>
                         <td className="n">{R$(p.preco)}</td>
                         <td className={'n ' + (lucro < 0 ? 'ruim' : '')}>{R$(lucro)}<small> {pct(p.preco ? lucro / p.preco : 0)}</small></td>
@@ -101,8 +102,7 @@ function FormProduto({ inicial, onClose, onSalvar, onExcluir }: { inicial: Produ
   const [p, setP] = useState(inicial)
   const [margem, setMargem] = useState(db.config.margemPadraoPct)
   const set = (c: Partial<Produto>) => setP((x) => ({ ...x, ...c }))
-  const f = db.filamentos.find((x) => x.id === p.filamentoId)
-  const c = custoProducao(db.config, f, p)
+  const c = custoProducao(db, p)
   const sugerido = precoSugerido(c.total, margem)
   const categorias = [...new Set(db.produtos.map((x) => x.categoria).filter(Boolean))]
 
@@ -125,17 +125,9 @@ function FormProduto({ inicial, onClose, onSalvar, onExcluir }: { inicial: Produ
           <input value={p.categoria} onChange={(e) => set({ categoria: e.target.value })} list="cats" placeholder="Decoração, chaveiros…" />
           <datalist id="cats">{categorias.map((x) => <option key={x} value={x} />)}</datalist>
         </Campo>
-        <Campo label="Filamento" dica={db.filamentos.length ? undefined : 'Cadastre filamentos para calcular o material'}>
-          <select value={p.filamentoId} onChange={(e) => set({ filamentoId: e.target.value })}>
-            <option value="">—</option>
-            {db.filamentos.map((x) => <option key={x.id} value={x.id}>{x.material} {x.cor} ({R$(x.precoKg)}/kg)</option>)}
-          </select>
-        </Campo>
-        <Campo label="Peso da peça (g)" dica="Como o fatiador mostra, com suportes"><Num value={p.gramas} onChange={(n) => set({ gramas: n })} /></Campo>
-        <Campo label="Tempo de impressão (h)" dica="Ex.: 2h30 = 2,5"><Num value={p.horas} onChange={(n) => set({ horas: n })} /></Campo>
-        <Campo label="Acabamento (min)" dica="Tirar suporte, lixar, pintar, montar"><Num value={p.minutosTrabalho} onChange={(n) => set({ minutosTrabalho: n })} /></Campo>
-        <Campo label="Extras por unidade (R$)" dica="Embalagem, ímã, argola, tinta…"><Num value={p.extras} onChange={(n) => set({ extras: n })} /></Campo>
       </div>
+      <h4 className="secao">Produção (veja no fatiador)</h4>
+      <CamposPeca valor={p} onChange={set} />
 
       <div className="calculadora">
         <div>

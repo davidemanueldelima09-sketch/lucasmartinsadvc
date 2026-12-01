@@ -14,6 +14,23 @@ export interface Config {
   taxaFalhaPct: number
   /** lucro desejado como % do preço de venda */
   margemPadraoPct: number
+  /** metas mensais (0 = sem meta) */
+  metaFaturamento: number
+  metaLucro: number
+}
+
+export interface Impressora {
+  id: ID
+  nome: string
+  watts: number
+  /** depreciação + manutenção por hora (R$/h) */
+  custoHora: number
+}
+
+/** um filamento usado na peça (peças multicor têm vários) */
+export interface Material {
+  filamentoId: ID
+  gramas: number
 }
 
 export interface Filamento {
@@ -31,8 +48,8 @@ export interface Produto {
   id: ID
   nome: string
   categoria: string
-  filamentoId: ID
-  gramas: number
+  materiais: Material[]
+  impressoraId: ID
   horas: number
   minutosTrabalho: number
   /** embalagem, peças compradas, tinta, ímãs… (R$ por unidade) */
@@ -55,8 +72,8 @@ export interface ItemVenda {
   descricao: string
   qtd: number
   precoUnit: number
-  filamentoId: ID
-  gramas: number
+  materiais: Material[]
+  impressoraId: ID
   horas: number
   minutosTrabalho: number
   extras: number
@@ -68,6 +85,8 @@ export interface Venda {
   id: ID
   numero: number
   data: string
+  /** data combinada de entrega (opcional) */
+  prazo: string
   cliente: string
   contato: string
   canalId: ID
@@ -101,5 +120,5 @@ export interface DB {
   canais: Canal[]
   vendas: Venda[]
   despesas: Despesa[]
-  proxNumero: number
+  impressoras: Impressora[]
 }

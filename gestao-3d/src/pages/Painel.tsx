@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import { useDB, hoje } from '../store'
-import { estoqueFilamento, intervaloMes, mesesAnteriores, resumoPeriodo, totaisVenda, vendaAtiva, STATUS } from '../calc'
-import { Cabecalho, R$, pct, gramas, mesCurto, mesLongo, Vazio } from '../ui'
+import { estoqueFilamento, intervaloMes, mesesAnteriores, resumoPeriodo, totaisVenda, usoImpressoras, vendaAtiva, STATUS } from '../calc'
+import { atrasada } from './Vendas'
+import { Cabecalho, R$, pct, gramas, mesCurto, mesLongo, dataBR, Vazio } from '../ui'
 
 export default function Painel() {
   const { db } = useDB()
@@ -49,7 +50,16 @@ export default function Painel() {
 
   const aReceber = db.vendas.filter((v) => vendaAtiva(v) && !v.pago)
   const totalReceber = aReceber.reduce((s, v) => s + totaisVenda(v).receita, 0)
-  const fila = db.vendas.filter((v) => v.status === 'producao' || v.status === 'pronto').sort((a, b) => a.data.localeCompare(b.data))
+  const fila = db.vendas
+    .filter((v) => v.status === 'producao' || v.status === 'pronto')
+    .sort((a, b) => (a.prazo || '9999').localeCompare(b.prazo || '9999') || a.data.localeCompare(b.data))
+  const atrasados = fila.filter(atrasada)
+  const uso = usoImpressoras(db, ini, fim)
+  const diasNoMes = Number(fim.slice(8, 10))
+  const cfg = db.config
+  const temMeta = cfg.metaFaturamento > 0 || cfg.metaLucro > 0
+  const mesAtual = mes === hoje().slice(0, 7)
+  const fracMes = mesAtual ? Number(hoje().slice(8, 10)) / diasNoMes : 1
   const baixos = db.filamentos.map((f) => ({ f, g: estoqueFilamento(db, f) })).filter((x) => x.g <= x.f.minimoG)
 
   const semDados = db.vendas.length === 0 && db.despesas.length === 0
@@ -84,6 +94,16 @@ export default function Painel() {
           destaque
         />
       </section>
+
+      {temMeta && (
+        <section className="cartao metas">
+          <h3>Metas de {mesLongo(mes)}</h3>
+          <div className="metas-grade">
+            {cfg.metaFaturamento > 0 && <Meta rotulo="Faturamento" atual={r.faturamento} meta={cfg.metaFaturamento} frac={fracMes} />}
+            {cfg.metaLucro > 0 && <Meta rotulo="Lucro líquido" atual={r.lucroLiquido} meta={cfg.metaLucro} frac={fracMes} />}
+          </div>
+        </section>
+      )}
 
       <section className="grade-2">
         <div className="cartao">
@@ -143,8 +163,13 @@ export default function Painel() {
             <li>
               <span className="etiqueta info">Na fila</span> {fila.length} pedido{fila.length === 1 ? '' : 's'} em produção ou pronto{fila.length === 1 ? '' : 's'}
             </li>
-            {fila.slice(0, 4).map((v) => (
-              <li key={v.id} className="sub">#{v.numero} {v.cliente || 'Sem nome'} · {STATUS[v.status]}</li>
+            {atrasados.length > 0 && (
+              <li><span className="etiqueta ruim">Atrasados</span> {atrasados.length === 1 ? '1 pedido passou do prazo' : `${atrasados.length} pedidos passaram do prazo`}</li>
+            )}
+            {fila.slice(0, 5).map((v) => (
+              <li key={v.id} className={'sub' + (atrasada(v) ? ' ruim' : '')}>
+                #{v.numero} {v.cliente || 'Sem nome'} · {STATUS[v.status]}{v.prazo ? ` · entrega ${dataBR(v.prazo).slice(0, 5)}` : ''}
+              </li>
             ))}
             {baixos.length === 0 ? (
               <li><span className="etiqueta bom">Estoque</span> filamentos acima do mínimo</li>
@@ -155,9 +180,45 @@ export default function Painel() {
             )}
           </ul>
         </div>
+        {db.impressoras.length > 0 && (
+          <div className="cartao">
+            <h3>Uso das impressoras no mês</h3>
+            <ul className="barras-h">
+              {[...db.impressoras.map((i) => ({ id: i.id, nome: i.nome })), ...(uso.get('') ? [{ id: '', nome: 'Sem impressora definida' }] : [])].map((i) => {
+                const h = uso.get(i.id) ?? 0
+                const capacidade = diasNoMes * 24
+                return (
+                  <li key={i.id}>
+                    <div className="barras-h-rot"><span>{i.nome}</span><strong>{h.toFixed(1).replace('.', ',')} h</strong></div>
+                    <div className="barras-h-trilho"><span style={{ width: `${Math.min(100, (h / capacidade) * 100)}%` }} /></div>
+                    {i.id && <small className="mudo">{pct(h / capacidade)} do tempo do mês</small>}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )}
       </section>
       {semDados && <Vazio titulo="Ainda sem movimentação" texto="Os números aparecem assim que você registrar a primeira venda ou despesa." />}
     </>
+  )
+}
+
+function Meta({ rotulo, atual, meta, frac }: { rotulo: string; atual: number; meta: number; frac: number }) {
+  const p = meta > 0 ? atual / meta : 0
+  const esperado = meta * frac
+  const noRitmo = atual >= esperado
+  return (
+    <div className="meta">
+      <div className="barras-h-rot"><span>{rotulo}</span><strong>{R$(atual)} <small className="mudo">de {R$(meta)}</small></strong></div>
+      <div className="meta-trilho" role="meter" aria-valuemin={0} aria-valuemax={meta} aria-valuenow={Math.max(0, atual)} aria-label={rotulo}>
+        <span className={p >= 1 ? 'feita' : ''} style={{ width: `${Math.max(0, Math.min(100, p * 100))}%` }} />
+        {frac < 1 && <i style={{ left: `${frac * 100}%` }} title="Onde deveria estar hoje" />}
+      </div>
+      <small className={p >= 1 ? 'bom' : noRitmo ? 'mudo' : 'ruim'}>
+        {p >= 1 ? '✓ Meta batida!' : `${pct(p)} · ${noRitmo ? 'no ritmo' : `faltam ${R$(esperado - atual)} para estar no ritmo`}`}
+      </small>
+    </div>
   )
 }
 

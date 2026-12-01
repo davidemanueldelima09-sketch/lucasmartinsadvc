@@ -26,3 +26,4 @@ vinas-cafe-*.zip
 dist-artifact
 vinas-cafe-artifact.html
 *.tsbuildinfo
+.vercel
