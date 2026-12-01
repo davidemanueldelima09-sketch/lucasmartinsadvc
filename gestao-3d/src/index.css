@@ -384,3 +384,51 @@ img.marca-logo { width: 34px; height: 34px; border-radius: 9px; }
 .acesso img.marca-logo { width: 44px; height: 44px; border-radius: 11px; }
 @media (display-mode: standalone) { .nav { padding-top: calc(18px + env(safe-area-inset-top)); } .conteudo { padding-top: calc(18px + env(safe-area-inset-top)); } }
 @media (max-width: 820px) { .sync { top: calc(8px + env(safe-area-inset-top)); } }
+
+/* ---------- v3: estoque, calculadora, investimentos, menu ---------- */
+.sub-cab { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.sub-cab p { margin: 0; }
+.abas { display: flex; gap: 4px; border-bottom: 1px solid var(--borda); margin-bottom: 16px; overflow-x: auto; }
+.abas button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 10px 14px; font-weight: 600; color: var(--texto-2); cursor: pointer; white-space: nowrap; margin-bottom: -1px; }
+.abas button.ativa { color: var(--acento-forte); border-bottom-color: var(--acento); }
+.grupo-insumo { margin-bottom: 14px; }
+.grupo-titulo { padding: 14px 16px 6px; margin: 0 !important; }
+.form-grade.duas { grid-template-columns: 1fr 1fr; margin-top: 10px; }
+.cascata dt small { font-weight: 400; font-size: 12px; }
+.pra-onde { margin-top: 14px; display: grid; gap: 8px; font-size: 13.5px; }
+.pra-onde-barra { display: flex; height: 14px; border-radius: 7px; overflow: hidden; gap: 2px; background: var(--surface-2); }
+.pra-onde-barra span { display: block; min-width: 2px; }
+.pra-onde ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.pra-onde li { display: flex; align-items: center; gap: 6px; }
+.pra-onde li b { margin-left: auto; font-variant-numeric: tabular-nums; }
+.pra-onde i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+.p-custo { background: var(--texto-3); }
+.p-taxa { background: var(--series-2); }
+.p-imposto { background: #8e6bd8; }
+.p-lucro { background: var(--bom); }
+.pra-onde .nota { margin: 2px 0 0; font-weight: 600; }
+.salvar-produto { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.salvar-produto .campo { flex: 1 1 240px; }
+.impressoras { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; margin-bottom: 8px; }
+.imp-card { text-align: left; display: flex; flex-direction: column; gap: 3px; cursor: pointer; font: inherit; color: inherit; font-size: 13.5px; }
+.imp-card strong { font-size: 15px; }
+.imp-card:hover { border-color: var(--acento); }
+.imp-card.nova { align-items: center; justify-content: center; border-style: dashed; color: var(--acento); font-weight: 600; min-height: 96px; }
+.meta-trilho.grande { height: 16px; border-radius: 8px; }
+.meta-trilho.grande span { border-radius: 8px; }
+.so-celular { display: none; }
+.nav-mais { background: none; border: 0; cursor: pointer; color: var(--texto-2); font: inherit; width: 100%; }
+.folha-mais { background: var(--surface); width: 100%; border-radius: 16px 16px 0 0; padding: 12px 12px calc(84px + env(safe-area-inset-bottom)); display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; align-self: flex-end; }
+.folha-mais a { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 14px 6px; border-radius: 12px; text-decoration: none; color: var(--texto); font-size: 13px; font-weight: 600; background: var(--surface-2); }
+.folha-mais a.ativo { background: var(--acento-suave); color: var(--acento-forte); }
+.folha-mais svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
+@media (max-width: 820px) {
+  .nav li.secundaria { display: none; }
+  .so-celular { display: block; flex: 1; }
+  .nav-mais { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 10px; padding: 6px 2px; font-weight: 500; }
+  .nav-mais.ativo { color: var(--acento-forte); background: var(--acento-suave); border-radius: 8px; }
+  .nav-mais svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-linecap: round; }
+  .nav a { font-size: 11px; }
+  .modal-fundo:has(.folha-mais) { align-items: flex-end; padding: 0; z-index: 15; }
+}
+@media (max-width: 500px) { .form-grade.duas { grid-template-columns: 1fr; } }

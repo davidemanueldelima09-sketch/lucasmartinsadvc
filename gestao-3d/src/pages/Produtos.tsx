@@ -1,9 +1,10 @@
 import { useMemo, useState } from 'react'
 import { useDB, uid, salvar, remover } from '../store'
-import { custoProducao, precoSugerido, pesoTotal, nomeMateriais } from '../calc'
+import { custoProducao, pesoTotal, nomeMateriais } from '../calc'
+import PainelCalculo from '../PainelCalculo'
 import CamposPeca from '../CamposPeca'
 import type { Produto } from '../types'
-import { Cabecalho, Campo, Modal, Num, R$, pct, Vazio, confirmar } from '../ui'
+import { Cabecalho, Campo, Modal, R$, pct, Vazio, confirmar } from '../ui'
 
 export default function Produtos() {
   const { db, update } = useDB()
@@ -12,7 +13,7 @@ export default function Produtos() {
 
   const novo = (): Produto => ({
     id: uid(), nome: '', categoria: '', materiais: db.filamentos[0] ? [{ filamentoId: db.filamentos[0].id, gramas: 0 }] : [],
-    impressoraId: '', horas: 0, minutosTrabalho: 0, extras: 0, preco: 0,
+    impressoraId: db.impressoras[0]?.id ?? '', horas: 0, minutosTrabalho: 0, insumos: [], extras: 0, preco: 0,
   })
 
   const vendidos = useMemo(() => {
@@ -100,10 +101,7 @@ export default function Produtos() {
 function FormProduto({ inicial, onClose, onSalvar, onExcluir }: { inicial: Produto; onClose: () => void; onSalvar: (p: Produto) => void; onExcluir?: () => void }) {
   const { db } = useDB()
   const [p, setP] = useState(inicial)
-  const [margem, setMargem] = useState(db.config.margemPadraoPct)
   const set = (c: Partial<Produto>) => setP((x) => ({ ...x, ...c }))
-  const c = custoProducao(db, p)
-  const sugerido = precoSugerido(c.total, margem)
   const categorias = [...new Set(db.produtos.map((x) => x.categoria).filter(Boolean))]
 
   return (
@@ -129,48 +127,7 @@ function FormProduto({ inicial, onClose, onSalvar, onExcluir }: { inicial: Produ
       <h4 className="secao">Produção (veja no fatiador)</h4>
       <CamposPeca valor={p} onChange={set} />
 
-      <div className="calculadora">
-        <div>
-          <h4>Custo por unidade</h4>
-          <dl className="cascata">
-            <div><dt>Filamento</dt><dd>{R$(c.material)}</dd></div>
-            <div><dt>Energia</dt><dd>{R$(c.energia)}</dd></div>
-            <div><dt>Desgaste da máquina</dt><dd>{R$(c.maquina)}</dd></div>
-            <div><dt>Falhas ({db.config.taxaFalhaPct}%)</dt><dd>{R$(c.falha)}</dd></div>
-            <div><dt>Mão de obra</dt><dd>{R$(c.trabalho)}</dd></div>
-            <div><dt>Extras</dt><dd>{R$(c.extras)}</dd></div>
-            <div className="total"><dt>Custo total</dt><dd>{R$(c.total)}</dd></div>
-          </dl>
-        </div>
-        <div>
-          <h4>Preço sugerido</h4>
-          <label className="campo">
-            <span>Lucro desejado: {margem}% do preço</span>
-            <input type="range" min={0} max={80} value={margem} onChange={(e) => setMargem(Number(e.target.value))} />
-          </label>
-          <table className="tabela compacta">
-            <thead><tr><th>Canal</th><th className="n">Preço</th><th /></tr></thead>
-            <tbody>
-              <tr>
-                <td>Sem taxas</td><td className="n">{R$(sugerido)}</td>
-                <td><button className="btn mini" disabled={!Number.isFinite(sugerido)} onClick={() => set({ preco: Math.ceil(sugerido) })}>Usar</button></td>
-              </tr>
-              {db.canais.filter((k) => k.taxaPct || k.taxaFixa).map((k) => {
-                const s = precoSugerido(c.total, margem, k)
-                return <tr key={k.id}><td>{k.nome}</td><td className="n">{R$(s)}</td><td /></tr>
-              })}
-            </tbody>
-          </table>
-          <Campo label="Preço de venda (R$)">
-            <Num value={p.preco} onChange={(n) => set({ preco: n })} />
-          </Campo>
-          {p.preco > 0 && (
-            <p className={'nota ' + (p.preco - c.total < 0 ? 'ruim' : '')}>
-              Lucro por unidade (sem taxas): <strong>{R$(p.preco - c.total)}</strong> ({pct((p.preco - c.total) / p.preco)})
-            </p>
-          )}
-        </div>
-      </div>
+      <PainelCalculo param={p} preco={p.preco} setPreco={(n) => set({ preco: n })} />
     </Modal>
   )
 }

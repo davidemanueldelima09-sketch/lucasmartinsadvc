@@ -9,7 +9,7 @@ function novaVenda(db: DB): Venda {
   const c = db.canais[0]
   return {
     id: uid(), numero: proximoNumero(db), data: hoje(), prazo: '', cliente: '', contato: '',
-    canalId: c?.id ?? '', taxaPct: c?.taxaPct ?? 0, taxaFixa: c?.taxaFixa ?? 0,
+    canalId: c?.id ?? '', taxaPct: c?.taxaPct ?? 0, taxaFixa: c?.taxaFixa ?? 0, impostoPct: db.config.impostoPct || 0,
     itens: [], freteCobrado: 0, custoEnvio: 0, desconto: 0, status: 'producao', pago: false, obs: '',
   }
 }
@@ -20,7 +20,7 @@ function itemDoProduto(db: DB, produtoId: string): ItemVenda {
     id: uid(), produtoId: p?.id ?? '', descricao: p?.nome ?? '', qtd: 1, precoUnit: p?.preco ?? 0,
     materiais: p ? p.materiais.map((m) => ({ ...m })) : db.filamentos[0] ? [{ filamentoId: db.filamentos[0].id, gramas: 0 }] : [],
     impressoraId: p?.impressoraId ?? '', horas: p?.horas ?? 0,
-    minutosTrabalho: p?.minutosTrabalho ?? 0, extras: p?.extras ?? 0, custoUnit: 0,
+    minutosTrabalho: p?.minutosTrabalho ?? 0, insumos: p ? p.insumos.map((u) => ({ ...u })) : [], extras: p?.extras ?? 0, custoUnit: 0,
   }
   return recalcular(db, base)
 }
@@ -278,20 +278,21 @@ function FormVenda({ inicial, onClose, onSalvar, onExcluir }: { inicial: Venda; 
         <button className="btn" onClick={() => addItem('')}>+ Peça personalizada</button>
       </div>
 
-      <h4 className="secao">Frete, desconto e taxas</h4>
+      <h4 className="secao">Frete, desconto, taxas e imposto</h4>
       <div className="form-grade">
         <Campo label="Frete cobrado do cliente"><Num value={v.freteCobrado} onChange={(n) => set({ freteCobrado: n })} /></Campo>
         <Campo label="Custo real do envio"><Num value={v.custoEnvio} onChange={(n) => set({ custoEnvio: n })} /></Campo>
         <Campo label="Desconto (R$)"><Num value={v.desconto} onChange={(n) => set({ desconto: n })} /></Campo>
         <Campo label="Taxa do canal (%)"><Num value={v.taxaPct} onChange={(n) => set({ taxaPct: n })} /></Campo>
         <Campo label="Taxa fixa (R$)"><Num value={v.taxaFixa} onChange={(n) => set({ taxaFixa: n })} /></Campo>
+        <Campo label="Imposto (%)"><Num value={v.impostoPct} onChange={(n) => set({ impostoPct: n })} /></Campo>
         <Campo label="Observações" largo><textarea rows={2} value={v.obs} onChange={(e) => set({ obs: e.target.value })} placeholder="Cor, prazo, detalhes do pedido…" /></Campo>
       </div>
 
       <dl className="resumo-venda">
         <div><dt>Total cobrado</dt><dd>{R$(t.receita)}</dd></div>
         <div><dt>Custo das peças</dt><dd>{R$(t.custo)}</dd></div>
-        <div><dt>Taxas + envio</dt><dd>{R$(t.taxas + (v.custoEnvio || 0))}</dd></div>
+        <div><dt>Taxas, imposto e envio</dt><dd>{R$(t.taxas + t.impostos + (v.custoEnvio || 0))}</dd></div>
         <div className={t.lucro < 0 ? 'ruim' : 'bom'}><dt>Lucro</dt><dd>{R$(t.lucro)} <small>({pct(t.margem)})</small></dd></div>
       </dl>
     </Modal>

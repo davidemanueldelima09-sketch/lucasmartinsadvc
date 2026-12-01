@@ -22,6 +22,7 @@ export function dbInicial(): DB {
       margemPadraoPct: 40,
       metaFaturamento: 0,
       metaLucro: 0,
+      impostoPct: 0,
     },
     filamentos: [],
     produtos: [],
@@ -35,6 +36,8 @@ export function dbInicial(): DB {
     vendas: [],
     despesas: [],
     impressoras: [],
+    insumos: [],
+    investimentos: [],
   }
 }
 
@@ -63,7 +66,7 @@ export const temDadosLocais = (d: DB | null) =>
   !!d && (d.vendas.length > 0 || d.produtos.length > 0 || d.filamentos.length > 0 || d.despesas.length > 0)
 
 /* ---------- coleções sincronizadas ---------- */
-export const COLECOES = ['filamentos', 'produtos', 'canais', 'vendas', 'despesas', 'impressoras'] as const
+export const COLECOES = ['filamentos', 'produtos', 'canais', 'vendas', 'despesas', 'impressoras', 'insumos', 'investimentos'] as const
 type Colecao = (typeof COLECOES)[number]
 type Op = { colecao: Colecao | 'config'; id: string; dados: unknown | null } // dados null = apagar
 const chaveOp = (o: { colecao: string; id: string }) => `${o.colecao}/${o.id}`
@@ -312,7 +315,7 @@ export function useDB() {
   return c
 }
 
-type Lista = 'filamentos' | 'produtos' | 'canais' | 'vendas' | 'despesas' | 'impressoras'
+type Lista = (typeof COLECOES)[number]
 
 /** salva (cria ou substitui pelo id) um registro numa lista */
 export function salvar<K extends Lista>(db: DB, lista: K, item: DB[K][number]): DB {

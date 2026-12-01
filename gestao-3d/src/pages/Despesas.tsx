@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useDB, uid, hoje, salvar, remover } from '../store'
-import { CATEGORIAS_DESPESA, CAT_FILAMENTO } from '../calc'
+import { CATEGORIAS_DESPESA, CAT_FILAMENTO, CAT_INSUMO, despesaOperacional } from '../calc'
 import type { Despesa } from '../types'
 import { Cabecalho, Campo, Modal, Num, R$, dataBR, gramas, Vazio, confirmar } from '../ui'
 
@@ -53,14 +53,16 @@ export default function Despesas() {
                   {lista.map((d) => (
                     <tr key={d.id} className="clicavel" onClick={() => setEditando(d)}>
                       <td>{dataBR(d.data)}</td>
-                      <td>{d.categoria}{d.categoria === CAT_FILAMENTO && <small className="bloco mudo">estoque · {gramas(d.gramas || 0)}</small>}</td>
+                      <td>{d.categoria}{d.categoria === CAT_FILAMENTO && <small className="bloco mudo">estoque · {gramas(d.gramas || 0)}</small>}{d.categoria === CAT_INSUMO && <small className="bloco mudo">estoque · {d.qtd || 0} {db.insumos.find((i) => i.id === d.insumoId)?.unidade ?? 'un'}</small>}</td>
                       <td>{d.descricao || <span className="mudo">—</span>}</td>
                       <td className="n">{R$(d.valor)}</td>
                     </tr>
                   ))}
                   {lista.length === 0 && <tr><td colSpan={4} className="mudo">Nada neste filtro.</td></tr>}
                 </tbody>
-                <tfoot><tr><td colSpan={3}>Total</td><td className="n">{R$(total)}</td></tr></tfoot>
+                <tfoot>
+                  <tr><td colSpan={3}>Total <small className="mudo">· {R$(lista.filter(despesaOperacional).reduce((s, d) => s + d.valor, 0))} despesas do mês + {R$(lista.filter((d) => !despesaOperacional(d)).reduce((s, d) => s + d.valor, 0))} compras de estoque</small></td><td className="n">{R$(total)}</td></tr>
+                </tfoot>
               </table>
             </div>
           </div>
@@ -94,6 +96,7 @@ function FormDespesa({ inicial, existe, onClose, onSalvar, onExcluir }: { inicia
   const [d, setD] = useState(inicial)
   const set = (c: Partial<Despesa>) => setD((x) => ({ ...x, ...c }))
   const ehFil = d.categoria === CAT_FILAMENTO
+  const ehIns = d.categoria === CAT_INSUMO
   return (
     <Modal
       titulo={existe ? 'Editar despesa' : 'Nova despesa'}
@@ -103,7 +106,7 @@ function FormDespesa({ inicial, existe, onClose, onSalvar, onExcluir }: { inicia
           {existe && <button className="btn perigo" onClick={onExcluir}>Excluir</button>}
           <span className="espaco" />
           <button className="btn" onClick={onClose}>Cancelar</button>
-          <button className="btn primario" disabled={!d.valor} onClick={() => onSalvar(ehFil ? d : { ...d, filamentoId: undefined, gramas: undefined })}>Salvar</button>
+          <button className="btn primario" disabled={!d.valor} onClick={() => onSalvar({ ...d, ...(ehFil ? {} : { filamentoId: undefined, gramas: undefined }), ...(ehIns ? {} : { insumoId: undefined, qtd: undefined }) })}>Salvar</button>
         </>
       }
     >
@@ -128,7 +131,18 @@ function FormDespesa({ inicial, existe, onClose, onSalvar, onExcluir }: { inicia
           </>
         )}
       </div>
-      {ehFil && <p className="nota">Compras de filamento entram no estoque e não reduzem o lucro do mês; o custo é contado peça a peça nas vendas.</p>}
+      {ehIns && (
+        <div className="form-grade" style={{ marginTop: 12 }}>
+          <Campo label="Insumo">
+            <select value={d.insumoId ?? ''} onChange={(e) => set({ insumoId: e.target.value || undefined })}>
+              <option value="">—</option>
+              {db.insumos.map((i) => <option key={i.id} value={i.id}>{i.nome}</option>)}
+            </select>
+          </Campo>
+          <Campo label="Quantidade comprada"><Num value={d.qtd ?? 0} onChange={(n) => set({ qtd: n })} /></Campo>
+        </div>
+      )}
+      {(ehFil || ehIns) && <p className="nota">Compras de estoque não reduzem o lucro do mês; o custo é contado peça a peça nas vendas.</p>}
     </Modal>
   )
 }

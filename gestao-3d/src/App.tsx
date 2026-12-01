@@ -6,32 +6,43 @@ import Clientes from './pages/Clientes'
 import Painel from './pages/Painel'
 import Vendas from './pages/Vendas'
 import Produtos from './pages/Produtos'
-import Filamentos from './pages/Filamentos'
+import Estoque from './pages/Estoque'
+import Calculadora from './pages/Calculadora'
+import Investimentos from './pages/Investimentos'
 import Despesas from './pages/Despesas'
 import Config from './pages/Config'
 
 const PAGINAS = [
   { id: 'painel', nome: 'Painel', icone: 'M3 13h8V3H3zm0 8h8v-6H3zm10 0h8V11h-8zm0-18v6h8V3z', C: Painel },
   { id: 'vendas', nome: 'Vendas', icone: 'M7 18a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm10 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM5.2 5H21l-2 8H7.2L5.2 5zM5.2 5 4.4 2H1', C: Vendas },
+  { id: 'calculadora', nome: 'Calculadora', icone: 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM7 5h10v4H7zM8 13h.01M12 13h.01M16 13h.01M8 17h.01M12 17h.01M16 17h.01', C: Calculadora },
   { id: 'clientes', nome: 'Clientes', icone: 'M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20M10 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM20 20v-1.5a3.5 3.5 0 0 0-2.6-3.4M15.5 4.1a3.5 3.5 0 0 1 0 6.8', C: Clientes },
   { id: 'produtos', nome: 'Produtos', icone: 'M12 2 3 7v10l9 5 9-5V7zm0 0v20M3 7l9 5 9-5', C: Produtos },
-  { id: 'filamentos', nome: 'Filamentos', icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', C: Filamentos },
+  { id: 'estoque', nome: 'Estoque', icone: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 6a3 3 0 1 0 0 6 3 3 0 0 0 0-6z', C: Estoque },
   { id: 'despesas', nome: 'Despesas', icone: 'M4 4h16v16H4zM8 9h8M8 13h8M8 17h5', C: Despesas },
+  { id: 'investimentos', nome: 'Investimentos', icone: 'M3 20h18M5 20V10l7-6 7 6v10M9 20v-6h6v6', C: Investimentos },
   { id: 'config', nome: 'Ajustes', icone: 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15l1.6 1-2 3.4-1.8-.7a7 7 0 0 1-2.2 1.3L14.7 22h-4l-.3-2a7 7 0 0 1-2.2-1.3l-1.8.7-2-3.4 1.6-1a7 7 0 0 1 0-2.6l-1.6-1 2-3.4 1.8.7A7 7 0 0 1 10.4 4l.3-2h4l.3 2a7 7 0 0 1 2.2 1.3l1.8-.7 2 3.4-1.6 1a7 7 0 0 1 0 2.6z', C: Config },
 ] as const
 
 type PagId = (typeof PAGINAS)[number]['id']
+/** no celular, só estas ficam na barra; o resto vai em "Mais" */
+const PRINCIPAIS: string[] = ['painel', 'vendas', 'calculadora', 'estoque']
 
 function lerHash(): PagId {
-  const h = location.hash.replace('#', '').split('?')[0]
+  let h = location.hash.replace('#', '').split('?')[0]
+  if (h === 'filamentos') h = 'estoque'
   return (PAGINAS.find((p) => p.id === h)?.id ?? 'painel') as PagId
 }
 
 export default function App({ conta }: { conta: AcoesConta }) {
   const { db, sync, modo } = useDB()
   const [pag, setPag] = useState<PagId>(lerHash)
+  const [mais, setMais] = useState(false)
   useEffect(() => {
-    const f = () => setPag(lerHash())
+    const f = () => {
+      setPag(lerHash())
+      setMais(false)
+    }
     window.addEventListener('hashchange', f)
     return () => window.removeEventListener('hashchange', f)
   }, [])
@@ -51,7 +62,7 @@ export default function App({ conta }: { conta: AcoesConta }) {
         </div>
         <ul>
           {PAGINAS.map((p) => (
-            <li key={p.id}>
+            <li key={p.id} className={PRINCIPAIS.includes(p.id) ? 'principal' : 'secundaria'}>
               <a href={'#' + p.id} className={p.id === pag ? 'ativo' : ''} aria-current={p.id === pag ? 'page' : undefined}>
                 <svg viewBox="0 0 24 24" aria-hidden>
                   <path d={p.icone} />
@@ -60,12 +71,30 @@ export default function App({ conta }: { conta: AcoesConta }) {
               </a>
             </li>
           ))}
+          <li className="so-celular">
+            <button className={'nav-mais' + (!PRINCIPAIS.includes(pag) ? ' ativo' : '')} onClick={() => setMais(true)} aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h.01M12 12h.01M19 12h.01" strokeWidth="3" /></svg>
+              <span>{!PRINCIPAIS.includes(pag) ? PAGINAS.find((p) => p.id === pag)!.nome : 'Mais'}</span>
+            </button>
+          </li>
         </ul>
         <StatusSync estado={sync.estado} pendentes={sync.pendentes} nuvem={modo.tipo === 'nuvem'} />
       </nav>
       <main className="conteudo">
         <Atual />
       </main>
+      {mais && (
+        <div className="modal-fundo" onMouseDown={(e) => e.target === e.currentTarget && setMais(false)}>
+          <div className="folha-mais" role="dialog" aria-label="Mais telas">
+            {PAGINAS.filter((p) => !PRINCIPAIS.includes(p.id)).map((p) => (
+              <a key={p.id} href={'#' + p.id} className={p.id === pag ? 'ativo' : ''} onClick={() => setMais(false)}>
+                <svg viewBox="0 0 24 24" aria-hidden><path d={p.icone} /></svg>
+                <span>{p.nome}</span>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
     </ContaCtx.Provider>
   )

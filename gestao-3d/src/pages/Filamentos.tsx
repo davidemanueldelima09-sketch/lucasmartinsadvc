@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { useDB, uid, hoje, salvar, remover } from '../store'
 import { CAT_FILAMENTO, estoqueFilamento } from '../calc'
 import type { Filamento } from '../types'
-import { Cabecalho, Campo, Modal, Num, R$, gramas, Vazio, confirmar } from '../ui'
+import { Campo, Modal, Num, R$, gramas, Vazio, confirmar } from '../ui'
 
-const MATERIAIS = ['PLA', 'PLA Silk', 'PETG', 'ABS', 'ASA', 'TPU', 'Resina', 'Nylon', 'PLA-CF']
+export const MATERIAIS = ['PLA', 'PLA Silk', 'PETG', 'ABS', 'ASA', 'TPU', 'Resina', 'Nylon', 'PLA-CF']
 
-export default function Filamentos() {
+export function ListaFilamentos() {
   const { db, update } = useDB()
   const [editando, setEditando] = useState<Filamento | null>(null)
   const [comprando, setComprando] = useState<Filamento | null>(null)
@@ -16,9 +16,10 @@ export default function Filamentos() {
 
   return (
     <>
-      <Cabecalho titulo="Filamentos" sub={db.filamentos.length ? `Estoque avaliado em ${R$(valorEstoque)}` : 'Estoque de material'}>
+      <div className="sub-cab">
+        <p className="mudo">{db.filamentos.length ? `${db.filamentos.length} filamentos · estoque avaliado em ${R$(valorEstoque)}` : 'Cadastre cada filamento com material, cor e marca'}</p>
         <button className="btn primario" onClick={() => setEditando(novo())}>+ Novo filamento</button>
-      </Cabecalho>
+      </div>
 
       {db.filamentos.length === 0 ? (
         <Vazio

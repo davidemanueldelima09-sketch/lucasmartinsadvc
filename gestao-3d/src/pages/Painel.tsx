@@ -84,8 +84,8 @@ export default function Painel() {
 
       <section className="kpis">
         <Kpi rotulo="Faturamento" valor={R$(r.faturamento)} det={`${r.pedidos} pedido${r.pedidos === 1 ? '' : 's'} · ticket ${R$(r.ticket)}`} />
-        <Kpi rotulo="Custo das peças" valor={R$(r.custo)} det={`+ ${R$(r.taxas)} em taxas · ${R$(r.envio)} envio`} />
-        <Kpi rotulo="Despesas do mês" valor={R$(r.operacionais)} det={r.comprasFilamento ? `+ ${R$(r.comprasFilamento)} em filamento (estoque)` : 'operacionais'} />
+        <Kpi rotulo="Custo das peças" valor={R$(r.custo)} det={`+ ${R$(r.taxas)} taxas · ${R$(r.impostos)} imposto · ${R$(r.envio)} envio`} />
+        <Kpi rotulo="Despesas do mês" valor={R$(r.operacionais)} det={r.comprasFilamento ? `+ ${R$(r.comprasFilamento)} em compras de estoque` : 'operacionais'} />
         <Kpi
           rotulo="Lucro líquido"
           valor={R$(r.lucroLiquido)}
@@ -116,6 +116,7 @@ export default function Painel() {
             <div><dt>Faturamento</dt><dd>{R$(r.faturamento)}</dd></div>
             <div><dt>− Custo das peças</dt><dd>{R$(-r.custo)}</dd></div>
             <div><dt>− Taxas dos canais</dt><dd>{R$(-r.taxas)}</dd></div>
+            {r.impostos > 0 && <div><dt>− Impostos</dt><dd>{R$(-r.impostos)}</dd></div>}
             <div><dt>− Custo de envio</dt><dd>{R$(-r.envio)}</dd></div>
             <div className="sub"><dt>= Lucro das vendas</dt><dd>{R$(r.lucroVendas)}</dd></div>
             <div><dt>− Despesas operacionais</dt><dd>{R$(-r.operacionais)}</dd></div>

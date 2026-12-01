@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import { useDB, uid, salvar, remover, dbInicial, hoje, lerDBLocal, temDadosLocais, COLECOES } from '../store'
-import { totaisVenda, custoProducao, normalizar, STATUS } from '../calc'
+import { totaisVenda, custoProducao, custoHoraImpressora, normalizar, CAT_INSUMO, STATUS } from '../calc'
 import { useConta } from '../conta'
 import { supabase } from '../supabase'
 import type { Canal, Config as Cfg, DB, Impressora } from '../types'
-import { Cabecalho, Campo, Num, R$, confirmar } from '../ui'
+import { Cabecalho, Campo, Modal, Num, R$, confirmar } from '../ui'
 
 export default function Config() {
   const { db, update, substituir, modo } = useDB()
@@ -12,7 +12,7 @@ export default function Config() {
   const arquivo = useRef<HTMLInputElement>(null)
   const set = (c: Partial<Cfg>) => update((d) => ({ ...d, config: { ...d.config, ...c } }))
   const setCanal = (c: Canal) => update((d) => salvar(d, 'canais', c))
-  const setImp = (i: Impressora) => update((d) => salvar(d, 'impressoras', i))
+  const [impEdit, setImpEdit] = useState<Impressora | null>(null)
   const c = db.config
   const custoLuzHora = (c.impressoraWatts / 1000) * c.kwhPreco
 
@@ -66,35 +66,33 @@ export default function Config() {
           <Campo label="Sua hora de trabalho (R$/h)" dica="Para acabamento, pintura e montagem"><Num value={c.valorHoraTrabalho} onChange={(n) => set({ valorHoraTrabalho: n })} /></Campo>
           <Campo label="Taxa de falha (%)" dica="Impressões perdidas / reimpressões"><Num value={c.taxaFalhaPct} onChange={(n) => set({ taxaFalhaPct: n })} /></Campo>
           <Campo label="Lucro desejado (% do preço)" dica="Usado no preço sugerido"><Num value={c.margemPadraoPct} onChange={(n) => set({ margemPadraoPct: n })} /></Campo>
+          <Campo label="Imposto sobre vendas (%)" dica="Ex.: Simples Nacional ~6%. MEI: deixe 0 e lance o DAS em Despesas"><Num value={c.impostoPct} onChange={(n) => set({ impostoPct: n })} /></Campo>
         </div>
       </section>
 
       <section className="cartao">
         <h3>Impressoras</h3>
-        <p className="nota">Cada impressora tem consumo e desgaste próprios. Escolha a impressora em cada produto para o custo ficar exato.</p>
-        <div className="canais">
-          <div className="canal imp cab"><span>Nome</span><span>Consumo (W)</span><span>Desgaste R$/h</span><span /></div>
+        <p className="nota">Informe quanto pagou e quantas horas ela deve durar: o sistema calcula o custo de desgaste por hora e coloca o valor pago em Investimentos.</p>
+        <div className="impressoras">
           {db.impressoras.map((i) => (
-            <div className="canal imp" key={i.id}>
-              <input value={i.nome} onChange={(e) => setImp({ ...i, nome: e.target.value })} aria-label="Nome da impressora" />
-              <Num value={i.watts} onChange={(n) => setImp({ ...i, watts: n })} />
-              <Num value={i.custoHora} onChange={(n) => setImp({ ...i, custoHora: n })} />
-              <button className="btn-icone" aria-label={`Remover ${i.nome}`}
-                onClick={() => confirmar(`Remover a impressora "${i.nome}"? Produtos que usam ela passam a usar o padrão.`) && update((d) => remover(d, 'impressoras', i.id))}>✕</button>
-            </div>
+            <button key={i.id} className="cartao imp-card" onClick={() => setImpEdit(i)}>
+              <strong>{i.nome}</strong>
+              <span className="mudo">{i.watts} W · desgaste {R$(i.custoHora)}/h</span>
+              <span className="mudo">{i.valorPago ? `pago ${R$(i.valorPago)} · vida útil ${i.vidaUtilHoras.toLocaleString('pt-BR')} h` : 'valor pago não informado'}</span>
+              <span className="mudo">luz {R$((i.watts / 1000) * c.kwhPreco)}/h</span>
+            </button>
           ))}
-          <div className="canal imp padrao">
-            <span>Padrão (sem impressora definida)</span>
-            <Num value={c.impressoraWatts} onChange={(n) => set({ impressoraWatts: n })} />
-            <Num value={c.custoHoraMaquina} onChange={(n) => set({ custoHoraMaquina: n })} />
-            <span />
-          </div>
+          <button className="cartao imp-card nova" onClick={() => setImpEdit({ id: uid(), nome: `Impressora ${db.impressoras.length + 1}`, watts: 150, custoHora: 0, valorPago: 0, dataCompra: hoje(), vidaUtilHoras: 5000, manutencaoHora: 0.3 })}>
+            + Adicionar impressora
+          </button>
         </div>
-        <button className="btn" onClick={() => setImp({ id: uid(), nome: `Impressora ${db.impressoras.length + 1}`, watts: c.impressoraWatts, custoHora: c.custoHoraMaquina })}>+ Adicionar impressora</button>
-        <p className="nota">Energia padrão: {R$(custoLuzHora)} por hora de impressão.</p>
         <details className="ajuda">
-          <summary>Como calcular o desgaste da máquina?</summary>
-          <p>Exemplo: impressora de R$ 3.000 com vida útil estimada de 5.000 horas = R$ 0,60/h. Some peças de reposição (bicos, correias, PEI): se gasta uns R$ 400 a cada 1.000 h, mais R$ 0,40/h. Total ≈ R$ 1,00/h. Consumo: impressoras FDM comuns usam 100–200 W em média (a mesa aquecida puxa mais no início).</p>
+          <summary>Valores padrão (para peças sem impressora definida)</summary>
+          <div className="form-grade" style={{ marginTop: 10 }}>
+            <Campo label="Consumo padrão (W)"><Num value={c.impressoraWatts} onChange={(n) => set({ impressoraWatts: n })} /></Campo>
+            <Campo label="Desgaste padrão (R$/h)"><Num value={c.custoHoraMaquina} onChange={(n) => set({ custoHoraMaquina: n })} /></Campo>
+          </div>
+          <p>Energia padrão: {R$(custoLuzHora)} por hora de impressão.</p>
         </details>
       </section>
 
@@ -146,7 +144,65 @@ export default function Config() {
           <button className="btn perigo" onClick={() => confirmar('Apagar TODOS os dados da loja? Isso não pode ser desfeito. Baixe um backup antes.') && substituir({ ...dbInicial(), config: { ...dbInicial().config, nomeLoja: db.config.nomeLoja } })}>Apagar tudo</button>
         </div>
       </section>
+      {impEdit && (
+        <FormImpressora
+          inicial={impEdit}
+          existe={db.impressoras.some((x) => x.id === impEdit.id)}
+          onClose={() => setImpEdit(null)}
+          onSalvar={(i) => { update((d) => salvar(d, 'impressoras', i)); setImpEdit(null) }}
+          onExcluir={() => {
+            if (confirmar(`Remover a impressora "${impEdit.nome}"? Produtos que usam ela passam a usar os valores padrão.`)) { update((d) => remover(d, 'impressoras', impEdit.id)); setImpEdit(null) }
+          }}
+        />
+      )}
     </>
+  )
+}
+
+/* ---------- impressora ---------- */
+function FormImpressora({ inicial, existe, onClose, onSalvar, onExcluir }: { inicial: Impressora; existe: boolean; onClose: () => void; onSalvar: (i: Impressora) => void; onExcluir: () => void }) {
+  const { db } = useDB()
+  const [i, setI] = useState(inicial)
+  const [manual, setManual] = useState(existe && !inicial.valorPago && inicial.custoHora > 0)
+  const set = (c: Partial<Impressora>) => setI((x) => ({ ...x, ...c }))
+  const calculado = custoHoraImpressora(i.valorPago, i.vidaUtilHoras, i.manutencaoHora)
+  const final = manual ? i.custoHora : calculado
+  const luz = (i.watts / 1000) * db.config.kwhPreco
+  return (
+    <Modal
+      titulo={existe ? 'Editar impressora' : 'Nova impressora'}
+      onClose={onClose}
+      rodape={
+        <>
+          {existe && <button className="btn perigo" onClick={onExcluir}>Remover</button>}
+          <span className="espaco" />
+          <button className="btn" onClick={onClose}>Cancelar</button>
+          <button className="btn primario" disabled={!i.nome.trim()} onClick={() => onSalvar({ ...i, nome: i.nome.trim(), custoHora: Math.round(final * 10000) / 10000 })}>Salvar</button>
+        </>
+      }
+    >
+      <div className="form-grade">
+        <Campo label="Nome / modelo"><input value={i.nome} onChange={(e) => set({ nome: e.target.value })} autoFocus /></Campo>
+        <Campo label="Consumo médio (W)" dica="FDM comum: 100–200 W"><Num value={i.watts} onChange={(n) => set({ watts: n })} /></Campo>
+        <Campo label="Valor pago (R$)" dica="Com frete e acessórios que vieram junto"><Num value={i.valorPago} onChange={(n) => set({ valorPago: n })} /></Campo>
+        <Campo label="Data da compra"><input type="date" value={i.dataCompra} onChange={(e) => set({ dataCompra: e.target.value })} /></Campo>
+        <Campo label="Vida útil (horas de impressão)" dica="Comum: 3.000 a 10.000 h"><Num value={i.vidaUtilHoras} onChange={(n) => set({ vidaUtilHoras: n })} /></Campo>
+        <Campo label="Manutenção (R$ por hora)" dica="Bicos, correias, mesa… ex.: R$ 300 a cada 1.000 h = 0,30"><Num value={i.manutencaoHora} onChange={(n) => set({ manutencaoHora: n })} /></Campo>
+      </div>
+      <dl className="cascata" style={{ marginTop: 16 }}>
+        <div><dt>Desgaste: {R$(i.valorPago)} ÷ {(i.vidaUtilHoras || 0).toLocaleString('pt-BR')} h</dt><dd>{R$(i.vidaUtilHoras > 0 ? i.valorPago / i.vidaUtilHoras : 0)}/h</dd></div>
+        <div><dt>+ Manutenção</dt><dd>{R$(i.manutencaoHora)}/h</dd></div>
+        <div className="sub"><dt>= Custo da máquina por hora</dt><dd>{R$(final)}/h</dd></div>
+        <div><dt>Energia ({i.watts} W × {R$(db.config.kwhPreco)}/kWh)</dt><dd>{R$(luz)}/h</dd></div>
+        <div className="total"><dt>Custo total por hora imprimindo</dt><dd>{R$(final + luz)}/h</dd></div>
+      </dl>
+      <label className="check" style={{ marginTop: 8 }}>
+        <input type="checkbox" checked={manual} onChange={(e) => { setManual(e.target.checked); if (e.target.checked && !i.custoHora) set({ custoHora: calculado }) }} />
+        Prefiro digitar o custo por hora
+      </label>
+      {manual && <Campo label="Custo da máquina por hora (R$)"><Num value={i.custoHora} onChange={(n) => set({ custoHora: n })} /></Campo>}
+      {i.valorPago > 0 && <p className="nota">O valor pago aparece em Investimentos, no total investido na loja.</p>}
+    </Modal>
   )
 }
 
@@ -295,27 +351,39 @@ function Conta() {
 /* ---------- dados de exemplo ---------- */
 function exemplo(atual: DB): DB {
   const db = dbInicial()
-  db.config = { ...atual.config, metaFaturamento: 1500, metaLucro: 500 }
+  db.config = { ...atual.config, metaFaturamento: 1500, metaLucro: 500, impostoPct: atual.config.impostoPct || 6 }
   db.canais = atual.canais.length ? atual.canais : db.canais
   const d = (diasAtras: number) => {
     const x = new Date()
     x.setDate(x.getDate() - diasAtras)
     return `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`
   }
-  const i1 = { id: uid(), nome: 'Bambu A1', watts: 95, custoHora: 0.9 }
-  const i2 = { id: uid(), nome: 'Ender 3 V3', watts: 160, custoHora: 0.7 }
+  const i1 = { id: uid(), nome: 'Bambu A1', watts: 95, valorPago: 3800, dataCompra: d(200), vidaUtilHoras: 6000, manutencaoHora: 0.3, custoHora: 0 }
+  const i2 = { id: uid(), nome: 'Ender 3 V3', watts: 160, valorPago: 1900, dataCompra: d(300), vidaUtilHoras: 5000, manutencaoHora: 0.3, custoHora: 0 }
+  for (const i of [i1, i2]) i.custoHora = custoHoraImpressora(i.valorPago, i.vidaUtilHoras, i.manutencaoHora)
   db.impressoras = [i1, i2]
+  const caixaP = { id: uid(), nome: 'Caixa kraft P', categoria: 'Embalagem', unidade: 'un', precoUnit: 1.8, estoqueInicial: 60, minimo: 15 }
+  const caixaM = { id: uid(), nome: 'Caixa kraft M', categoria: 'Embalagem', unidade: 'un', precoUnit: 3.2, estoqueInicial: 25, minimo: 10 }
+  const saquinho = { id: uid(), nome: 'Saquinho zip', categoria: 'Embalagem', unidade: 'un', precoUnit: 0.15, estoqueInicial: 300, minimo: 50 }
+  const argola = { id: uid(), nome: 'Argola de chaveiro', categoria: 'Acessório (ímã, argola, parafuso…)', unidade: 'un', precoUnit: 0.35, estoqueInicial: 200, minimo: 50 }
+  const tinta = { id: uid(), nome: 'Tinta acrílica', categoria: 'Tinta / acabamento', unidade: 'ml', precoUnit: 0.12, estoqueInicial: 250, minimo: 50 }
+  db.insumos = [caixaP, caixaM, saquinho, argola, tinta]
+  db.investimentos = [
+    { id: uid(), data: d(300), categoria: 'Ferramentas e acessórios', descricao: 'Espátulas, alicates, lixas, estilete', valor: 180 },
+    { id: uid(), data: d(300), categoria: 'Móveis e estrutura', descricao: 'Bancada e prateleira', valor: 450 },
+    { id: uid(), data: d(290), categoria: 'Estoque inicial', descricao: '5 rolos de filamento', valor: 520 },
+  ]
   const f1 = { id: uid(), material: 'PLA', cor: 'Preto', marca: 'Voolt', precoKg: 99.9, estoqueInicialG: 1500, minimoG: 400 }
   const f2 = { id: uid(), material: 'PLA Silk', cor: 'Dourado', marca: '3D Lab', precoKg: 129.9, estoqueInicialG: 900, minimoG: 300 }
   const f3 = { id: uid(), material: 'PETG', cor: 'Branco', marca: 'Voolt', precoKg: 109.9, estoqueInicialG: 2000, minimoG: 500 }
   const f4 = { id: uid(), material: 'PLA', cor: 'Vermelho', marca: 'Voolt', precoKg: 99.9, estoqueInicialG: 800, minimoG: 300 }
   db.filamentos = [f1, f2, f3, f4]
   const p = [
-    { id: uid(), nome: 'Vaso geométrico M', categoria: 'Decoração', materiais: [{ filamentoId: f2.id, gramas: 120 }], impressoraId: i2.id, horas: 5, minutosTrabalho: 10, extras: 3, preco: 65 },
-    { id: uid(), nome: 'Chaveiro personalizado', categoria: 'Brindes', materiais: [{ filamentoId: f1.id, gramas: 5 }, { filamentoId: f3.id, gramas: 3 }], impressoraId: i1.id, horas: 0.5, minutosTrabalho: 3, extras: 1, preco: 12 },
-    { id: uid(), nome: 'Suporte de headset', categoria: 'Gamer', materiais: [{ filamentoId: f1.id, gramas: 140 }], impressoraId: i2.id, horas: 6, minutosTrabalho: 15, extras: 2.5, preco: 79.9 },
-    { id: uid(), nome: 'Organizador de mesa', categoria: 'Escritório', materiais: [{ filamentoId: f3.id, gramas: 210 }], impressoraId: i2.id, horas: 8, minutosTrabalho: 10, extras: 3, preco: 89.9 },
-    { id: uid(), nome: 'Miniatura colorida', categoria: 'Colecionáveis', materiais: [{ filamentoId: f4.id, gramas: 25 }, { filamentoId: f1.id, gramas: 10 }, { filamentoId: f3.id, gramas: 15 }], impressoraId: i1.id, horas: 4, minutosTrabalho: 20, extras: 1, preco: 59.9 },
+    { id: uid(), nome: 'Vaso geométrico M', categoria: 'Decoração', materiais: [{ filamentoId: f2.id, gramas: 120 }], impressoraId: i2.id, horas: 5, minutosTrabalho: 10, insumos: [{ insumoId: caixaM.id, qtd: 1 }], extras: 0, preco: 65 },
+    { id: uid(), nome: 'Chaveiro personalizado', categoria: 'Brindes', materiais: [{ filamentoId: f1.id, gramas: 5 }, { filamentoId: f3.id, gramas: 3 }], impressoraId: i1.id, horas: 0.5, minutosTrabalho: 3, insumos: [{ insumoId: saquinho.id, qtd: 1 }, { insumoId: argola.id, qtd: 1 }], extras: 0, preco: 12 },
+    { id: uid(), nome: 'Suporte de headset', categoria: 'Gamer', materiais: [{ filamentoId: f1.id, gramas: 140 }], impressoraId: i2.id, horas: 6, minutosTrabalho: 15, insumos: [{ insumoId: caixaM.id, qtd: 1 }], extras: 1, preco: 79.9 },
+    { id: uid(), nome: 'Organizador de mesa', categoria: 'Escritório', materiais: [{ filamentoId: f3.id, gramas: 210 }], impressoraId: i2.id, horas: 8, minutosTrabalho: 10, insumos: [{ insumoId: caixaM.id, qtd: 1 }], extras: 0, preco: 89.9 },
+    { id: uid(), nome: 'Miniatura colorida', categoria: 'Colecionáveis', materiais: [{ filamentoId: f4.id, gramas: 25 }, { filamentoId: f1.id, gramas: 10 }, { filamentoId: f3.id, gramas: 15 }], impressoraId: i1.id, horas: 4, minutosTrabalho: 20, insumos: [{ insumoId: caixaP.id, qtd: 1 }, { insumoId: tinta.id, qtd: 5 }], extras: 0, preco: 59.9 },
   ]
   db.produtos = p
   const [balcao, insta, cartao, shopee] = db.canais
@@ -323,9 +391,9 @@ function exemplo(atual: DB): DB {
   const venda = (dias: number, cliente: string, contato: string, canal: Canal, itens: [number, number][], status: DB['vendas'][number]['status'], pago: boolean, frete = 0, envio = 0, prazo = '') => {
     const its = itens.map(([idx, q]) => {
       const pr = p[idx]
-      return { id: uid(), produtoId: pr.id, descricao: pr.nome, qtd: q, precoUnit: pr.preco, materiais: pr.materiais.map((m) => ({ ...m })), impressoraId: pr.impressoraId, horas: pr.horas, minutosTrabalho: pr.minutosTrabalho, extras: pr.extras, custoUnit: custoProducao(db, pr).total }
+      return { id: uid(), produtoId: pr.id, descricao: pr.nome, qtd: q, precoUnit: pr.preco, materiais: pr.materiais.map((m) => ({ ...m })), impressoraId: pr.impressoraId, horas: pr.horas, minutosTrabalho: pr.minutosTrabalho, insumos: pr.insumos.map((u) => ({ ...u })), extras: pr.extras, custoUnit: custoProducao(db, pr).total }
     })
-    db.vendas.push({ id: uid(), numero: n++, data: d(dias), prazo, cliente, contato, canalId: canal?.id ?? '', taxaPct: canal?.taxaPct ?? 0, taxaFixa: canal?.taxaFixa ?? 0, itens: its, freteCobrado: frete, custoEnvio: envio, desconto: 0, status, pago, obs: '' })
+    db.vendas.push({ id: uid(), numero: n++, data: d(dias), prazo, cliente, contato, canalId: canal?.id ?? '', taxaPct: canal?.taxaPct ?? 0, taxaFixa: canal?.taxaFixa ?? 0, impostoPct: db.config.impostoPct, itens: its, freteCobrado: frete, custoEnvio: envio, desconto: 0, status, pago, obs: '' })
   }
   venda(150, 'Ana Souza', '(88) 99999-1234', insta, [[0, 2]], 'entregue', true)
   venda(120, 'Carlos Lima', '', shopee, [[2, 1]], 'entregue', true, 15, 15)
@@ -347,5 +415,6 @@ function exemplo(atual: DB): DB {
   desp(100, 'Manutenção / peças', 'Bico 0.4 + correia', 85)
   desp(45, 'Embalagem', 'Caixas e plástico bolha', 120)
   db.despesas.push({ id: uid(), data: d(10), categoria: 'Compra de filamento', descricao: '2× PLA Preto Voolt', valor: 199.8, filamentoId: f1.id, gramas: 2000 })
+  db.despesas.push({ id: uid(), data: d(12), categoria: CAT_INSUMO, descricao: '50 un Caixa kraft P', valor: 90, insumoId: caixaP.id, qtd: 50 })
   return db
 }

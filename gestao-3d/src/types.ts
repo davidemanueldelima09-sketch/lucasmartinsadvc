@@ -17,14 +17,48 @@ export interface Config {
   /** metas mensais (0 = sem meta) */
   metaFaturamento: number
   metaLucro: number
+  /** imposto sobre a venda (% do valor vendido), ex.: Simples Nacional */
+  impostoPct: number
 }
 
 export interface Impressora {
   id: ID
   nome: string
   watts: number
-  /** depreciação + manutenção por hora (R$/h) */
+  /** custo por hora de uso (calculado: valor pago ÷ vida útil + manutenção) */
   custoHora: number
+  /** quanto foi pago na impressora (entra em Investimentos) */
+  valorPago: number
+  dataCompra: string
+  /** horas de impressão que ela deve durar */
+  vidaUtilHoras: number
+  /** bicos, correias, mesa… por hora de uso (R$/h) */
+  manutencaoHora: number
+}
+
+/** embalagem, ímã, argola, tinta… com estoque próprio */
+export interface Insumo {
+  id: ID
+  nome: string
+  categoria: string
+  /** un, m, ml, g… */
+  unidade: string
+  precoUnit: number
+  estoqueInicial: number
+  minimo: number
+}
+
+export interface UsoInsumo {
+  insumoId: ID
+  qtd: number
+}
+
+export interface Investimento {
+  id: ID
+  data: string
+  categoria: string
+  descricao: string
+  valor: number
 }
 
 /** um filamento usado na peça (peças multicor têm vários) */
@@ -52,7 +86,8 @@ export interface Produto {
   impressoraId: ID
   horas: number
   minutosTrabalho: number
-  /** embalagem, peças compradas, tinta, ímãs… (R$ por unidade) */
+  insumos: UsoInsumo[]
+  /** outros custos avulsos (R$ por unidade) */
   extras: number
   preco: number
 }
@@ -76,6 +111,7 @@ export interface ItemVenda {
   impressoraId: ID
   horas: number
   minutosTrabalho: number
+  insumos: UsoInsumo[]
   extras: number
   /** custo calculado no momento da venda (não muda se os preços mudarem depois) */
   custoUnit: number
@@ -92,6 +128,8 @@ export interface Venda {
   canalId: ID
   taxaPct: number
   taxaFixa: number
+  /** imposto copiado dos Ajustes no momento da venda */
+  impostoPct: number
   itens: ItemVenda[]
   freteCobrado: number
   custoEnvio: number
@@ -110,6 +148,9 @@ export interface Despesa {
   /** só para compras de filamento: entra no estoque */
   filamentoId?: ID
   gramas?: number
+  /** compra de insumo: entra no estoque */
+  insumoId?: ID
+  qtd?: number
 }
 
 export interface DB {
@@ -121,4 +162,6 @@ export interface DB {
   vendas: Venda[]
   despesas: Despesa[]
   impressoras: Impressora[]
+  insumos: Insumo[]
+  investimentos: Investimento[]
 }
