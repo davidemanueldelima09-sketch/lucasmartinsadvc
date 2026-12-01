@@ -6,20 +6,22 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 🔥 Em andamento
 
 ## 📋 A fazer — Engenharia
+- [ ] (P1) BUG? Cadastro de 01/12 (02:36 UTC) confirmou o e-mail e entrou, mas não tem nenhum aceite em legal_acceptances e não criou empresa. Verificar se o cadastro/login (incl. confirmação de e-mail e eventual login social) grava o aceite dos Termos e se algo trava no passo "Como você quer começar?"/empresa — Engenharia
 - [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Conteúdo e SEO (quarta)
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
 ## 📋 A fazer — Marketing
-- [ ] (P1) Primeiro post do feed sai hoje 30/11 10:00; Reel interativo publicado 29/11 19:50 (https://www.instagram.com/reel/DgV8T-Bhtj-/) — na segunda (agente semanal) contar comentários 1/2/3 — Marketing
-- [ ] (P1) Depois do Reel interativo de 29/11: contar os comentários 1/2/3 e fazer o post especial sobre a dor mais votada — Marketing
+- [ ] (P1) Reel interativo de 29/11 (https://www.instagram.com/reel/DgV8T-Bhtj-/): contar comentários 1/2/3 e fazer o post sobre a dor mais votada (se houver votos) — Marketing
 
 ## 📋 A fazer — Vendas
 - [ ] (P1) Completar contatos verificados das 16 empresas sem contato em docs/comercial/prospeccao-nexora.xlsx — Vendas
 - [ ] (P1) Lista de 30 escritórios de contabilidade (dados públicos) com mensagem de parceria pronta e link wa.me — Vendas
 
 ## 📋 A fazer — Sucesso do Cliente
+- [ ] (P1) Incluir na checagem diária usuários que entraram há mais de 12h e não criaram empresa (há 1 desde 01/12); preparar mensagem de ajuda para o David — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P1) Divulgar o @nexora_sistemas no seu Instagram pessoal, Status do WhatsApp e grupos de empreendedores (perfil com 2 seguidores: o empurrão inicial vem da sua rede)
 - [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md
 - [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade
 - [ ] Conta bancária no Asaas (ainda PENDING em 30/11) — necessária para sacar e para o PIX dos parceiros
