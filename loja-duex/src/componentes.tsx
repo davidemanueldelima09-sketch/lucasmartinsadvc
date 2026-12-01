@@ -17,6 +17,7 @@ export const Icone = {
   menos: <svg viewBox="0 0 24 24" aria-hidden><path d="M5 12h14" /></svg>,
   lixo: <svg viewBox="0 0 24 24" aria-hidden><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" /></svg>,
   check: <svg viewBox="0 0 24 24" aria-hidden><path d="m5 12 5 5 9-10" /></svg>,
+  cadeado: <svg viewBox="0 0 24 24" aria-hidden><rect x="5" y="11" width="14" height="10" rx="2" /><path d="M8 11V7a4 4 0 0 1 8 0v4" /></svg>,
   compartilhar: <svg viewBox="0 0 24 24" aria-hidden><circle cx="18" cy="5" r="2.5" /><circle cx="6" cy="12" r="2.5" /><circle cx="18" cy="19" r="2.5" /><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" /></svg>,
 }
 
@@ -98,6 +99,7 @@ export function Nav() {
         <nav className={'nav-links' + (menu ? ' aberto' : '')} aria-label="Seções">
           {links.map(([h, t]) => <a key={h} href={h} onClick={() => setMenu(false)}>{t}</a>)}
           {numeroWhats(whats) && <a className="so-menu" href={linkWhats(whats, 'Olá! Vim pelo site da Duex 3D.')} target="_blank" rel="noreferrer">Falar no WhatsApp</a>}
+          <a className="so-menu menu-admin" href="/admin" onClick={() => setMenu(false)}>{Icone.cadeado} Área da loja</a>
         </nav>
         <div className="nav-acoes">
           <button className={'btn-carrinho' + (pulo ? ' pulo' : '')} onClick={() => abrir()} aria-label={`Abrir carrinho, ${qtd} ${qtd === 1 ? 'item' : 'itens'}`}>
@@ -220,6 +222,7 @@ export function Rodape() {
       </div>
       <div className="rodape-base">
         <span>© {new Date().getFullYear()} Duex 3D Store</span>
+        <a href="/admin" className="link-admin">{Icone.cadeado} Área da loja</a>
       </div>
     </footer>
   )

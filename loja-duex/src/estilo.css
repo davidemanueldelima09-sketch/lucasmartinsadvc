@@ -620,3 +620,9 @@ img.intro-logo { width: 100%; clip-path: none; opacity: 0; animation: logo-apare
 .hp-foto .foto-vazia { background: radial-gradient(circle at 30% 25%, rgb(255 18 140 / .38), transparent 62%), radial-gradient(circle at 80% 90%, rgb(255 255 255 / .08), transparent 50%), #101010; }
 .hp-foto .foto-vazia img { width: 62%; opacity: .9; }
 .hp-foto .foto-vazia img { height: auto; object-fit: contain; }
+.link-admin { display: inline-flex; align-items: center; gap: 6px; color: var(--texto-3); }
+.link-admin:hover { color: var(--pink); }
+.link-admin svg { width: 15px; height: 15px; }
+.nav-links .menu-admin { color: var(--texto-2); display: none; align-items: center; gap: 8px; border-top: 1px solid var(--linha); margin-top: 4px; padding-top: 16px; }
+.nav-links .menu-admin svg { width: 18px; height: 18px; }
+@media (max-width: 860px) { .nav-links .menu-admin { display: flex; } }
