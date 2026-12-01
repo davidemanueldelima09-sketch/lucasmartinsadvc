@@ -1,7 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useVitrine } from '../App'
 import { CardProduto, Icone, Secao } from '../componentes'
-import Hero3D from '../Hero3D'
 import HeroProdutos from '../HeroProdutos'
 import { linkWhats, numeroWhats, precoFinal, temPromo, type Produto } from '../api'
 import { LOGO, LOGO_MARCA } from '../logos'
@@ -26,7 +25,8 @@ export default function Inicio() {
   const destaques = produtos.filter((p) => p.destaque)
   // hero: os produtos marcados como destaque no sistema (com foto); se nenhum, os primeiros com foto
   const comFoto = (l: Produto[]) => l.filter((p) => p.fotos[0])
-  const heroItens = (comFoto(destaques).length ? comFoto(destaques) : comFoto(produtos)).slice(0, 6)
+  // ordem de preferência: destaques com foto → qualquer produto com foto → destaques → qualquer produto publicado
+  const heroItens = [comFoto(destaques), comFoto(produtos), destaques, produtos].find((l) => l.length)?.slice(0, 6) ?? []
   const textoHero = (
     <>
       <span className="etiqueta-hero"><i aria-hidden /> Impressão 3D sob encomenda</span>
@@ -49,14 +49,7 @@ export default function Inicio() {
       {heroItens.length > 0 ? (
         <HeroProdutos produtos={heroItens} texto={textoHero} />
       ) : (
-        <section className="hero">
-          <div className="hero-fundo" aria-hidden />
-          <div className="hero-grade">
-            <div className="hero-texto">{textoHero}</div>
-            <div className="hero-visual"><Hero3D /></div>
-          </div>
-          <a href="/#catalogo" className="hero-rolar" aria-label="Ir para o catálogo"><span /></a>
-        </section>
+        <HeroLogo texto={textoHero} />
       )}
 
       {/* ---------- FAIXA ---------- */}
@@ -178,6 +171,31 @@ const ICONES = {
   medida: <svg viewBox="0 0 24 24" aria-hidden><path d="M3 17 17 3l4 4L7 21z" /><path d="m7 13 2 2M10 10l2 2M13 7l2 2" /></svg>,
   presente: <svg viewBox="0 0 24 24" aria-hidden><rect x="3" y="8" width="18" height="5" rx="1" /><path d="M5 13v8h14v-8M12 8v13M12 8S10 3 7.5 4.5 9 8 12 8zm0 0s2-5 4.5-3.5S15 8 12 8z" /></svg>,
   ferramenta: <svg viewBox="0 0 24 24" aria-hidden><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.5 2.5-2.5-.5-.5-2.5z" /></svg>,
+}
+
+/** hero quando ainda não há produtos publicados: a logo grande, com brilho rosa e movimento ao rolar */
+function HeroLogo({ texto }: { texto: React.ReactNode }) {
+  const logo = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    let raf = 0
+    const f = () => {
+      raf = 0
+      const y = Math.min(scrollY, innerHeight)
+      if (logo.current) logo.current.style.transform = `translateY(${(y * 0.35).toFixed(1)}px) scale(${(1 - y / innerHeight * 0.15).toFixed(3)})`
+      if (logo.current) logo.current.style.opacity = String(Math.max(0, 1 - y / (innerHeight * 0.8)))
+    }
+    const pedir = () => { if (!raf) raf = requestAnimationFrame(f) }
+    addEventListener('scroll', pedir, { passive: true })
+    return () => { removeEventListener('scroll', pedir); cancelAnimationFrame(raf) }
+  }, [])
+  return (
+    <section className="hero-logo-sec">
+      <div className="hero-fundo" aria-hidden />
+      <div ref={logo} className="hero-logo-grande"><img src={LOGO} alt="Duex 3D Store" fetchPriority="high" /></div>
+      <div className="hp-texto estatico-texto">{texto}</div>
+    </section>
+  )
 }
 
 function Catalogo({ produtos, carregando, erro, recarregar, whats }: { produtos: Produto[]; carregando: boolean; erro: string; recarregar: () => void; whats?: string }) {

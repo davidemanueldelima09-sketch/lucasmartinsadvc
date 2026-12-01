@@ -609,3 +609,14 @@ img.intro-logo { width: 100%; clip-path: none; opacity: 0; animation: logo-apare
 .ver-todos { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; color: var(--texto-2); font-weight: 700; font-size: 14px; }
 .ver-todos:hover { color: var(--pink); }
 .ver-todos svg { width: 16px; height: 16px; }
+
+/* hero sem produtos: a logo */
+.hero-logo-sec { position: relative; margin-top: -88px; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 120px 20px 70px; overflow: hidden; isolation: isolate; background: #000; }
+.hero-logo-grande { width: min(620px, 86vw); will-change: transform, opacity; }
+.hero-logo-grande img { width: 100%; opacity: 0; animation: logo-aparece 1.3s .2s cubic-bezier(.2, .7, .2, 1) forwards; filter: drop-shadow(0 20px 70px rgb(255 18 140 / .35)); }
+.hero-logo-sec .hp-texto.estatico-texto { position: relative; inset: auto; padding: 26px 0 0; }
+.hero-logo-sec .hp-texto > * { animation-play-state: running; }
+.hero-logo-sec .hp-texto h1 { font-size: clamp(34px, 5vw, 64px); margin-top: 14px; }
+.hp-foto .foto-vazia { background: radial-gradient(circle at 30% 25%, rgb(255 18 140 / .38), transparent 62%), radial-gradient(circle at 80% 90%, rgb(255 255 255 / .08), transparent 50%), #101010; }
+.hp-foto .foto-vazia img { width: 62%; opacity: .9; }
+.hp-foto .foto-vazia img { height: auto; object-fit: contain; }
