@@ -2,6 +2,7 @@
 
 ## [0.2.5] — 2026-12-01
 ### Adicionado
+- Prospecção: corrigido "Busca recusada (HTTP 406)" — o pedido ao Overpass usava `Accept: application/json`, que o servidor principal recusa; agora pede qualquer tipo e, se um servidor recusar ou falhar, tenta os espelhos (kumi.systems, private.coffee).
 - **Superadmin → Prospecção** (`/admin/prospeccao`): busca empresas por segmento (23 segmentos, incl. escritórios de contabilidade) em qualquer estado ou cidade do Brasil, com dados públicos do OpenStreetMap (API Overpass, grátis, sem chave). Mostra telefone (WhatsApp/celular/fixo), site, e-mail e Instagram quando o estabelecimento publicou; filtros "só com telefone", "esconder redes" e "esconder já contatados"; mensagem modelo editável com `{empresa}`/`{cidade}`; botão que abre o WhatsApp com o texto pronto (um por vez, nada é enviado automaticamente); exportação CSV. Resultado em cache por 1 dia; limite de 30 buscas a cada 10 min por superadmin.
 
 ## [0.2.4] — 2026-11-30
