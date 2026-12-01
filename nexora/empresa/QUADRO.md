@@ -7,11 +7,15 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 
 ## 📋 A fazer — Engenharia
 - [ ] (P1) BUG? Cadastro de 01/12 (02:36 UTC) confirmou o e-mail e entrou, mas não tem nenhum aceite em legal_acceptances e não criou empresa. Verificar se o cadastro/login (incl. confirmação de e-mail e eventual login social) grava o aceite dos Termos e se algo trava no passo "Como você quer começar?"/empresa. Atualização 01/12 12:14 UTC (Sucesso): o usuário voltou às 11:40 UTC e continua sem empresa e sem aceite; o raw_user_meta_data só tem `email_verified` (nenhum nome/plano/nicho gravado) — Engenharia
+- [ ] (P1) Promessas de plano sem lastro (Jurídico 01/12): Business "Módulos especializados por segmento" (módulos clinic/salon/restaurant… sem telas), Pro "Subdomínio próprio" (sem domínio, não funciona em produção), Start/Business "Suporte por e-mail/prioritário" e /contato "suporte dentro da plataforma" (sem canal). Retirar ou trocar por texto verdadeiro; é `plan_features` → migration de dados com OK do David. Detalhe: empresa/juridico/2026-12.md — Engenharia
+- [ ] (P2) Conferir /segmentos (ex.: psicólogos "sessões semanais", "pacotes e mensalidades") e ajustar o texto do que o sistema não faz (Jurídico 01/12) — Engenharia
 - [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Conteúdo e SEO (quarta)
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
 ## 📋 A fazer — Marketing
 - [ ] (P1) Reel interativo de 29/11 (https://www.instagram.com/reel/DgV8T-Bhtj-/): contar comentários 1/2/3 e fazer o post sobre a dor mais votada (se houver votos) — Marketing
+
+- [ ] (P2) Post 26 (30/12) "Cancele quando quiser / sem fidelidade": vale para o mensal, não para o anual pago adiantado (Termos: sem devolução proporcional após 7 dias). Trocar para "Plano mensal sem fidelidade" (Jurídico 01/12) — Marketing
 
 ## 📋 A fazer — Vendas
 
@@ -22,13 +26,13 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] (P1) Enviar e-mail de ajuda ao usuário que se cadastrou em 01/12 e ainda não criou empresa (voltou hoje e continua travado): texto pronto em empresa/clientes/2026-12-01.md
 - [ ] (P1) Divulgar o @nexora_sistemas no seu Instagram pessoal, Status do WhatsApp e grupos de empreendedores (perfil com 2 seguidores: o empurrão inicial vem da sua rede)
 - [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md
-- [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade
+- [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade — conferido em 01/12: nenhuma variável NEXT_PUBLIC_LEGAL_* na Vercel ainda (Decreto 7.962/2013 e LGPD art. 41)
 - [ ] Conta bancária no Asaas (ainda PENDING em 30/11) — necessária para sacar e para o PIX dos parceiros
 - [ ] 4 cobranças vencidas no Asaas (R$ 50,00, Duex Store, pedidos #DX-1008/1009/1010 de out/2026): cancelar ou cobrar — Financeiro (empresa/financeiro/2026-11-30.md)
 - [ ] Comprar o domínio (ex.: nexora.com.br) — Engenharia configura depois
 - [ ] Ativar respostas automáticas do direct no Meta Business Suite (textos prontos na conversa)
 - [ ] Provedor de e-mail (ex.: Resend) para e-mails automáticos de boas-vindas/convites
-- [ ] Revisão de advogado dos Termos e da Política de privacidade
+- [ ] Revisão de advogado dos Termos e da Política de privacidade. Levar a lista de empresa/juridico/2026-12.md: Termos item 5 (desistência já é pelo painel e conta do 1º pagamento, texto diz "pedir no contato"/"da contratação"); Privacidade sem dados de parceiros (CPF/CNPJ, PIX, repasses), sem indicação, sem cookies nx_ref (30 dias) e nx_start, sem prospecção (dados públicos do OpenStreetMap + WhatsApp); aceite próprio das regras para parceiros
 
 ## ✅ Feito
 - [x] 01/12 Prospecção publicada em produção com o OK do David · Prospecção no superadmin (/admin/prospeccao): busca empresas por segmento em qualquer cidade/estado do Brasil (OpenStreetMap), com WhatsApp e mensagem pronta, filtros e CSV — Engenharia (pedido do David)
