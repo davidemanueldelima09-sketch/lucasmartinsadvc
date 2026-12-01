@@ -18,6 +18,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P1) Autorizar a publicação em produção da Prospecção (/admin/prospeccao): commit a059f70 já testado (tudo verde) e com build de prévia pronto na Vercel; o deploy automático para produção foi bloqueado e precisa do seu OK — Engenharia
 - [ ] (P2) Enviar, um a um (10–20 por dia), as mensagens prontas de docs/comercial/prospeccao-nexora.xlsx: 13 empresas (aba Empresas, coluna "Link WhatsApp") e 28 escritórios de contabilidade (aba Contadores). Onde a planilha diz "confirmar se é WhatsApp", ver se o link abre antes de mandar
 - [ ] (P1) Enviar e-mail de ajuda ao usuário que se cadastrou em 01/12 e ainda não criou empresa (voltou hoje e continua travado): texto pronto em empresa/clientes/2026-12-01.md
 - [ ] (P1) Divulgar o @nexora_sistemas no seu Instagram pessoal, Status do WhatsApp e grupos de empreendedores (perfil com 2 seguidores: o empurrão inicial vem da sua rede)
