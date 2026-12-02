@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 02/12/2026
+- Superadmin: métricas e lista de usuários contam só contas do NEXORA (Supabase compartilhado com outro app).
+
 ## [0.2.5] — 2026-12-01
 ### Adicionado
 - Prospecção: pedido ao OpenStreetMap no formato que os operadores exigem (POST, User-Agent com o site, Referer) para evitar o HTTP 406; servidores consultados em paralelo (vale a primeira resposta) e servidor que responde 406 fica 30 min sem ser consultado (insistir leva a bloqueio de IP).

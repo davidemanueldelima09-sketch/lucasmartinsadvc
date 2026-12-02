@@ -6,7 +6,6 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 🔥 Em andamento
 
 ## 📋 A fazer — Engenharia
-- [ ] (P1) BUG? Cadastro de 01/12 (02:36 UTC) confirmou o e-mail e entrou, mas não tem nenhum aceite em legal_acceptances e não criou empresa. Verificar se o cadastro/login (incl. confirmação de e-mail e eventual login social) grava o aceite dos Termos e se algo trava no passo "Como você quer começar?"/empresa. Atualização 01/12 12:14 UTC (Sucesso): o usuário voltou às 11:40 UTC e continua sem empresa e sem aceite; o raw_user_meta_data só tem `email_verified` (nenhum nome/plano/nicho gravado) — Engenharia
 - [ ] (P1) Promessas de plano sem lastro (Jurídico 01/12): Business "Módulos especializados por segmento" (módulos clinic/salon/restaurant… sem telas), Pro "Subdomínio próprio" (sem domínio, não funciona em produção), Start/Business "Suporte por e-mail/prioritário" e /contato "suporte dentro da plataforma" (sem canal). Retirar ou trocar por texto verdadeiro; é `plan_features` → migration de dados com OK do David. Detalhe: empresa/juridico/2026-12.md — Engenharia
 - [ ] (P2) Conferir /segmentos (ex.: psicólogos "sessões semanais", "pacotes e mensalidades") e ajustar o texto do que o sistema não faz (Jurídico 01/12) — Engenharia
 - [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Conteúdo e SEO (quarta)
@@ -23,7 +22,6 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 
 ## ⏳ Aguardando David
 - [ ] (P2) Enviar, um a um (10–20 por dia), as mensagens prontas de docs/comercial/prospeccao-nexora.xlsx: 13 empresas (aba Empresas, coluna "Link WhatsApp") e 28 escritórios de contabilidade (aba Contadores). Onde a planilha diz "confirmar se é WhatsApp", ver se o link abre antes de mandar
-- [ ] (P1) Enviar e-mail de ajuda ao usuário que se cadastrou em 01/12 e ainda não criou empresa (voltou hoje e continua travado): texto pronto em empresa/clientes/2026-12-01.md
 - [ ] (P1) Divulgar o @nexora_sistemas no seu Instagram pessoal, Status do WhatsApp e grupos de empreendedores (perfil com 2 seguidores: o empurrão inicial vem da sua rede)
 - [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md
 - [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade — conferido em 01/12: nenhuma variável NEXT_PUBLIC_LEGAL_* na Vercel ainda (Decreto 7.962/2013 e LGPD art. 41)
@@ -35,6 +33,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade. Levar a lista de empresa/juridico/2026-12.md: Termos item 5 (desistência já é pelo painel e conta do 1º pagamento, texto diz "pedir no contato"/"da contratação"); Privacidade sem dados de parceiros (CPF/CNPJ, PIX, repasses), sem indicação, sem cookies nx_ref (30 dias) e nx_start, sem prospecção (dados públicos do OpenStreetMap + WhatsApp); aceite próprio das regras para parceiros
 
 ## ✅ Feito
+- [x] 02/12 BUG "cadastro de 01/12 sem aceite e sem empresa" esclarecido: NÃO é cliente do NEXORA. O Supabase de produção é compartilhado com o app Gestão 3D (tabelas g3d_*); a conta foi criada por esse app (confirmada em 65 ms, sem nome, membro de uma loja g3d às 02:36:31). O cadastro do NEXORA grava o aceite normalmente. Corrigido: métricas e lista de usuários do superadmin contam só contas do NEXORA (aceite dos Termos, membro de empresa ou superadmin). E-mail de ajuda para essa pessoa cancelado (não mandar). **Diretor e Sucesso: ao contar usuários/“sem empresa”, excluir quem está em public.g3d_membros** — Engenharia
 - [x] 01/12 Prospecção publicada em produção com o OK do David · Prospecção no superadmin (/admin/prospeccao): busca empresas por segmento em qualquer cidade/estado do Brasil (OpenStreetMap), com WhatsApp e mensagem pronta, filtros e CSV — Engenharia (pedido do David)
 - [x] 01/12 Contatos verificados no site oficial: 13 empresas com WhatsApp e mensagem pronta (Bamberg e o número antigo da Barone não se confirmaram; Royale Normande é francesa, fora do perfil; Copeli, Destake e Mariposa sem site oficial) — Vendas
 - [x] 01/12 Aba Contadores: 30 escritórios (todas as regiões), 28 com link wa.me e mensagem de parceria 20%; textos da aba Mensagens corrigidos (sem "14 dias" e sem promessa de importar planilha) — Vendas
