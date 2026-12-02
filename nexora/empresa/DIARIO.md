@@ -25,3 +25,4 @@ Uma linha por execução: `AAAA-MM-DD HH:MM · Agente · o que fez (ou "descanso
 - 2026-12-01 · Engenharia · Prospecção: busca em segundo plano com limite de 50 s e 4 servidores (antes uma busca lenta derrubava a página no Safari); publicado.
 - 2026-12-01 · Engenharia · Prospecção: corrigido 406 do overpass-api.de (POST + User-Agent + Referer, como pedem os operadores) e servidores consultados em paralelo; publicado.
 - 2026-12-02 · Engenharia · P1 "cadastro sem aceite": não é bug — conta do app Gestão 3D que divide o mesmo Supabase; métricas e lista de usuários do superadmin passam a contar só contas do NEXORA; bateria toda verde (tsc, lint, 97 unitários, 8/8 banco, 43 E2E); publicado.
+- 2026-12-02 07:55 · Qualidade e Segurança · descansou: tudo verde (tsc, lint, 92 unitários + 5 pulados, banco 8/8, E2E 43/43; deploy READY de 02/12, 0 eventos de webhook com erro em 24h, webhook NEXORA ativo, npm audit 0, alertas do Supabase sem ERROR e iguais à linha de base).
