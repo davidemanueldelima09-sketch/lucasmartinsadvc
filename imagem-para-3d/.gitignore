@@ -1,0 +1,5 @@
+*.pt
+saida/
+__pycache__/
+parte1_modelo_pronto/TripoSR/
+.venv/
