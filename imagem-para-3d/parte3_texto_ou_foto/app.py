@@ -41,15 +41,25 @@ def _liberar(*nomes):
     torch.cuda.empty_cache()
 
 
-def modelo_forma(multivista):
+MODELOS_FORMA = {
+    # (multivista, qualidade_maxima): (repositório, subpasta)
+    (False, False): ("tencent/Hunyuan3D-2mini", "hunyuan3d-dit-v2-mini-turbo"),  # rápido, 0.6B
+    (False, True): ("tencent/Hunyuan3D-2", "hunyuan3d-dit-v2-0"),                 # completo, 1.1B
+    (True, False): ("tencent/Hunyuan3D-2mv", "hunyuan3d-dit-v2-mv-turbo"),
+    (True, True): ("tencent/Hunyuan3D-2mv", "hunyuan3d-dit-v2-mv"),
+}
+
+
+def modelo_forma(multivista, qualidade):
     from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
-    nome, outro = ("forma_mv", "forma_1") if multivista else ("forma_1", "forma_mv")
+    chave = (multivista, qualidade)
+    nome = f"forma_{chave}"
     if nome not in _cache:
-        _liberar(outro)
-        repo, sub = (("tencent/Hunyuan3D-2mv", "hunyuan3d-dit-v2-mv-turbo") if multivista
-                     else ("tencent/Hunyuan3D-2mini", "hunyuan3d-dit-v2-mini-turbo"))
+        _liberar(*[k for k in _cache if k.startswith("forma_")])  # só um modelo de forma na GPU
+        repo, sub = MODELOS_FORMA[chave]
         p = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(repo, subfolder=sub, use_safetensors=True, device=DEV)
-        p.enable_flashvdm()
+        if not qualidade:
+            p.enable_flashvdm()
         _cache[nome] = p
     return _cache[nome]
 
@@ -98,12 +108,14 @@ def _preparar(img):
     return removedor_fundo()(img.convert("RGB"))
 
 
-def _gerar_3d(entrada, imagem_textura, detalhe, semente, pintar):
+def _gerar_3d(entrada, imagem_textura, detalhe, semente, pintar, qualidade):
     from hy3dgen.shapegen import DegenerateFaceRemover, FaceReducer, FloaterRemover
     multivista = isinstance(entrada, dict)
-    malha = modelo_forma(multivista)(
+    malha = modelo_forma(multivista, qualidade)(
         image=entrada,
-        num_inference_steps=5,          # modelos "turbo" precisam de poucos passos
+        # modelos "turbo" precisam de poucos passos; os completos usam 50 (mais lento e mais fiel)
+        num_inference_steps=50 if qualidade else 5,
+        guidance_scale=7.5,
         octree_resolution=int(detalhe),
         num_chunks=20000,
         generator=torch.manual_seed(int(semente)),
@@ -120,7 +132,7 @@ def _gerar_3d(entrada, imagem_textura, detalhe, semente, pintar):
 
 
 # ------------------------------------------------------------------ ações dos botões
-def de_texto(descricao, detalhe, semente, pintar):
+def de_texto(descricao, detalhe, semente, pintar, qualidade):
     if not descricao or not descricao.strip():
         raise gr.Error("Escreva o que você quer criar.")
     em_ingles = traduzir_para_ingles(descricao.strip())
@@ -130,24 +142,24 @@ def de_texto(descricao, detalhe, semente, pintar):
                                    width=512, height=512,
                                    generator=torch.manual_seed(int(semente))).images[0]
     img = _preparar(imagem)
-    return imagem, _gerar_3d(img, img, detalhe, semente, pintar), f"Texto usado: {em_ingles}"
+    return imagem, _gerar_3d(img, img, detalhe, semente, pintar, qualidade), f"Texto usado: {em_ingles}"
 
 
-def de_foto(foto, detalhe, semente, pintar):
+def de_foto(foto, detalhe, semente, pintar, qualidade):
     if foto is None:
         raise gr.Error("Envie uma foto.")
     img = _preparar(foto)
-    return img, _gerar_3d(img, img, detalhe, semente, pintar)
+    return img, _gerar_3d(img, img, detalhe, semente, pintar, qualidade)
 
 
-def de_varias_fotos(frente, esquerda, costas, direita, detalhe, semente, pintar):
+def de_varias_fotos(frente, esquerda, costas, direita, detalhe, semente, pintar, qualidade):
     if frente is None:
         raise gr.Error("A foto de FRENTE é obrigatória.")
     vistas = {k: _preparar(v) for k, v in
               {"front": frente, "left": esquerda, "back": costas, "right": direita}.items() if v is not None}
     if len(vistas) < 2:
         raise gr.Error("Envie pelo menos a frente e mais um ângulo.")
-    return _gerar_3d(vistas, vistas["front"], detalhe, semente, pintar)
+    return _gerar_3d(vistas, vistas["front"], detalhe, semente, pintar, qualidade)
 
 
 # ------------------------------------------------------------------ interface
@@ -156,6 +168,7 @@ with gr.Blocks(title="Texto ou foto → 3D") as app:
     with gr.Row():
         with gr.Column():
             detalhe = gr.Slider(196, 512, value=380, step=4, label="Nível de detalhe da malha")
+            qualidade = gr.Checkbox(value=False, label="Qualidade máxima (modelo completo, 50 passos: mais fiel e cerca de 5x mais lento)")
             semente = gr.Number(value=1234, precision=0, label="Semente (troque para obter variações)")
             pintar = gr.Checkbox(value=ARGS.textura, interactive=ARGS.textura,
                                  label="Pintar textura" + ("" if ARGS.textura else " (inicie com --textura)"))
@@ -168,14 +181,14 @@ with gr.Blocks(title="Texto ou foto → 3D") as app:
                 img_t = gr.Image(label="Imagem gerada", type="pil")
                 m_t = gr.Model3D(label="Modelo 3D")
             info_t = gr.Markdown()
-            btn_t.click(de_texto, [txt, detalhe, semente, pintar], [img_t, m_t, info_t])
+            btn_t.click(de_texto, [txt, detalhe, semente, pintar, qualidade], [img_t, m_t, info_t])
         with gr.Tab("📷 Uma foto"):
             foto = gr.Image(label="Foto do objeto", type="pil")
             btn_f = gr.Button("Criar 3D", variant="primary")
             with gr.Row():
                 img_f = gr.Image(label="Sem fundo", type="pil")
                 m_f = gr.Model3D(label="Modelo 3D")
-            btn_f.click(de_foto, [foto, detalhe, semente, pintar], [img_f, m_f])
+            btn_f.click(de_foto, [foto, detalhe, semente, pintar, qualidade], [img_f, m_f])
         with gr.Tab("📸 Várias fotos (mais fiel)"):
             gr.Markdown("Fotografe o objeto de **frente**, da **esquerda**, de **costas** e da **direita**, "
                         "na mesma distância e altura. Quanto mais ângulos, mais fiel fica o resultado.")
@@ -186,7 +199,7 @@ with gr.Blocks(title="Texto ou foto → 3D") as app:
                 di = gr.Image(label="Direita", type="pil")
             btn_m = gr.Button("Criar 3D", variant="primary")
             m_m = gr.Model3D(label="Modelo 3D")
-            btn_m.click(de_varias_fotos, [fr, es, co, di, detalhe, semente, pintar], [m_m])
+            btn_m.click(de_varias_fotos, [fr, es, co, di, detalhe, semente, pintar, qualidade], [m_m])
 
 if __name__ == "__main__":
     app.queue().launch(server_name="0.0.0.0", server_port=ARGS.porta, share=ARGS.share)
