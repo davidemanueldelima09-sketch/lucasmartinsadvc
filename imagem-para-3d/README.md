@@ -13,8 +13,9 @@ O kit tem três partes:
 
 ## Parte 3: App texto ou foto → 3D
 
-1. No Colab, faça upload de `parte3_texto_ou_foto/texto_ou_foto_para_3d_colab.ipynb`.
-2. Escolha uma GPU e rode as células. No fim aparece um link `gradio.live`.
+1. Abra direto no Colab: https://colab.research.google.com/github/davidemanueldelima09-sketch/lucasmartinsadvc/blob/claude/youthful-carson-6aj1qh/imagem-para-3d/parte3_texto_ou_foto/texto_ou_foto_para_3d_colab.ipynb
+2. Ligue a GPU, toque no **▶** da única célula e autorize o Google Drive. No fim aparece um link `gradio.live`.
+   - 1ª vez: de 15 a 25 minutos. Próximas vezes: de 3 a 6 minutos, porque os modelos e a peça compilada ficam guardados no Drive (`app_3d_cache`, cerca de 20 GB).
 3. No app, escolha uma aba:
    - **✍️ Texto:** "uma cadeira de madeira com almofada verde". O app traduz para o inglês, gera uma imagem com o SDXL-Turbo e transforma a imagem em 3D.
    - **📷 Uma foto:** o fundo é removido e o modelo gera o 3D.
