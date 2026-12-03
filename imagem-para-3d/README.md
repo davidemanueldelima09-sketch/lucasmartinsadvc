@@ -19,6 +19,7 @@ O kit tem três partes:
    - **✍️ Texto:** "uma cadeira de madeira com almofada verde". O app traduz para o inglês, gera uma imagem com o SDXL-Turbo e transforma a imagem em 3D.
    - **📷 Uma foto:** o fundo é removido e o modelo gera o 3D.
    - **📸 Várias fotos:** frente, esquerda, costas e direita. **É o modo mais fiel ao objeto real.**
+4. Opção **🎨 Colorir (textura)**, já ligada por padrão: o modelo sai com as cores da imagem. Desligada, o modelo sai **branco** (e mais rápido).
 
 ### Ele cria "exatamente igual"?
 

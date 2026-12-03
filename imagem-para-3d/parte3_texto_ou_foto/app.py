@@ -9,7 +9,9 @@ Três modos:
 Rodar (precisa de GPU NVIDIA e do repositório Hunyuan3D-2 instalado; veja o notebook):
     python app.py            # abre em http://localhost:7860
     python app.py --share    # gera também um link público temporário (útil no Colab)
-    python app.py --textura  # também pinta a textura (precisa de cerca de 16 GB de VRAM)
+
+A opção "Colorir (textura)" fica na tela: ligada = modelo colorido com as cores da imagem;
+desligada = modelo branco.
 """
 import argparse
 import gc
@@ -18,10 +20,10 @@ import time
 
 import gradio as gr
 import torch
+import trimesh
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--share", action="store_true")
-ap.add_argument("--textura", action="store_true", help="liga a geração de textura (pintura)")
 ap.add_argument("--porta", type=int, default=7860)
 ARGS = ap.parse_args()
 
@@ -83,7 +85,12 @@ def modelo_texto_imagem():
 
 def modelo_textura():
     if "tex" not in _cache:
-        from hy3dgen.texgen import Hunyuan3DPaintPipeline
+        try:
+            from hy3dgen.texgen import Hunyuan3DPaintPipeline
+        except Exception as e:
+            raise gr.Error("Os módulos de textura não estão instalados. Rode a célula 2 do notebook "
+                           "(\"Compilar os módulos de textura\") e reinicie o app. "
+                           "Ou desligue \"Colorir\" para gerar o modelo branco.") from e
         p = Hunyuan3DPaintPipeline.from_pretrained("tencent/Hunyuan3D-2")
         p.enable_model_cpu_offload()
         _cache["tex"] = p
@@ -125,7 +132,18 @@ def _gerar_3d(entrada, imagem_textura, detalhe, semente, pintar, qualidade):
     malha = DegenerateFaceRemover()(malha)
     malha = FaceReducer()(malha)
     if pintar:
-        malha = modelo_textura()(malha, image=imagem_textura)
+        # Em GPUs menores (como a T4 do Colab), tira o modelo de forma da GPU para caber o de textura.
+        if torch.cuda.get_device_properties(0).total_memory < 20 * 1024**3:
+            _liberar(*[k for k in _cache if k.startswith("forma_")])
+        try:
+            malha = modelo_textura()(malha, image=imagem_textura)
+        except torch.cuda.OutOfMemoryError:
+            _liberar("tex")
+            raise gr.Error("Faltou memória na GPU para colorir. Desligue \"Qualidade máxima\", "
+                           "diminua o nível de detalhe ou use uma GPU maior (L4 ou A100).")
+    else:
+        # Sem textura: modelo inteiramente branco.
+        malha.visual = trimesh.visual.ColorVisuals(malha, vertex_colors=[255, 255, 255, 255])
     caminho = os.path.join(PASTA_SAIDA, f"modelo_{int(time.time())}.glb")
     malha.export(caminho)
     return caminho
@@ -170,8 +188,8 @@ with gr.Blocks(title="Texto ou foto → 3D") as app:
             detalhe = gr.Slider(196, 512, value=380, step=4, label="Nível de detalhe da malha")
             qualidade = gr.Checkbox(value=False, label="Qualidade máxima (modelo completo, 50 passos: mais fiel e cerca de 5x mais lento)")
             semente = gr.Number(value=1234, precision=0, label="Semente (troque para obter variações)")
-            pintar = gr.Checkbox(value=ARGS.textura, interactive=ARGS.textura,
-                                 label="Pintar textura" + ("" if ARGS.textura else " (inicie com --textura)"))
+            pintar = gr.Checkbox(value=True, label="🎨 Colorir (textura): ligado = cores da imagem; "
+                                                   "desligado = modelo branco")
     with gr.Tabs():
         with gr.Tab("✍️ Texto"):
             txt = gr.Textbox(label="Descreva o objeto", lines=2,
