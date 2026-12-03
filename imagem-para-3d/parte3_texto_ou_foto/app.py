@@ -1,0 +1,192 @@
+"""
+App "Texto ou foto -> modelo 3D" (Gradio), usando o Hunyuan3D-2 da Tencent.
+
+Três modos:
+  1. TEXTO        -> gera uma imagem (SDXL-Turbo) -> transforma em 3D
+  2. UMA FOTO     -> 3D (a frente fica fiel, o verso é "imaginado" pela IA)
+  3. VÁRIAS FOTOS -> frente + lados + costas -> 3D bem mais fiel ao objeto real
+
+Rodar (precisa de GPU NVIDIA e do repositório Hunyuan3D-2 instalado; veja o notebook):
+    python app.py            # abre em http://localhost:7860
+    python app.py --share    # gera também um link público temporário (útil no Colab)
+    python app.py --textura  # também pinta a textura (precisa de cerca de 16 GB de VRAM)
+"""
+import argparse
+import gc
+import os
+import time
+
+import gradio as gr
+import torch
+
+ap = argparse.ArgumentParser()
+ap.add_argument("--share", action="store_true")
+ap.add_argument("--textura", action="store_true", help="liga a geração de textura (pintura)")
+ap.add_argument("--porta", type=int, default=7860)
+ARGS = ap.parse_args()
+
+DEV = "cuda"
+PASTA_SAIDA = os.path.abspath("resultados")
+os.makedirs(PASTA_SAIDA, exist_ok=True)
+
+# Os modelos são carregados só quando usados pela primeira vez, e apenas um modelo
+# de forma fica na GPU por vez, para caber numa GPU de 15 GB (Colab T4).
+_cache = {}
+
+
+def _liberar(*nomes):
+    for n in nomes:
+        _cache.pop(n, None)
+    gc.collect()
+    torch.cuda.empty_cache()
+
+
+def modelo_forma(multivista):
+    from hy3dgen.shapegen import Hunyuan3DDiTFlowMatchingPipeline
+    nome, outro = ("forma_mv", "forma_1") if multivista else ("forma_1", "forma_mv")
+    if nome not in _cache:
+        _liberar(outro)
+        repo, sub = (("tencent/Hunyuan3D-2mv", "hunyuan3d-dit-v2-mv-turbo") if multivista
+                     else ("tencent/Hunyuan3D-2mini", "hunyuan3d-dit-v2-mini-turbo"))
+        p = Hunyuan3DDiTFlowMatchingPipeline.from_pretrained(repo, subfolder=sub, use_safetensors=True, device=DEV)
+        p.enable_flashvdm()
+        _cache[nome] = p
+    return _cache[nome]
+
+
+def removedor_fundo():
+    if "rembg" not in _cache:
+        from hy3dgen.rembg import BackgroundRemover
+        _cache["rembg"] = BackgroundRemover()
+    return _cache["rembg"]
+
+
+def modelo_texto_imagem():
+    if "t2i" not in _cache:
+        from diffusers import AutoPipelineForText2Image
+        p = AutoPipelineForText2Image.from_pretrained(
+            "stabilityai/sdxl-turbo", torch_dtype=torch.float16, variant="fp16")
+        p.enable_model_cpu_offload()  # fica na RAM e sobe para a GPU só durante o uso
+        _cache["t2i"] = p
+    return _cache["t2i"]
+
+
+def modelo_textura():
+    if "tex" not in _cache:
+        from hy3dgen.texgen import Hunyuan3DPaintPipeline
+        p = Hunyuan3DPaintPipeline.from_pretrained("tencent/Hunyuan3D-2")
+        p.enable_model_cpu_offload()
+        _cache["tex"] = p
+    return _cache["tex"]
+
+
+def traduzir_para_ingles(texto):
+    """O gerador de imagem entende inglês muito melhor. Tenta traduzir; se falhar, usa o original."""
+    try:
+        from deep_translator import GoogleTranslator
+        return GoogleTranslator(source="auto", target="en").translate(texto)
+    except Exception:
+        return texto
+
+
+def _preparar(img):
+    """Remove o fundo da foto (o modelo espera o objeto isolado)."""
+    if img is None:
+        return None
+    if img.mode == "RGBA" and img.getextrema()[3][0] < 255:
+        return img  # já tem transparência
+    return removedor_fundo()(img.convert("RGB"))
+
+
+def _gerar_3d(entrada, imagem_textura, detalhe, semente, pintar):
+    from hy3dgen.shapegen import DegenerateFaceRemover, FaceReducer, FloaterRemover
+    multivista = isinstance(entrada, dict)
+    malha = modelo_forma(multivista)(
+        image=entrada,
+        num_inference_steps=5,          # modelos "turbo" precisam de poucos passos
+        octree_resolution=int(detalhe),
+        num_chunks=20000,
+        generator=torch.manual_seed(int(semente)),
+        output_type="trimesh",
+    )[0]
+    malha = FloaterRemover()(malha)
+    malha = DegenerateFaceRemover()(malha)
+    malha = FaceReducer()(malha)
+    if pintar:
+        malha = modelo_textura()(malha, image=imagem_textura)
+    caminho = os.path.join(PASTA_SAIDA, f"modelo_{int(time.time())}.glb")
+    malha.export(caminho)
+    return caminho
+
+
+# ------------------------------------------------------------------ ações dos botões
+def de_texto(descricao, detalhe, semente, pintar):
+    if not descricao or not descricao.strip():
+        raise gr.Error("Escreva o que você quer criar.")
+    em_ingles = traduzir_para_ingles(descricao.strip())
+    prompt = (f"{em_ingles}, a single object, full view, centered, isolated on a plain white background, "
+              "3d render, studio lighting, high detail")
+    imagem = modelo_texto_imagem()(prompt=prompt, num_inference_steps=4, guidance_scale=0.0,
+                                   width=512, height=512,
+                                   generator=torch.manual_seed(int(semente))).images[0]
+    img = _preparar(imagem)
+    return imagem, _gerar_3d(img, img, detalhe, semente, pintar), f"Texto usado: {em_ingles}"
+
+
+def de_foto(foto, detalhe, semente, pintar):
+    if foto is None:
+        raise gr.Error("Envie uma foto.")
+    img = _preparar(foto)
+    return img, _gerar_3d(img, img, detalhe, semente, pintar)
+
+
+def de_varias_fotos(frente, esquerda, costas, direita, detalhe, semente, pintar):
+    if frente is None:
+        raise gr.Error("A foto de FRENTE é obrigatória.")
+    vistas = {k: _preparar(v) for k, v in
+              {"front": frente, "left": esquerda, "back": costas, "right": direita}.items() if v is not None}
+    if len(vistas) < 2:
+        raise gr.Error("Envie pelo menos a frente e mais um ângulo.")
+    return _gerar_3d(vistas, vistas["front"], detalhe, semente, pintar)
+
+
+# ------------------------------------------------------------------ interface
+with gr.Blocks(title="Texto ou foto → 3D") as app:
+    gr.Markdown("# Texto ou foto → modelo 3D\nO resultado é um arquivo `.glb` que abre no Blender, no Windows, em jogos e em sites.")
+    with gr.Row():
+        with gr.Column():
+            detalhe = gr.Slider(196, 512, value=380, step=4, label="Nível de detalhe da malha")
+            semente = gr.Number(value=1234, precision=0, label="Semente (troque para obter variações)")
+            pintar = gr.Checkbox(value=ARGS.textura, interactive=ARGS.textura,
+                                 label="Pintar textura" + ("" if ARGS.textura else " (inicie com --textura)"))
+    with gr.Tabs():
+        with gr.Tab("✍️ Texto"):
+            txt = gr.Textbox(label="Descreva o objeto", lines=2,
+                             placeholder="Ex.: uma cadeira de madeira estilo escandinavo com almofada verde")
+            btn_t = gr.Button("Criar 3D", variant="primary")
+            with gr.Row():
+                img_t = gr.Image(label="Imagem gerada", type="pil")
+                m_t = gr.Model3D(label="Modelo 3D")
+            info_t = gr.Markdown()
+            btn_t.click(de_texto, [txt, detalhe, semente, pintar], [img_t, m_t, info_t])
+        with gr.Tab("📷 Uma foto"):
+            foto = gr.Image(label="Foto do objeto", type="pil")
+            btn_f = gr.Button("Criar 3D", variant="primary")
+            with gr.Row():
+                img_f = gr.Image(label="Sem fundo", type="pil")
+                m_f = gr.Model3D(label="Modelo 3D")
+            btn_f.click(de_foto, [foto, detalhe, semente, pintar], [img_f, m_f])
+        with gr.Tab("📸 Várias fotos (mais fiel)"):
+            gr.Markdown("Fotografe o objeto de **frente**, da **esquerda**, de **costas** e da **direita**, "
+                        "na mesma distância e altura. Quanto mais ângulos, mais fiel fica o resultado.")
+            with gr.Row():
+                fr = gr.Image(label="Frente (obrigatória)", type="pil")
+                es = gr.Image(label="Esquerda", type="pil")
+                co = gr.Image(label="Costas", type="pil")
+                di = gr.Image(label="Direita", type="pil")
+            btn_m = gr.Button("Criar 3D", variant="primary")
+            m_m = gr.Model3D(label="Modelo 3D")
+            btn_m.click(de_varias_fotos, [fr, es, co, di, detalhe, semente, pintar], [m_m])
+
+if __name__ == "__main__":
+    app.queue().launch(server_name="0.0.0.0", server_port=ARGS.porta, share=ARGS.share)

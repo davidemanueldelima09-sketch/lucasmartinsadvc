@@ -6,7 +6,30 @@ O kit tem três partes:
 |---|---|---|
 | [`parte1_modelo_pronto/`](parte1_modelo_pronto) | Usa o **TripoSR** (modelo aberto profissional): você envia uma foto e recebe um `.glb` | Google Colab (grátis) ou uma placa NVIDIA |
 | [`parte2_treinar_do_zero/`](parte2_treinar_do_zero) | Uma IA imagem → 3D **escrita e treinada por você**, do zero, em cerca de 300 linhas | Qualquer computador (CPU serve) |
+| [`parte3_texto_ou_foto/`](parte3_texto_ou_foto) | **App completo:** escreva o que quer *ou* envie uma ou várias fotos e receba o 3D (Hunyuan3D-2) | Google Colab com GPU |
 | [`PLANO_DE_ESTUDOS.md`](PLANO_DE_ESTUDOS.md) | Roteiro de 6 a 9 meses, do Python básico até o seu próprio modelo | Tempo e dedicação |
+
+---
+
+## Parte 3: App texto ou foto → 3D
+
+1. No Colab, faça upload de `parte3_texto_ou_foto/texto_ou_foto_para_3d_colab.ipynb`.
+2. Escolha uma GPU e rode as células. No fim aparece um link `gradio.live`.
+3. No app, escolha uma aba:
+   - **✍️ Texto:** "uma cadeira de madeira com almofada verde". O app traduz para o inglês, gera uma imagem com o SDXL-Turbo e transforma a imagem em 3D.
+   - **📷 Uma foto:** o fundo é removido e o modelo gera o 3D.
+   - **📸 Várias fotos:** frente, esquerda, costas e direita. **É o modo mais fiel ao objeto real.**
+
+### Ele cria "exatamente igual"?
+
+| Modo | Fidelidade |
+|---|---|
+| Texto | Cria **algo que combina** com a descrição. Cada semente dá uma versão diferente; gere algumas e escolha. |
+| Uma foto | A **frente** fica bem parecida. O verso e as partes escondidas são **inventados** pela IA, de forma coerente, mas não idêntica ao objeto real. |
+| Várias fotos | **Bem mais fiel**, porque a IA vê todos os lados. É o melhor modo para reproduzir um objeto que existe. |
+| Precisão milimétrica | Nenhuma dessas IAs serve para isso. Use **fotogrametria**: de 50 a 200 fotos ao redor do objeto no RealityScan, Polycam ou Meshroom. |
+
+**Licença:** os pesos do Hunyuan3D-2 têm licença própria da Tencent, com restrições (inclusive de território e de uso comercial). Leia-a antes de vender algo feito com ele. Para uso comercial sem essas restrições, o **TRELLIS** (Microsoft, licença MIT) e o **TripoSR** (MIT, parte 1) são alternativas.
 
 ---
 
