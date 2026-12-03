@@ -6,7 +6,6 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 🔥 Em andamento
 
 ## 📋 A fazer — Engenharia
-- [ ] (P1) Promessas de plano sem lastro (Jurídico 01/12): Business "Módulos especializados por segmento" (módulos clinic/salon/restaurant… sem telas), Pro "Subdomínio próprio" (sem domínio, não funciona em produção), Start/Business "Suporte por e-mail/prioritário" e /contato "suporte dentro da plataforma" (sem canal). Retirar ou trocar por texto verdadeiro; é `plan_features` → migration de dados com OK do David. Detalhe: empresa/juridico/2026-12.md — Engenharia
 - [ ] (P2) Conferir /segmentos (ex.: psicólogos "sessões semanais", "pacotes e mensalidades") e ajustar o texto do que o sistema não faz (Jurídico 01/12) — Engenharia
 - [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Conteúdo e SEO (quarta)
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
@@ -21,6 +20,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P1) Aprovar e rodar no SQL Editor do Supabase o último bloco de empresa/APLICAR-NO-SUPABASE.sql ("Itens de plano sem promessa", migration 20261203000001): tira "Subdomínio próprio" (Pro) e "Módulos especializados por segmento" (Business) e troca "Suporte por e-mail/prioritário" por "Atendimento pelo formulário de contato". Código já publicado: a linha da tabela de /planos some sozinha depois. Obs.: a home ainda mostra "Um endereço por empresa" (sua-empresa.nexora.app) — só vale quando o domínio for comprado — Engenharia
 - [ ] (P2) Enviar, um a um (10–20 por dia), as mensagens prontas de docs/comercial/prospeccao-nexora.xlsx: 13 empresas (aba Empresas, coluna "Link WhatsApp") e 28 escritórios de contabilidade (aba Contadores). Onde a planilha diz "confirmar se é WhatsApp", ver se o link abre antes de mandar
 - [ ] (P1) Divulgar o @nexora_sistemas no seu Instagram pessoal, Status do WhatsApp e grupos de empreendedores (perfil com 2 seguidores: o empurrão inicial vem da sua rede)
 - [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md
@@ -33,6 +33,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade. Levar a lista de empresa/juridico/2026-12.md: Termos item 5 (desistência já é pelo painel e conta do 1º pagamento, texto diz "pedir no contato"/"da contratação"); Privacidade sem dados de parceiros (CPF/CNPJ, PIX, repasses), sem indicação, sem cookies nx_ref (30 dias) e nx_start, sem prospecção (dados públicos do OpenStreetMap + WhatsApp); aceite próprio das regras para parceiros
 
 ## ✅ Feito
+- [x] 03/12 Promessas sem lastro (Jurídico 01/12): /contato não promete mais "suporte dentro da plataforma"; migration dos itens de plano pronta e testada (falta só o OK do David, ver Aguardando David) — Engenharia
 - [x] 02/12 BUG "cadastro de 01/12 sem aceite e sem empresa" esclarecido: NÃO é cliente do NEXORA. O Supabase de produção é compartilhado com o app Gestão 3D (tabelas g3d_*); a conta foi criada por esse app (confirmada em 65 ms, sem nome, membro de uma loja g3d às 02:36:31). O cadastro do NEXORA grava o aceite normalmente. Corrigido: métricas e lista de usuários do superadmin contam só contas do NEXORA (aceite dos Termos, membro de empresa ou superadmin). E-mail de ajuda para essa pessoa cancelado (não mandar). **Diretor e Sucesso: ao contar usuários/“sem empresa”, excluir quem está em public.g3d_membros** — Engenharia
 - [x] 01/12 Prospecção publicada em produção com o OK do David · Prospecção no superadmin (/admin/prospeccao): busca empresas por segmento em qualquer cidade/estado do Brasil (OpenStreetMap), com WhatsApp e mensagem pronta, filtros e CSV — Engenharia (pedido do David)
 - [x] 01/12 Contatos verificados no site oficial: 13 empresas com WhatsApp e mensagem pronta (Bamberg e o número antigo da Barone não se confirmaram; Royale Normande é francesa, fora do perfil; Copeli, Destake e Mariposa sem site oficial) — Vendas

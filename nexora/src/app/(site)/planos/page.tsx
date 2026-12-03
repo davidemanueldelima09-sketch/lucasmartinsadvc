@@ -6,6 +6,9 @@ import { ErrorState } from "@/components/ui/empty-state";
 
 export const metadata = { title: "Planos", description: "Planos do NEXORA com cobrança mensal ou anual e teste grátis." };
 
+/** Linha só aparece enquanto algum plano ainda tiver o item (retirado pela migration 20261203000001). */
+const SEGMENT_FEATURE = "Módulos especializados por segmento";
+
 const FAQ = [
   ["Preciso de cartão para testar?", "Não. O teste é grátis e sem cartão: 7 dias no Start, 3 no Pro e 1 no Business. Ao final, você escolhe o plano e a forma de pagamento."],
   ["Quais formas de pagamento são aceitas?", "PIX, boleto e cartão de crédito, processados pelo Asaas. Os dados do cartão não passam nem ficam armazenados no NEXORA."],
@@ -67,14 +70,14 @@ export default async function PlansPage() {
                       ))}
                     </tr>
                   ))}
-                  <tr>
-                    <td className="px-5 py-3">Módulos especializados por segmento</td>
+                  {list.some((p) => p.features.includes(SEGMENT_FEATURE)) && <tr>
+                    <td className="px-5 py-3">{SEGMENT_FEATURE}</td>
                     {list.map((p) => (
                       <td key={p.code} className="px-5 py-3 text-center">
                         {p.rank >= 3 ? <Check className="mx-auto size-4 text-primary" aria-label="Incluído" /> : <Minus className="mx-auto size-4 text-subtle" aria-label="Não incluído" />}
                       </td>
                     ))}
-                  </tr>
+                  </tr>}
                 </tbody>
               </table>
             </div>

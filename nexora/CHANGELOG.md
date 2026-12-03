@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 03/12/2026
+- Itens de plano sem promessa que o sistema não cumpre (migration 20261203000001, aguarda aplicação em produção); /contato sem "suporte dentro da plataforma"; /planos só mostra "Módulos especializados por segmento" se o banco ainda tiver o item.
+
 ## 02/12/2026
 - Superadmin: métricas e lista de usuários contam só contas do NEXORA (Supabase compartilhado com outro app).
 
