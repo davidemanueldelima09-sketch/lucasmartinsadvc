@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 04/12/2026
+- Plano e cobrança: "Contratar plano" vem primeiro para quem ainda não paga e os links do bloqueio/faixa levam a #contratar; explicação do nicho no fim; aba ativa centralizada no celular; teste vencido mostra "Teste encerrado" sem "Cancelar assinatura".
+
 ## 03/12/2026
 - Itens de plano sem promessa que o sistema não cumpre (migration 20261203000001, aguarda aplicação em produção); /contato sem "suporte dentro da plataforma"; /planos só mostra "Módulos especializados por segmento" se o banco ainda tiver o item.
 

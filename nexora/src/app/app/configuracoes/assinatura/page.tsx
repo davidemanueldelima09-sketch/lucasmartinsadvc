@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { CreditCard, ExternalLink, PlugZap, Receipt } from "lucide-react";
-import { requireOrg } from "@/lib/auth/context";
+import { requireOrg, subscriptionAllowsAccess } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { isAsaasConfigured, env } from "@/lib/env";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
@@ -54,6 +54,26 @@ export default async function BillingPage() {
   const live = sub && ["trialing", "pending", "active", "past_due"].includes(sub.status);
   const pendingTx = txs?.find((t) => t.status === "pending" || t.status === "overdue");
   const withdrawal = canManage ? await withdrawalEligibility(ctx.org.id) : null;
+  // Teste/espera vencidos: o painel está bloqueado e a pessoa veio aqui para assinar.
+  const blocked = !subscriptionAllowsAccess(ctx.subscription);
+  const trialEnded = blocked && !paid && sub?.status === "trialing";
+  const [badgeLabel, badgeTone]: [string, BadgeTone] = trialEnded ? ["Teste encerrado", "red"] : [statusLabel, statusTone];
+  // Quem ainda não paga vê "Contratar plano" primeiro (exceto com cobrança em aberto, que vem antes).
+  const pickerFirst = canManage && !paid && !pendingTx?.invoice_url;
+
+  const picker = canManage && (
+    <div id="contratar" className="scroll-mt-20">
+      <PlanPicker
+        plans={(plans ?? []).map((p) => ({ ...p, price_monthly: Number(p.price_monthly), price_yearly: Number(p.price_yearly), features: (features ?? []).filter((f) => f.plan_id === p.id).map((f) => f.label) }))}
+        currentCode={live ? sub?.plans.code ?? null : null}
+        currentCycle={(sub?.cycle as "monthly" | "yearly") ?? "monthly"}
+        intent={!paid && intent && (plans ?? []).some((p) => p.code === intent.plan) ? intent : null}
+        mode={paid ? "change" : "checkout"}
+        configured={configured}
+        defaultDocument={org?.document ?? ""}
+      />
+    </div>
+  );
 
   return (
     <div className="space-y-6">
@@ -67,6 +87,8 @@ export default async function BillingPage() {
         </div>
       )}
 
+      {pickerFirst && picker}
+
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           <CardHeader title="Assinatura atual" description={configured ? `Gateway Asaas · ambiente ${env().ASAAS_ENV === "production" ? "produção" : "sandbox"}` : "Gateway Asaas não configurado"} />
@@ -75,7 +97,7 @@ export default async function BillingPage() {
               <div>
                 <div className="flex items-center gap-2">
                   <p className="text-[26px] font-semibold tracking-[-0.03em]">{sub?.plans.name ?? "—"}</p>
-                  <Badge tone={statusTone} dot>{statusLabel}</Badge>
+                  <Badge tone={badgeTone} dot>{badgeLabel}</Badge>
                   {sub?.cancel_at_period_end && <Badge tone="yellow">Não renova</Badge>}
                 </div>
                 <p className="mt-1 text-[13px] text-muted">
@@ -84,7 +106,7 @@ export default async function BillingPage() {
                 </p>
               </div>
               <dl className="grid grid-cols-2 gap-x-8 gap-y-1 text-[13px]">
-                {sub?.status === "trialing" && sub.trial_ends_at && (<><dt className="text-muted">Avaliação até</dt><dd className="font-medium tabular">{date(sub.trial_ends_at)}</dd></>)}
+                {sub?.status === "trialing" && sub.trial_ends_at && (<><dt className="text-muted">{trialEnded ? "Teste terminou em" : "Avaliação até"}</dt><dd className="font-medium tabular">{date(sub.trial_ends_at)}</dd></>)}
                 {sub?.current_period_end && sub.status !== "trialing" && (<><dt className="text-muted">{sub.cancel_at_period_end ? "Acesso até" : "Próxima renovação"}</dt><dd className="font-medium tabular">{date(sub.current_period_end)}</dd></>)}
               </dl>
             </div>
@@ -109,7 +131,7 @@ export default async function BillingPage() {
                 />
               </div>
             )}
-            {canManage && live && !sub?.cancel_at_period_end && (
+            {canManage && live && !trialEnded && !sub?.cancel_at_period_end && (
               <div className="mt-5 flex justify-end border-t border-border pt-4">
                 <ConfirmButton
                   action={cancelSubscription}
@@ -135,19 +157,7 @@ export default async function BillingPage() {
         </Card>
       </div>
 
-      {niche && canManage && <NichePanelPreview niche={niche} />}
-
-      {canManage && (
-        <PlanPicker
-          plans={(plans ?? []).map((p) => ({ ...p, price_monthly: Number(p.price_monthly), price_yearly: Number(p.price_yearly), features: (features ?? []).filter((f) => f.plan_id === p.id).map((f) => f.label) }))}
-          currentCode={live ? sub?.plans.code ?? null : null}
-          currentCycle={(sub?.cycle as "monthly" | "yearly") ?? "monthly"}
-          intent={!paid && intent && (plans ?? []).some((p) => p.code === intent.plan) ? intent : null}
-          mode={paid ? "change" : "checkout"}
-          configured={configured}
-          defaultDocument={org?.document ?? ""}
-        />
-      )}
+      {!pickerFirst && picker}
 
       <div className="grid gap-4 xl:grid-cols-2">
         <Card>
@@ -192,6 +202,7 @@ export default async function BillingPage() {
           ) : <EmptyState icon={<Receipt />} title="Nenhuma fatura emitida" className="py-10" />}
         </Card>
       </div>
+      {niche && canManage && <NichePanelPreview niche={niche} />}
     </div>
   );
 }

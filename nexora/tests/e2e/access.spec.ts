@@ -43,7 +43,17 @@ test("teste grátis vencido: painel bloqueado, só assinar ou cancelar", async (
   }
   await expect(page.getByRole("heading", { name: "Seu teste grátis acabou" })).toBeVisible();
   await page.getByRole("link", { name: /Assinar para continuar/ }).click();
-  await expect(page).toHaveURL(/\/app\/configuracoes\/assinatura/);
+  await expect(page).toHaveURL(/\/app\/configuracoes\/assinatura#contratar/);
+  // Teste vencido: "Contratar plano" vem primeiro e já está na tela; sem "Em avaliação" nem "Cancelar assinatura"
+  const contratar = page.getByRole("heading", { name: "Contratar plano" });
+  await expect(contratar).toBeInViewport();
+  await expect(page.getByText("Teste encerrado")).toBeVisible();
+  await expect(page.getByText("Em avaliação")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Cancelar assinatura" })).toHaveCount(0);
+  // No celular, a aba ativa fica inteira à vista na barra de abas
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app/configuracoes/assinatura");
+  await expect(page.getByRole("link", { name: "Plano e cobrança" })).toBeInViewport({ ratio: 1 });
   await page.goto("/app/configuracoes/privacidade");
   await expect(page).toHaveURL(/\/app\/configuracoes\/privacidade/);
 });

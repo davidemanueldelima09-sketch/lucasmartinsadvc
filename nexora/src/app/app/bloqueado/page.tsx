@@ -37,7 +37,7 @@ export default async function Blocked() {
           )}
           <div className="mt-7 flex flex-col gap-2 sm:flex-row sm:justify-center">
             {canPay ? (
-              <Button asChild size="lg"><Link href="/app/configuracoes/assinatura"><CreditCard /> Assinar para continuar</Link></Button>
+              <Button asChild size="lg"><Link href="/app/configuracoes/assinatura#contratar"><CreditCard /> Assinar para continuar</Link></Button>
             ) : <p className="text-[13px] text-muted">Peça ao responsável pela empresa para assinar um plano.</p>}
             <Button asChild size="lg" variant="outline"><Link href="/app/configuracoes/privacidade"><Download /> Cancelar e baixar meus dados</Link></Button>
           </div>

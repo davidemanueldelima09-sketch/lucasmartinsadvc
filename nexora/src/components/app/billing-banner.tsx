@@ -14,7 +14,7 @@ export function BillingBanner({ sub, canManage, trialDaysLeft }: { sub: OrgConte
       <AlertTriangle className="size-4 shrink-0" />
       <span className="font-medium">{msg}</span>
       {canManage && (
-        <Link href="/app/configuracoes/assinatura" className="ml-auto font-semibold underline underline-offset-4">Ver planos</Link>
+        <Link href="/app/configuracoes/assinatura#contratar" className="ml-auto font-semibold underline underline-offset-4">Ver planos</Link>
       )}
     </div>
   );
