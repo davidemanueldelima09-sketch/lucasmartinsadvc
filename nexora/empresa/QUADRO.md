@@ -24,6 +24,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P1) O agente Conteúdo e SEO não rodou em 02/12: limite de uso do plano do Claude atingido. Decidir: reduzir a frequência dos agentes (ex.: Engenharia e Qualidade dia sim, dia não) ou aumentar o plano — Diretor
 - [ ] (P1) Aprovar e rodar no SQL Editor do Supabase o último bloco de empresa/APLICAR-NO-SUPABASE.sql ("Itens de plano sem promessa", migration 20261203000001): tira "Subdomínio próprio" (Pro) e "Módulos especializados por segmento" (Business) e troca "Suporte por e-mail/prioritário" por "Atendimento pelo formulário de contato". Código já publicado: a linha da tabela de /planos some sozinha depois. Obs.: a home ainda mostra "Um endereço por empresa" (sua-empresa.nexora.app) — só vale quando o domínio for comprado — Engenharia
 - [ ] (P2) Enviar, um a um (10–20 por dia), as mensagens prontas de docs/comercial/prospeccao-nexora.xlsx: 23 empresas (aba Empresas, coluna "Link WhatsApp"; 10 novas em 03/12, linhas 25–34) e 34 escritórios de contabilidade (aba Contadores; 6 novos em 03/12, linhas 31–36). Onde a planilha diz "confirmar se é WhatsApp", ver se o link abre antes de mandar
 - [ ] (P1) Divulgar o @nexora_sistemas no seu Instagram pessoal, Status do WhatsApp e grupos de empreendedores (perfil com 2 seguidores: o empurrão inicial vem da sua rede)
