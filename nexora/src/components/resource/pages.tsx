@@ -3,6 +3,7 @@ import { requireOrg } from "@/lib/auth/context";
 import { getResource } from "@/lib/resources/registry";
 import { localizeCustomer } from "@/lib/niches";
 import { getRecord, relationOptions, type ListParams } from "@/lib/resources/data";
+import { canQuickCreateCustomer } from "@/lib/customers/quick-create";
 import { deleteResource } from "@/lib/resources/actions";
 import { PageHeader } from "@/components/app/page-header";
 import { Card, CardBody } from "@/components/ui/card";
@@ -43,7 +44,7 @@ export async function ResourceNewPage({ resourceKey }: { resourceKey: string }) 
         breadcrumbs={[{ label: def.title, href: def.basePath }, { label: def.feminine ? "Nova" : "Novo" }]}
       />
       <Card><CardBody className="pt-5">
-        <ResourceForm resourceKey={def.key} fields={def.fields} relationOptions={options} cancelHref={def.basePath} />
+        <ResourceForm resourceKey={def.key} fields={def.fields} relationOptions={options} cancelHref={def.basePath} quickCustomer={canQuickCreateCustomer(ctx.permissions, ctx.modules)} />
       </CardBody></Card>
     </div>
   );
@@ -66,7 +67,7 @@ export async function ResourceEditPage({ resourceKey, id, children }: { resource
       />
       <Card><CardBody className="pt-5">
         {canWrite ? (
-          <ResourceForm resourceKey={def.key} fields={def.fields} record={record} relationOptions={options} cancelHref={def.basePath} />
+          <ResourceForm resourceKey={def.key} fields={def.fields} record={record} relationOptions={options} cancelHref={def.basePath} quickCustomer={canQuickCreateCustomer(ctx.permissions, ctx.modules)} />
         ) : (
           <p className="text-sm text-muted">Você tem acesso somente de leitura a este cadastro.</p>
         )}

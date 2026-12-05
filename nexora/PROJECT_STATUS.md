@@ -32,6 +32,7 @@ Fluxo verificado no navegador (Playwright) contra Supabase local: cadastro → o
 | E2E manual via Playwright (fluxos acima) | sem erros de console/HTTP 5xx |
 
 ## Em desenvolvimento / pendente
+- 05/12: migration `20261205000001_customers_quick_create.sql` (cadastro rápido de cliente sem CRM) pronta e testada (supabase/tests/010), aguardando o David aplicar em produção (bloco no fim de empresa/APLICAR-NO-SUPABASE.sql).
 - Programa de indicação/parceiros (29/11): pronto e em produção. Comissões pagas manualmente via PIX; mês grátis concedido pelo superadmin em /admin/parceiros (não automático).
 - Suite Playwright em `tests/e2e/` (auth, negócio, isolamento, API, site) — confirmar execução verde no CI.
 - Cron de expiração: rota `/api/cron/expire-subscriptions` + `vercel.json` (diário 06:17 UTC); requer `CRON_SECRET` na Vercel.

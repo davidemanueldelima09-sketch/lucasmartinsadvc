@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { newCompany } from "./helpers";
+import { admin, newCompany } from "./helpers";
 
 test("ciclo comercial: produto → entrada de estoque → pedido → confirmação → recebimento", async ({ page }) => {
   await newCompany(page);
@@ -59,4 +59,26 @@ test("validação server-side do CRUD: CPF/CNPJ inválido é recusado", async ({
   await page.getByRole("button", { name: "Cadastrar" }).click();
   await expect(page.getByText("CPF/CNPJ inválido")).toBeVisible();
   await expect(page.locator("#f-name")).toHaveValue("Cliente X");
+});
+
+test("sem CRM: cadastro rápido de cliente dentro do pedido (padarias e outros nichos)", async ({ page }) => {
+  const email = await newCompany(page);
+  // Desliga o CRM da empresa (como nos nichos que não o ativam)
+  const db = admin();
+  const { data: users } = await db.auth.admin.listUsers({ perPage: 1000 });
+  const userId = users.users.find((u) => u.email === email)!.id;
+  const { data: m } = await db.from("organization_members").select("organization_id").eq("user_id", userId).single();
+  const { data: crm } = await db.from("modules").select("id").eq("key", "crm").single();
+  await db.from("organization_modules").delete().eq("organization_id", m!.organization_id).eq("module_id", crm!.id);
+
+  await page.goto("/app/vendas/pedidos/novo");
+  await expect(page.locator("#f-customer_id")).toContainText("Nenhum cliente ainda");
+  await page.getByRole("button", { name: "Novo cliente" }).click();
+  await page.getByRole("button", { name: "Usar “Consumidor final”" }).click();
+  await page.getByRole("button", { name: "Cadastrar e selecionar" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.locator("#f-customer_id option:checked")).toHaveText("Consumidor final");
+  await page.getByRole("button", { name: "Cadastrar", exact: true }).click();
+  await page.waitForURL(/pedidos\/[0-9a-f-]{36}/);
+  await expect(page.getByText("Consumidor final").first()).toBeVisible();
 });

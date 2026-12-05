@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 05/12/2026
+- Pedido, orçamento, contrato e OS: botão "Novo cliente" ao lado do campo Cliente (cadastro rápido com nome, "Consumidor final" e telefone; já vem selecionado). Migration 20261205000001 (policy `customers_quick_insert`: sales.write/services.write incluem cliente sem o CRM) aguarda aplicação em produção; até lá, sem CRM a mensagem orienta ativar o CRM.
+
 ## 04/12/2026
 - Plano e cobrança: "Contratar plano" vem primeiro para quem ainda não paga e os links do bloqueio/faixa levam a #contratar; explicação do nicho no fim; aba ativa centralizada no celular; teste vencido mostra "Teste encerrado" sem "Cancelar assinatura".
 

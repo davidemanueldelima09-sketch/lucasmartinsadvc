@@ -7,6 +7,7 @@ import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input"
 import { saveResource, type FormState } from "@/lib/resources/actions";
 import type { FieldDef, Option } from "@/lib/resources/types";
 import { cn } from "@/lib/utils/cn";
+import { CustomerSelect } from "./customer-select";
 
 const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const SPAN = { 2: "sm:col-span-2", 3: "sm:col-span-3", 4: "sm:col-span-4", 6: "sm:col-span-6" } as const;
@@ -46,7 +47,7 @@ function DateTimeInput({ id, name, defaultValue, invalid, required }: { id: stri
 }
 
 export function ResourceForm({
-  resourceKey, fields, record, relationOptions, cancelHref, submitLabel,
+  resourceKey, fields, record, relationOptions, cancelHref, submitLabel, quickCustomer,
 }: {
   resourceKey: string;
   fields: FieldDef[];
@@ -54,6 +55,8 @@ export function ResourceForm({
   relationOptions: Record<string, Option[]>;
   cancelHref: string;
   submitLabel?: string;
+  /** Mostra "Cadastrar cliente" ao lado do campo Cliente (pedido, orçamento, contrato, OS…) */
+  quickCustomer?: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveResource, { ok: false });
   const isEdit = Boolean(record?.id);
@@ -109,6 +112,10 @@ export function ResourceForm({
               break;
             case "relation": {
               const opts = relationOptions[f.name] ?? [];
+              if (quickCustomer && f.relation?.table === "customers") {
+                control = <CustomerSelect id={id} name={f.name} defaultValue={toInputValue(f, value)} options={opts} required={f.required} invalid={Boolean(err)} />;
+                break;
+              }
               control = (
                 <Select {...common} defaultValue={toInputValue(f, value)}>
                   <option value="">{opts.length ? "Selecione…" : "Nenhum cadastro disponível"}</option>
