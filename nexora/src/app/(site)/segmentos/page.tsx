@@ -5,8 +5,9 @@ import { Badge } from "@/components/ui/badge";
 import { Container, PageIntro } from "@/components/site/section";
 import { Icon } from "@/components/app/icon";
 import { createClient } from "@/lib/supabase/server";
+import { NICHES, NICHE_GROUPS } from "@/lib/niches";
 
-export const metadata = { title: "Segmentos", description: "Módulos recomendados pelo NEXORA para cada segmento de negócio." };
+export const metadata = { title: "Segmentos", description: "Como o NEXORA serve cada tipo de negócio: dentistas, pediatras, restaurantes, mercados, salões, oficinas e muito mais." };
 
 const LEVEL = {
   essential: { label: "Essencial", tone: "pink" as const },
@@ -29,7 +30,30 @@ export default async function SegmentsPage() {
         title={<>Configurado para o seu tipo de negócio <span className="text-muted">desde o primeiro acesso.</span></>}
         description="Ao criar a conta você escolhe o segmento. O NEXORA marca os módulos essenciais e sugere os demais — você revisa e decide o que ativar."
       />
+      <Container className="pt-16">
+        <h2 className="text-[22px] font-semibold tracking-[-0.02em]">Escolha o seu negócio</h2>
+        <p className="mt-1 text-[14px] text-muted">Veja como a NEXORA funciona para o seu nicho e como o painel se adapta a ele.</p>
+        <div className="mt-6 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          {Object.entries(NICHE_GROUPS).map(([g, label]) => (
+            <div key={g}>
+              <p className="text-[12px] font-semibold uppercase tracking-[0.08em] text-muted">{label}</p>
+              <ul className="mt-2 space-y-1.5">
+                {NICHES.filter((n) => n.group === g).map((n) => (
+                  <li key={n.slug}>
+                    <Link href={`/segmentos/${n.slug}`} className="group flex items-center gap-2.5 rounded-lg border border-border bg-background px-3 py-2.5 text-[14px] font-medium hover:border-border-strong">
+                      <Icon name={n.icon} className="size-4 text-primary-ink" />
+                      <span className="flex-1">{n.name}</span>
+                      <ArrowRight className="size-4 text-muted transition-transform group-hover:translate-x-0.5" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </Container>
       <Container className="py-16">
+        <h2 className="mb-6 text-[22px] font-semibold tracking-[-0.02em]">Módulos recomendados por segmento</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {(segments ?? []).map((s) => {
             const items = (recs ?? [])

@@ -1,5 +1,5 @@
 import type {
-  AsaasBillingType, AsaasCustomer, AsaasCycle, AsaasList, AsaasPayment, AsaasPixQrCode, AsaasSubscription,
+  AsaasBillingType, AsaasCustomer, AsaasCycle, AsaasList, AsaasPayment, AsaasPixQrCode, AsaasTransfer, AsaasSubscription,
 } from "./types";
 
 export class AsaasError extends Error {
@@ -45,9 +45,10 @@ export class AsaasClient {
     this.sleep = cfg.sleep ?? ((ms) => new Promise((r) => setTimeout(r, ms)));
   }
 
-  async request<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
+  async request<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown, opts?: { noRetry?: boolean }): Promise<T> {
     let lastErr: AsaasError | null = null;
-    for (let attempt = 0; attempt <= this.retries; attempt++) {
+    const retries = opts?.noRetry ? 0 : this.retries;
+    for (let attempt = 0; attempt <= retries; attempt++) {
       if (attempt > 0) await this.sleep(Math.min(4000, 300 * 2 ** (attempt - 1)));
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), this.timeoutMs);
@@ -102,6 +103,10 @@ export class AsaasClient {
     return this.request<AsaasSubscription>("PUT", `/subscriptions/${encodeURIComponent(id)}`, input);
   }
 
+  getSubscription(id: string) {
+    return this.request<AsaasSubscription>("GET", `/subscriptions/${encodeURIComponent(id)}`);
+  }
+
   cancelSubscription(id: string) {
     return this.request<{ deleted: boolean; id: string }>("DELETE", `/subscriptions/${encodeURIComponent(id)}`);
   }
@@ -113,6 +118,28 @@ export class AsaasClient {
   // ---------------- Cobranças ----------------
   getPayment(id: string) {
     return this.request<AsaasPayment>("GET", `/payments/${encodeURIComponent(id)}`);
+  }
+
+  /** Muda o vencimento de uma cobrança ainda não paga. */
+  updatePaymentDueDate(id: string, dueDate: string) {
+    return this.request<AsaasPayment>("PUT", `/payments/${encodeURIComponent(id)}`, { dueDate });
+  }
+
+  /**
+   * Transferência PIX do saldo Asaas para uma chave. NUNCA repete automaticamente:
+   * sem resposta, o dinheiro pode ter saído — quem chama trata como "conferir manualmente".
+   */
+  createPixTransfer(input: { value: number; pixAddressKey: string; pixAddressKeyType: "CPF" | "CNPJ" | "EMAIL" | "PHONE" | "EVP"; description: string }) {
+    return this.request<AsaasTransfer>("POST", "/transfers", input, { noRetry: true });
+  }
+
+  getTransfer(id: string) {
+    return this.request<AsaasTransfer>("GET", `/transfers/${encodeURIComponent(id)}`);
+  }
+
+  /** Estorna uma cobrança paga (total). */
+  refundPayment(id: string, description: string) {
+    return this.request<AsaasPayment>("POST", `/payments/${encodeURIComponent(id)}/refund`, { description });
   }
 
   getPixQrCode(paymentId: string) {

@@ -20,7 +20,10 @@ const GROUPS = [
 export function ModulePicker({ choices, planRank, onboarding, readOnly }: { choices: ModuleChoice[]; planRank: number; onboarding?: boolean; readOnly?: boolean }) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(saveModules, {});
   const selectable = useMemo(() => choices.filter((c) => !c.is_core), [choices]);
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(selectable.filter((c) => c.enabled).map((c) => c.key)));
+  // No onboarding, os essenciais (do segmento e do nicho) já vêm marcados quando o plano permite
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set(selectable.filter((c) => c.enabled || (onboarding && c.level === "essential" && c.min_plan_rank <= planRank)).map((c) => c.key)),
+  );
   const recommendedAvailable = selectable.filter((c) => c.level === "recommended" && c.min_plan_rank <= planRank);
 
   const toggle = (key: string) =>

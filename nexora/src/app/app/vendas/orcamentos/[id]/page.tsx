@@ -8,6 +8,7 @@ import { quoteAction } from "@/lib/actions/business";
 import { STATUS } from "@/lib/resources/registry";
 import { DocumentView, ActionButton } from "@/components/business/document-view";
 import { date, docNumber } from "@/lib/utils/format";
+import { todayISO } from "@/lib/utils/dates";
 
 export default async function QuotePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,7 +22,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   const canWrite = ctx.permissions.has("sales.write");
   const editable = canWrite && ["draft", "sent"].includes(q.status);
   const catalog = editable ? await loadCatalog(ctx.org.id) : [];
-  const expired = q.valid_until && q.valid_until < new Date().toISOString().slice(0, 10) && !["converted", "rejected"].includes(q.status);
+  const expired = q.valid_until && q.valid_until < todayISO() && !["converted", "rejected"].includes(q.status);
 
   return (
     <DocumentView

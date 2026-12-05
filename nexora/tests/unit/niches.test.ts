@@ -1,0 +1,72 @@
+import { describe, expect, it } from "vitest";
+import { NICHES, NICHE_GROUPS, getNiche, nicheMatchesSegment, vocabFor, DEFAULT_VOCAB } from "@/lib/niches";
+
+const SEGMENTS = ["retail", "services", "industry", "clinic", "salon", "restaurant", "workshop", "construction", "education", "events", "transport"];
+const ROUTES = [
+  "/app/crm/clientes/novo", "/app/vendas/pedidos/novo", "/app/vendas/orcamentos/novo", "/app/servicos/agenda/novo",
+  "/app/servicos/ordens/novo", "/app/vendas/produtos/novo", "/app/estoque/movimentacoes/novo", "/app/compras/pedidos/novo",
+  "/app/producao/ordens/novo", "/app/financeiro/lancamentos/novo", "/app/vendas/contratos/novo",
+];
+
+describe("nichos", () => {
+  it("têm slug único e no formato aceito pelo banco", () => {
+    const slugs = NICHES.map((n) => n.slug);
+    expect(new Set(slugs).size).toBe(slugs.length);
+    for (const s of slugs) expect(s).toMatch(/^[a-z0-9-]{2,40}$/);
+  });
+
+  it("apontam para segmentos e grupos existentes", () => {
+    for (const n of NICHES) {
+      expect(SEGMENTS).toContain(n.segment);
+      expect(Object.keys(NICHE_GROUPS)).toContain(n.group);
+    }
+  });
+
+  it("atalhos levam a telas que existem", () => {
+    for (const n of NICHES) for (const a of n.actions) expect(ROUTES).toContain(a.href);
+  });
+
+  it("cobrem os exemplos pedidos pelo dono", () => {
+    for (const slug of ["dentistas", "pediatras", "restaurantes", "mercados"]) expect(getNiche(slug)).toBeDefined();
+  });
+
+  it("valida a combinação nicho × segmento", () => {
+    expect(nicheMatchesSegment("dentistas", "clinic")).toBe(true);
+    expect(nicheMatchesSegment("dentistas", "retail")).toBe(false);
+    expect(nicheMatchesSegment("inexistente", "clinic")).toBe(false);
+  });
+
+  it("usa o vocabulário do nicho e cai no padrão sem nicho", () => {
+    expect(vocabFor("dentistas").customers).toBe("Pacientes");
+    expect(vocabFor(null)).toEqual(DEFAULT_VOCAB);
+    expect(vocabFor("nao-existe")).toEqual(DEFAULT_VOCAB);
+  });
+});
+
+describe("vocabulário do nicho nas telas", () => {
+  const def = {
+    key: "crm/clientes", title: "Clientes", singular: "cliente", description: "Carteira de clientes e leads.",
+    columns: [{ label: "Cliente" }, { label: "Status" }], fields: [{ label: "Cliente" }], filters: [{ label: "Status" }],
+  };
+  it("dentistas: Clientes vira Pacientes", async () => {
+    const { localizeCustomer } = await import("@/lib/niches");
+    const d = localizeCustomer(def, "dentistas");
+    expect(d.title).toBe("Pacientes");
+    expect(d.singular).toBe("paciente");
+    expect(d.description).toBe("Carteira de pacientes e leads.");
+    expect(d.columns?.[0].label).toBe("Paciente");
+    expect(d.fields?.[0].label).toBe("Paciente");
+  });
+  it("sem nicho ou nicho que usa 'Cliente': nada muda", async () => {
+    const { localizeCustomer } = await import("@/lib/niches");
+    expect(localizeCustomer(def, null)).toBe(def);
+    expect(localizeCustomer(def, "mercados")).toBe(def);
+  });
+  it("em outros cadastros só troca a coluna/campo Cliente", async () => {
+    const { localizeCustomer } = await import("@/lib/niches");
+    const agenda = { ...def, key: "servicos/agenda", title: "Agenda", singular: "agendamento" };
+    const d = localizeCustomer(agenda, "pediatras");
+    expect(d.title).toBe("Agenda");
+    expect(d.columns?.[0].label).toBe("Paciente");
+  });
+});

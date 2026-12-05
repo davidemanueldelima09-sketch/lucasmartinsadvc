@@ -7,7 +7,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { superadminEmails } from "@/lib/env";
 import { cookies } from "next/headers";
-import { BUY_NOW_COOKIE, PLAN_INTENT_COOKIE, intentCookieOptions, parsePlanIntent } from "@/lib/plan-intent";
+import { recordAcceptance } from "@/lib/legal";
+import { BUY_NOW_COOKIE, PLAN_INTENT_COOKIE, intentCookieOptions, parsePlanIntent, planIntentQuery } from "@/lib/plan-intent";
 
 export type AuthState = { error?: string; info?: string; fields?: Record<string, string> };
 
@@ -43,6 +44,10 @@ export async function login(_: AuthState, fd: FormData): Promise<AuthState> {
   }
   await createAdminClient().from("audit_logs").insert({ actor_id: data.user.id, action: "login", entity: "auth", summary: `Login de ${email}`, ip });
 
+  const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+    redirect(`/login/verificar?next=${encodeURIComponent(safeNext(next))}`);
+  }
   redirect(safeNext(next));
 }
 
@@ -67,6 +72,8 @@ export async function signup(_: AuthState, fd: FormData): Promise<AuthState> {
   }
   const { full_name, email, password } = parsed.data;
   const intent = parsePlanIntent(fd.get("plano"), fd.get("ciclo"));
+  const buyNow = fd.get("assinar") === "1";
+  const next = `/onboarding/plano${planIntentQuery(intent, buyNow)}`;
   const ip = await clientIp();
   if (!(await rateLimit(`signup:${ip}`, 5, 3600))) {
     return { error: "Limite de cadastros atingido para esta rede. Tente mais tarde." };
@@ -76,21 +83,22 @@ export async function signup(_: AuthState, fd: FormData): Promise<AuthState> {
   const { data, error } = await supabase.auth.signUp({
     email,
     password,
-    options: { data: { full_name }, emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback?next=/onboarding` },
+    options: { data: { full_name }, emailRedirectTo: `${process.env.NEXT_PUBLIC_APP_URL}/auth/callback?next=${encodeURIComponent(next)}` },
   });
   if (error) {
     if (error.code === "user_already_exists") return { error: "Já existe uma conta com este e-mail. Entre ou recupere a senha." };
     if (error.code === "weak_password") return { error: "Senha fraca. Use uma combinação mais forte." };
     return { error: "Não foi possível criar a conta agora." };
   }
+  if (data.user) await recordAcceptance(data.user.id, ["terms", "privacy"]);
   if (intent) {
     (await cookies()).set(PLAN_INTENT_COOKIE, `${intent.plan}:${intent.cycle}`, intentCookieOptions);
   }
-  if (fd.get("assinar") === "1") (await cookies()).set(BUY_NOW_COOKIE, "1", intentCookieOptions);
+  if (buyNow) (await cookies()).set(BUY_NOW_COOKIE, "1", intentCookieOptions);
   if (!data.session) {
     return { info: `Enviamos um link de confirmação para ${email}. Abra-o para continuar.` };
   }
-  redirect("/onboarding");
+  redirect(next);
 }
 
 export async function requestPasswordReset(_: AuthState, fd: FormData): Promise<AuthState> {

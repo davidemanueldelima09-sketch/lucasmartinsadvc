@@ -1,5 +1,58 @@
 # CHANGELOG — NEXORA
 
+## 05/12/2026
+- Pedido, orçamento, contrato e OS: botão "Novo cliente" ao lado do campo Cliente (cadastro rápido com nome, "Consumidor final" e telefone; já vem selecionado). Migration 20261205000001 (policy `customers_quick_insert`: sales.write/services.write incluem cliente sem o CRM) aguarda aplicação em produção; até lá, sem CRM a mensagem orienta ativar o CRM.
+
+## 04/12/2026
+- Plano e cobrança: "Contratar plano" vem primeiro para quem ainda não paga e os links do bloqueio/faixa levam a #contratar; explicação do nicho no fim; aba ativa centralizada no celular; teste vencido mostra "Teste encerrado" sem "Cancelar assinatura".
+
+## 03/12/2026
+- Itens de plano sem promessa que o sistema não cumpre (migration 20261203000001, aguarda aplicação em produção); /contato sem "suporte dentro da plataforma"; /planos só mostra "Módulos especializados por segmento" se o banco ainda tiver o item.
+
+## 02/12/2026
+- Superadmin: métricas e lista de usuários contam só contas do NEXORA (Supabase compartilhado com outro app).
+
+## [0.2.5] — 2026-12-01
+### Adicionado
+- Prospecção: pedido ao OpenStreetMap no formato que os operadores exigem (POST, User-Agent com o site, Referer) para evitar o HTTP 406; servidores consultados em paralelo (vale a primeira resposta) e servidor que responde 406 fica 30 min sem ser consultado (insistir leva a bloqueio de IP).
+- Prospecção: a página abre na hora e a busca roda em segundo plano (server action), com contador, limite total de 50 s, até 4 servidores de mapas e detalhes do erro por servidor — antes, uma busca lenta derrubava a página ("conexão perdida").
+- Prospecção: corrigido "Busca recusada (HTTP 406)" — o pedido ao Overpass usava `Accept: application/json`, que o servidor principal recusa; agora pede qualquer tipo e, se um servidor recusar ou falhar, tenta os espelhos (kumi.systems, private.coffee).
+- **Superadmin → Prospecção** (`/admin/prospeccao`): busca empresas por segmento (23 segmentos, incl. escritórios de contabilidade) em qualquer estado ou cidade do Brasil, com dados públicos do OpenStreetMap (API Overpass, grátis, sem chave). Mostra telefone (WhatsApp/celular/fixo), site, e-mail e Instagram quando o estabelecimento publicou; filtros "só com telefone", "esconder redes" e "esconder já contatados"; mensagem modelo editável com `{empresa}`/`{cidade}`; botão que abre o WhatsApp com o texto pronto (um por vez, nada é enviado automaticamente); exportação CSV. Resultado em cache por 1 dia; limite de 30 buscas a cada 10 min por superadmin.
+
+## [0.2.4] — 2026-11-30
+- Cadastro: o plano escolhido no site (`/cadastro?plano=&ciclo=`) chega pré-selecionado no passo "Como você quer começar?" (selo "Plano que você escolheu", ciclo certo, botões em destaque só nele), também pelo link de confirmação do e-mail (`/onboarding/plano?plano=&ciclo=&assinar=`).
+
+## [0.2.3] — 2026-11-30
+### Alterado
+- Vocabulário do nicho no sistema todo: dentistas e outros nichos de saúde veem **Pacientes** (alunos, tutores… nos outros) no menu, na lista, no cadastro, nas colunas e campos "Cliente" de todos os cadastros e na ficha. `localizeCustomer()` em `src/lib/niches.ts`; `niche` passou a vir no contexto da empresa.
+
+## [0.2.2] — 2026-11-30 — Correções da varredura completa
+### Corrigido
+- **Agenda e ordens de serviço quebravam** ("Algo deu errado") ao enviar o formulário com data vazia ou inválida (RangeError ao reexibir o campo).
+- **Horários deslocados em 3 horas**: o formulário enviava a hora local sem fuso e o servidor (UTC) a gravava como UTC; e a exibição de data/hora no servidor também usava UTC. Agora o navegador envia o instante com fuso, o servidor assume Brasília quando não há fuso e toda exibição usa America/Sao_Paulo.
+- **"Hoje" virava amanhã depois das 21h**: contas que vencem hoje apareciam como vencidas à noite e a baixa de pagamento sugeria a data de amanhã. `todayISO()` agora usa o fuso de Brasília.
+- **Módulos do nicho**: os módulos que o nicho precisa (ex.: Produção para Indústria) apareciam como essenciais mas não vinham marcados no onboarding.
+### Testes
+- Unitário `datas-fuso.test.ts`; E2E `agenda.spec.ts` (formulário vazio valida; consulta às 10:00 continua às 10:00).
+
+## [0.2.1] — 2026-11-30
+### Adicionado
+- **Histórico dos agentes** (`/admin/agentes/historico`): linha do tempo por dia com início do turno, ida para descanso, commits com arquivos adicionados/editados/excluídos/renomeados, mudanças no banco, publicações e erros; filtro por agente; resumo dos últimos 7 dias.
+- `scripts/agente.mjs` (`inicio` / `evento` / `fim`): os agentes registram o turno; no `fim` os commits do turno viram eventos com a lista de arquivos.
+- Migration `20261130000003_agent_log_detalhado.sql` (colunas `tipo`, `ref`, `detalhes`; funções `agent_inicio`/`agent_fim` só para o serviço). Teste de banco `008_agent_log.sql`.
+
+## [0.2.0] — 2026-11-30
+### Adicionado
+- **Nichos de negócio** (`src/lib/niches.ts`): 25 nichos (dentistas, pediatras, clínicas, psicólogos, fisioterapia, estética, veterinários, salões, barbearias, restaurantes, lanchonetes, padarias, mercados, lojas, materiais de construção, distribuidoras, serviços, agências, academias, oficinas, indústrias, construtoras, escolas, eventos, transportadoras).
+- Cadastro: "Qual é o seu negócio?" escolhe o nicho (o segmento vem junto); "Meu negócio não está na lista" mantém a escolha por segmento.
+- Painel por nicho: selo "Painel para …", atalhos do nicho, primeiros passos, vocabulário (Pacientes, Alunos, Tutores, Fretes…) e "Próximos na agenda" para nichos com agenda.
+- Na compra (pagamento, assinatura) e na escolha de módulos: "Como vai funcionar o painel do seu …" (`NichePanelPreview`).
+- Módulos usados pelos atalhos do nicho entram como essenciais no onboarding.
+- Site: `/segmentos/<nicho>` (25 páginas estáticas) e lista de nichos em `/segmentos`.
+- Migration `20261130000001_organization_niche.sql` (coluna `organizations.niche`, formato validado; RLS existente).
+- **Sede dos agentes no superadmin** (`/admin/agentes`): a empresa de agentes em 3D (three.js), com status real lido de `agent_status`/`agent_log` (migration `20261130000002_agent_status.sql`, leitura só para superadmin). Atualiza a cada 30 s.
+- Testes: unitário `niches.test.ts`, banco `007_agent_status.sql`, E2E `agents.spec.ts`;, banco `006_niche.sql`, E2E `niches.spec.ts`; `access.spec.ts` e `helpers.ts` atualizados ao novo cadastro.
+
 ## [0.1.0] — 2026-11-28
 ### Adicionado
 - Banco multi-tenant (7 migrations): RLS em todas as tabelas, RBAC por papel, FKs compostas, auditoria, RPCs transacionais, dados de referência (planos Start/Pro/Business, 23 módulos, 11 segmentos, recomendações).
@@ -24,3 +77,10 @@
 - Site: abertura com vídeo do produto de ~1 min (13 cenas) em tela cheia e sequência de zoom/giro ao rolar.
 - Site: barra de progresso, cabeçalho que some ao descer, títulos com máscara, brilho que segue o mouse, faixas de módulos com velocidade da rolagem, bolhas em parallax, botões com brilho, borda animada no plano em destaque, letreiro do rodapé letra a letra e transição entre páginas.
 - Painel: transição entre telas, blocos e linhas entrando em sequência, números dos indicadores animados, menu com marcador deslizante, diálogos com zoom, botões com aperto e brilho, sino que balança com novidades e estados vazios flutuando.
+- Legal: prova de aceite, termos/privacidade completos, aviso de cookies, dados da empresa no rodapé, declaração de maioridade e correção de afirmações de marketing.
+- Segurança: bloqueio no banco para assinatura vencida e módulos fora do plano, avaliação única, 2FA (TOTP), funções restritas, aceite obrigatório, senhas fortes, 0 vulnerabilidades.
+- Cobrança: botão de desistência em até 7 dias com reembolso automático.
+- Programa de indicação e parceiros: link `/r/código`, aba Indique e ganhe, painel `/parceiro`, página `/parceiros`, gestão em `/admin/parceiros`; migration 000004 (aplicada em produção); testes SQL 005 e E2E.
+- Repasse automático de comissões via PIX (Asaas), dia 10, com trava anti pagamento em dobro; migration 000005 em produção.
+- Teste grátis por plano (7/3/1 dias), opção assinar agora com pagamento antes do painel, painel bloqueado ao fim do teste; reconciliação de repasses cancelados no Asaas; migration 000006 em produção.
+- Parceiros 100% automáticos: aprovação na hora, mês grátis automático, validação automática de saque no Asaas; migration 000007 em produção.
