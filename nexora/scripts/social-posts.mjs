@@ -40,7 +40,7 @@ export const POSTS = [
   { id: "23", tag: "Comece hoje", h: ["Teste,", "aprove e", "só depois", "assine."], acc: 3, sub: "Teste grátis sem cartão. Gostou? Assine e continue de onde parou.", ui: { t: "flow", items: ["Crie sua conta", "Teste o plano grátis", "Assine quando quiser"] } },
   { id: "24", tag: "Boas festas", h: ["Boas festas", "da equipe", "NEXORA."], acc: 0, sub: "Obrigado por empreender com a gente. Que venha um ano de casa organizada.", ui: { t: "none" } },
   { id: "25", tag: "2027", h: ["2027 com a", "empresa", "organizada."], acc: 2, sub: "Comece o ano com vendas, estoque e financeiro no mesmo lugar.", ui: { t: "kpis", items: [["Vendas", "no controle"], ["Estoque", "em dia"], ["Lucro", "à vista"]] } },
-  { id: "26", tag: "Pagamento", h: ["PIX, boleto", "ou cartão.", "Cancele", "quando quiser."], acc: 3, sub: "Sem fidelidade. E se se arrepender, reembolso em até 7 dias.", ui: { t: "chips", items: ["PIX", "Boleto", "Cartão", "Sem fidelidade"] } },
+  { id: "26", tag: "Pagamento", h: ["PIX, boleto", "ou cartão.", "Mensal sem", "fidelidade."], acc: 3, sub: "No plano mensal, cancele quando quiser. E se se arrepender, reembolso em até 7 dias.", ui: { t: "chips", items: ["PIX", "Boleto", "Cartão", "Mensal sem fidelidade"] } },
 ];
 
 function uiHtml(ui) {

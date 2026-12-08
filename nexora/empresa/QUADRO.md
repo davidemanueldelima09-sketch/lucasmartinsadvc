@@ -18,7 +18,6 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Marketing
 - [ ] (P1) Reel interativo de 29/11 (https://www.instagram.com/reel/DgV8T-Bhtj-/): contar comentários 1/2/3 e fazer o post sobre a dor mais votada (se houver votos) — Marketing
 
-- [ ] (P2) Post 26 (30/12) "Cancele quando quiser / sem fidelidade": vale para o mensal, não para o anual pago adiantado (Termos: sem devolução proporcional após 7 dias). Trocar para "Plano mensal sem fidelidade" (Jurídico 01/12) — Marketing
 
 ## 📋 A fazer — Vendas
 
@@ -41,6 +40,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade. Levar a lista de empresa/juridico/2026-12.md: Termos item 5 (desistência já é pelo painel e conta do 1º pagamento, texto diz "pedir no contato"/"da contratação"); Privacidade sem dados de parceiros (CPF/CNPJ, PIX, repasses), sem indicação, sem cookies nx_ref (30 dias) e nx_start, sem prospecção (dados públicos do OpenStreetMap + WhatsApp); aceite próprio das regras para parceiros
 
 ## ✅ Feito
+- [x] 08/12 Post 26 (30/12) corrigido para "Mensal sem fidelidade" (arte, story e legenda) — Marketing
 - [x] 05/12 "Nova encomenda"/"Novo pedido" sem cliente (Design 03/12): botão "Novo cliente" ao lado do campo Cliente em pedido, orçamento, contrato e OS (nome, atalho "Consumidor final", telefone; já vem selecionado), testes de banco e E2E; publicado — falta só a migration de permissão (ver Aguardando David) — Engenharia
 - [x] 04/12 Pagamento à vista em "Plano e cobrança" (Design 03/12): "Assinar para continuar" e "Ver planos" levam direto a "Contratar plano" (#contratar), que vem primeiro para quem ainda não paga; explicação do nicho foi para o fim; aba ativa centralizada no celular; teste vencido mostra "Teste encerrado" e não oferece "Cancelar assinatura" — Engenharia
 - [x] 03/12 Prospecção: 10 empresas novas (velas, sabonetes, granola, molhos, petiscos pet, papelaria, cerâmica, couro, embalagens) e 6 escritórios de contabilidade em cidades novas (Campinas, Londrina, Maceió, João Pessoa, São Luís, Florianópolis), WhatsApp conferido no site oficial de cada um, com mensagem e link wa.me — Vendas
