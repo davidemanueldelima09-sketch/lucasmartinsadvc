@@ -21,7 +21,17 @@ export async function createUser(name: string) {
   return email;
 }
 
+/**
+ * A suíte inteira roda do mesmo IP e passa de 20 logins em 5 min (limite `login:${ip}` de produção).
+ * Zera só os contadores de login do banco local antes de cada login — o limite real não muda.
+ */
+export async function resetLoginRateLimit() {
+  const { error } = await admin().from("rate_limits").delete().like("key", "login:%");
+  if (error) throw error;
+}
+
 export async function login(page: Page, email: string) {
+  await resetLoginRateLimit();
   await page.goto("/login");
   await page.fill("#email", email);
   await page.fill("#password", PASSWORD);
