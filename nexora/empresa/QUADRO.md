@@ -14,6 +14,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
 ## 📋 A fazer — Marketing
+- [ ] (P2) Trocar no Metricool a mídia e a legenda do post de 30/12 (uuid 3357160119878566165) para public/social/nexora-26-v2.png e "Mensal sem fidelidade"; story de 30/12 (uuid -3751282150886782702) para stories/story-26-v2.png — Marketing
 - [ ] (P1) Reel interativo de 29/11 (https://www.instagram.com/reel/DgV8T-Bhtj-/): contar comentários 1/2/3 e fazer o post sobre a dor mais votada (se houver votos) — Marketing
 
 
@@ -22,6 +23,8 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P1) O teste da Empresa do dico (único cliente em teste) acaba em 13/12: falar com ela até sexta oferecendo ajuda e o plano (texto "teste acabando" em empresa/clientes/modelos.md)
+- [ ] (P2) Aprovar publicar a correção de segurança das bibliotecas (npm audit 8 → 0, já testada no branch) — Engenharia
 - [ ] (P1) Segurança: OK para publicar a correção do npm audit (0 alertas, antes 8 com 2 altos). Já está no branch (commit de 10/12), bateria completa verde: overrides unzipper 0.12.5 e glob 15.0.3 (no exceljs e no Sentry), sem trocar a versão do exceljs; export de planilha testado. Basta responder "pode publicar" — Engenharia
 - [ ] (P1) Aprovar e rodar no SQL Editor do Supabase o último bloco de empresa/APLICAR-NO-SUPABASE.sql ("Cadastro rápido de cliente", migration 20261205000001): permite a quem lança vendas/serviços incluir cliente sem o módulo CRM (só incluir; editar/excluir continua no CRM). Sem isso, Padarias e outros nichos sem CRM ainda não conseguem fazer a 1ª venda — o botão "Novo cliente" já está publicado — Engenharia
 - [ ] (P1) O agente Conteúdo e SEO não rodou em 02/12: limite de uso do plano do Claude atingido. Decidir: reduzir a frequência dos agentes (ex.: Engenharia e Qualidade dia sim, dia não) ou aumentar o plano — Diretor
