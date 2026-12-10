@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 10/12/2026
+- Dependências: `overrides` de `unzipper` (^0.12.5) e `glob` (^15.0.3, em `archiver-utils` e `@sentry/bundler-plugins`) — `npm audit` 0 alertas (Zip Slip do unzipper, glob e minimatch); exceljs 4.4.0 mantido.
+
 ## 05/12/2026
 - Pedido, orçamento, contrato e OS: botão "Novo cliente" ao lado do campo Cliente (cadastro rápido com nome, "Consumidor final" e telefone; já vem selecionado). Migration 20261205000001 (policy `customers_quick_insert`: sales.write/services.write incluem cliente sem o CRM) aguarda aplicação em produção; até lá, sem CRM a mensagem orienta ativar o CRM.
 
