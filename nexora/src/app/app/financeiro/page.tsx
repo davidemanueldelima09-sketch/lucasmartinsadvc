@@ -11,13 +11,14 @@ import { Kpi } from "@/components/app/kpi";
 import { CashflowChart } from "@/components/charts/cashflow-chart";
 import { SettleDialog } from "@/components/business/settle-dialog";
 import { date, isoDateOffset, money } from "@/lib/utils/format";
+import { todayISO } from "@/lib/utils/dates";
 
 export const metadata = { title: "Financeiro" };
 
 export default async function FinancePage() {
   const ctx = await requireModule("finance", "finance.read");
   const supabase = await createClient();
-  const today = new Date().toISOString().slice(0, 10);
+  const today = todayISO();
   const in30 = isoDateOffset(30);
   const [{ data: s }, { data: flow }, { data: upcoming }, { data: accounts }] = await Promise.all([
     supabase.rpc("dashboard_summary", { p_org: ctx.org.id }),

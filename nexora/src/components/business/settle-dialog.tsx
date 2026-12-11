@@ -7,6 +7,7 @@ import { Dialog, DialogClose, DialogContent, DialogTrigger } from "@/components/
 import { Field, Input, Select } from "@/components/ui/input";
 import { settleEntry } from "@/lib/actions/business";
 import { money } from "@/lib/utils/format";
+import { todayISO } from "@/lib/utils/dates";
 
 export function SettleDialog({ id, label, amount, type, accounts, returnTo }: { id: string; label: string; amount: number; type: string; accounts: { id: string; name: string }[]; returnTo: string }) {
   const [pending, setPending] = useState(false);
@@ -19,7 +20,7 @@ export function SettleDialog({ id, label, amount, type, accounts, returnTo }: { 
         <form action={async (fd) => { setPending(true); await settleEntry(fd); setPending(false); }} className="space-y-4">
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="return_to" value={returnTo} />
-          <Field label="Data" htmlFor={`d-${id}`}><Input id={`d-${id}`} type="date" name="paid_on" defaultValue={new Date().toISOString().slice(0, 10)} required /></Field>
+          <Field label="Data" htmlFor={`d-${id}`}><Input id={`d-${id}`} type="date" name="paid_on" defaultValue={todayISO()} required /></Field>
           <Field label="Conta" htmlFor={`a-${id}`}>
             <Select id={`a-${id}`} name="account_id" defaultValue="">
               <option value="">Manter conta do lançamento</option>

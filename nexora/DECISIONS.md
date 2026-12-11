@@ -76,3 +76,34 @@ Site e login/cadastro: títulos em Sora (700), destaques em Fraunces itálico (S
 
 ## 2026-11-29 — Vídeo longo na abertura
 `product-reel.tsx`: 13 cenas (~64 s) com câmera (zoom/pan), cursor, legendas e barra de progresso clicável, cobrindo painel, funil, clientes, orçamento→pedido, financeiro/DRE, estoque, compras, produção, agenda, tarefas/metas, marketing, relatórios e segurança. `HeroFilm` começa com o vídeo em tela cheia; a rolagem faz zoom-in, giro 3D com a frase, recuo do vídeo e "Tudo conectado." em zoom antes das seções.
+
+## 2026-11-29 — Conformidade legal
+Aceites gravados em `legal_acceptances` (documento, versão, data, IP, navegador) no cadastro e na contratação (checkbox obrigatório com resumo: renovação automática, cancelamento e arrependimento de 7 dias — art. 49 CDC, decisão de segurança jurídica). Termos e Política reescritos (LGPD, Marco Civil, CDC, Decreto 7.962/2013) com suboperadores, transferência internacional (EUA), cookies e cláusulas de operador. Dados da empresa via variáveis `NEXT_PUBLIC_LEGAL_*` (nunca inventados). Removidas afirmações sem lastro: backups/restauração testada, exportação CSV, métricas de marketing e "oportunidade vira pedido".
+
+## 2026-11-29 — Segurança anti-burla e arrependimento automático
+Regras de assinatura, módulos por plano, avaliação única e 2FA aplicadas no banco (não só na interface). Desistência em 7 dias com estorno automático via Asaas (botão em Plano e cobrança, `withdrawSubscription`), elegível só para o primeiro pagamento da empresa.
+
+## 2026-11-29 — Programa de indicação e parceiros
+Canal de aquisição escolhido: indicação (cliente ganha 1 mês grátis quando a indicada paga; indicada ganha 30 dias de avaliação) e contadores parceiros (20% recorrente, aprovação manual, pagamento via PIX por fora até o dia 10). Toda regra fica no banco (`attach_referral`, triggers em `payment_transactions`): anti auto-indicação, comissão única por pagamento, estorno cancela comissão pendente. Tabelas só leitura para usuários; `attach_referral` só pelo servidor (service_role) logo após o onboarding. Mês grátis concedido pelo superadmin (adia cobrança pendente e próximo vencimento no Asaas, ou estende a avaliação).
+
+## 2026-11-29 — Repasse automático de comissões (PIX via Asaas)
+Ligado a pedido do dono (`PARTNER_PAYOUT_ENABLED=1`, teto `PARTNER_PAYOUT_MAX=1000`). Cron dia 10 (`/api/cron/partner-payouts`). Só comissões com 30+ dias e pagamento ainda confirmado. Repasse travado no banco (`claim_partner_payout`) antes da transferência; a transferência nunca é repetida automaticamente (timeout = "conferir no Asaas"). Troca de chave PIX volta o parceiro para análise.
+
+## 2026-11-29 — Teste grátis por plano, "assinar agora" e painel bloqueado
+Decisão do dono: teste grátis de 7 dias (Start), 3 (Pro) e 1 (Business), sem cartão. No início o cliente escolhe testar ou assinar já. Assinar já: empresa nasce `pending` e o painel só abre com pagamento confirmado (módulos depois do pagamento). Fim do teste, cancelamento ou atraso > 7 dias: painel bloqueado (`/app/bloqueado`) — só ficam abertos Plano e cobrança, Meu perfil e Privacidade (exportar/excluir, LGPD). O banco continua impedindo gravação; o bloqueio de tela usa o caminho enviado pelo proxy (`x-nexora-path`). Indicação passou a dar +7 dias de teste (antes 30 dias no total). Repasses PIX exigem autorização do dono no Asaas; transferências canceladas lá são reconciliadas (comissão volta a pendente).
+
+## 2026-11-29 — Programa de parceiros 100% automático
+A pedido do dono: parceiro aprovado na hora (encerrado pelo superadmin volta para análise manual); mês grátis concedido pelo cron diário 8 dias após a indicada pagar, se ela continuar ativa; repasses PIX aprovados automaticamente pelo webhook de validação de saque do Asaas (`/api/webhooks/asaas-transfer`, token `ASAAS_TRANSFER_VALIDATION_TOKEN`), que aprova só repasses criados pelo sistema, uma vez cada, e recusa todo o resto. Proteções no lugar da aprovação manual: chave PIX nova/trocada só recebe após 7 dias; comissão só após 30 dias; teto de R$ 1.000 por repasse.
+
+
+## ADR — Prospecção com OpenStreetMap (01/12/2026)
+- **Contexto:** o dono quer procurar empresas de todo o Brasil para divulgar o NEXORA.
+- **Decisão:** página no superadmin que consulta a API Overpass (OpenStreetMap) no servidor, sem gravar nada no banco; marcação de "contatado" e mensagem modelo ficam no navegador (localStorage).
+- **Justificativa:** gratuito e sem conta/chave nova (Google Places cobra por busca e exige cartão → precisaria de aprovação); só traz dados que o estabelecimento publicou no mapa; sem migration nem tabela de dados de terceiros (LGPD mais simples).
+- **Consequências:** a cobertura varia por cidade (cidades grandes têm mais telefones). Nada é enviado automaticamente: o superadmin abre cada conversa no WhatsApp. Se um dia quiser mais cobertura, plugar Google Places como segunda fonte (custo → aprovação do dono).
+
+## ADR — Nichos no código, não no banco (30/11/2026)
+- **Contexto:** o dono quer que o NEXORA sirva cada nicho (dentistas, pediatras, restaurantes, mercados…) e que o painel se adapte.
+- **Decisão:** a lista de nichos, o vocabulário, atalhos e textos ficam em `src/lib/niches.ts`; o banco guarda só `organizations.niche` (slug). Cada nicho aponta para um segmento existente, que continua definindo os módulos recomendados.
+- **Justificativa:** textos e atalhos mudam com frequência e precisam de revisão de código e teste; sem tabela nova de tenant, sem RLS nova.
+- **Consequências:** o painel lê o nicho numa consulta separada e cai no modo genérico se a coluna não existir (deploy antes da migration não quebra). Só descrever o que o sistema faz hoje.

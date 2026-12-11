@@ -22,9 +22,31 @@ export function readPlanIntentCookie(raw: string | undefined): PlanIntent | null
   return parsePlanIntent(plan, cycle);
 }
 
+/**
+ * Leva a escolha do site pela URL (ex.: no link de confirmação do e-mail), para funcionar
+ * mesmo quando o cookie se perde (link aberto em outro navegador/aparelho).
+ */
+export function planIntentQuery(intent: PlanIntent | null, buyNow = false): string {
+  const qs = new URLSearchParams();
+  if (intent) {
+    qs.set("plano", intent.plan);
+    qs.set("ciclo", intent.cycle === "yearly" ? "anual" : "mensal");
+  }
+  if (buyNow) qs.set("assinar", "1");
+  const out = qs.toString();
+  return out ? `?${out}` : "";
+}
+
 /** Marca que o visitante clicou em "Assinar agora": após o onboarding, abre a tela de pagamento. */
 export const BUY_NOW_COOKIE = "nx_buy_now";
 
 export const intentCookieOptions = {
   httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production", path: "/", maxAge: 60 * 60 * 24 * 7,
 };
+
+/** Escolha feita no início do onboarding: testar grátis o plano ou assinar já. */
+export const START_COOKIE = "nx_start";
+export type StartMode = "trial" | "subscribe";
+export function readStartCookie(raw: string | undefined): StartMode | null {
+  return raw === "trial" || raw === "subscribe" ? raw : null;
+}

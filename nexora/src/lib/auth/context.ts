@@ -15,6 +15,7 @@ export type OrgContext = {
     name: string;
     slug: string;
     segment_id: string | null;
+    niche: string | null;
     onboarding_completed_at: string | null;
     status: string;
     logo_url: string | null;
@@ -59,7 +60,7 @@ export const getOrgContext = cache(async (): Promise<OrgContext | null> => {
     supabase.from("profiles").select("full_name, is_superadmin, avatar_url, last_organization_id").eq("id", user.id).single(),
     supabase
       .from("organization_members")
-      .select("role, organizations!inner(id, name, slug, segment_id, onboarding_completed_at, status, logo_url)")
+      .select("role, organizations!inner(id, name, slug, segment_id, niche, onboarding_completed_at, status, logo_url)")
       .eq("user_id", user.id)
       .eq("status", "active"),
   ]);
@@ -144,7 +145,11 @@ export async function requireModule(moduleKey: string, perm?: Permission): Promi
 /** Assinatura que permite operar (trial válido, ativa ou em atraso dentro da carência). */
 export function subscriptionAllowsAccess(sub: OrgContext["subscription"]) {
   if (!sub) return false;
-  if (sub.status === "active" || sub.status === "past_due" || sub.status === "pending") return true;
-  if (sub.status === "trialing") return !sub.trial_ends_at || new Date(sub.trial_ends_at) > new Date();
+  // Espelha public.org_can_write() no banco — o banco é quem de fato bloqueia.
+  const now = Date.now();
+  const trialOk = !!sub.trial_ends_at && new Date(sub.trial_ends_at).getTime() > now;
+  if (sub.status === "active") return true;
+  if (sub.status === "trialing" || sub.status === "pending") return trialOk;
+  if (sub.status === "past_due") return !sub.current_period_end || new Date(sub.current_period_end).getTime() > now - 7 * 86400000;
   return false;
 }

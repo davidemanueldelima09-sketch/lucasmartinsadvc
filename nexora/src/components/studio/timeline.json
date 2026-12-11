@@ -1,0 +1,149 @@
+{
+  "total": 148.413,
+  "sections": [
+    {
+      "key": "intro",
+      "start": 0,
+      "dur": 6.807,
+      "voiceAt": 0.5,
+      "voiceDur": 5.407347,
+      "audio": "01_intro.mp3",
+      "text": "Este é o NEXORA. Gestão inteligente para pequenas e médias empresas."
+    },
+    {
+      "key": "problem",
+      "start": 6.807,
+      "dur": 15.036,
+      "voiceAt": 7.307,
+      "voiceDur": 13.635918,
+      "audio": "02_problem.mp3",
+      "text": "Planilhas desatualizadas, pedidos perdidos no WhatsApp, estoque contado à mão… e sistemas que não conversam. Sua empresa hoje é assim? E se estivesse tudo em um só lugar?"
+    },
+    {
+      "key": "solution",
+      "start": 21.843,
+      "dur": 8.558,
+      "voiceAt": 22.343,
+      "voiceDur": 7.157551,
+      "audio": "03_solution.mp3",
+      "text": "Conheça o NEXORA: um único sistema que conecta vendas, estoque, financeiro e a sua equipe."
+    },
+    {
+      "key": "f1",
+      "start": 30.401,
+      "dur": 9.524,
+      "voiceAt": 30.901,
+      "voiceDur": 8.124082,
+      "audio": "04_f1.mp3",
+      "text": "No painel, você acompanha faturamento, despesas, contas a receber e o saldo em caixa, em tempo real."
+    },
+    {
+      "key": "f2",
+      "start": 39.925,
+      "dur": 8.714,
+      "voiceAt": 40.425,
+      "voiceDur": 7.314286,
+      "audio": "05_f2.mp3",
+      "text": "No CRM, cada oportunidade avança pelo funil, com o histórico completo de cada cliente."
+    },
+    {
+      "key": "f3",
+      "start": 48.639,
+      "dur": 10.491,
+      "voiceAt": 49.139,
+      "voiceDur": 9.090612,
+      "audio": "06_f3.mp3",
+      "text": "O cliente aprovou o orçamento? Em um clique, ele vira pedido. Ao confirmar, o estoque baixa e a conta a receber é criada."
+    },
+    {
+      "key": "f4",
+      "start": 59.13,
+      "dur": 8.636,
+      "voiceAt": 59.63,
+      "voiceDur": 7.235918,
+      "audio": "07_f4.mp3",
+      "text": "O financeiro organiza contas a pagar e a receber, e mostra o resultado real do mês no DRE."
+    },
+    {
+      "key": "f5",
+      "start": 67.766,
+      "dur": 9.028,
+      "voiceAt": 68.266,
+      "voiceDur": 7.627755,
+      "audio": "08_f5.mp3",
+      "text": "O estoque é controlado por depósito, com transferências, inventário e entrada automática quando a compra chega."
+    },
+    {
+      "key": "f6",
+      "start": 76.793,
+      "dur": 8.244,
+      "voiceAt": 77.293,
+      "voiceDur": 6.844082,
+      "audio": "09_f6.mp3",
+      "text": "Na produção, a ficha técnica consome os insumos e calcula o custo real de cada unidade."
+    },
+    {
+      "key": "f7",
+      "start": 85.038,
+      "dur": 6.964,
+      "voiceAt": 85.538,
+      "voiceDur": 5.564082,
+      "audio": "10_f7.mp3",
+      "text": "As ordens de serviço ficam organizadas na agenda da semana de cada técnico."
+    },
+    {
+      "key": "f8",
+      "start": 92.002,
+      "dur": 6.389,
+      "voiceAt": 92.502,
+      "voiceDur": 4.989388,
+      "audio": "11_f8.mp3",
+      "text": "Distribua tarefas, acompanhe metas e mantenha toda a equipe alinhada."
+    },
+    {
+      "key": "f9",
+      "start": 98.391,
+      "dur": 7.669,
+      "voiceAt": 98.891,
+      "voiceDur": 6.269388,
+      "audio": "12_f9.mp3",
+      "text": "E os relatórios de vendas, clientes e produtos saem prontos, em Excel ou PDF."
+    },
+    {
+      "key": "f10",
+      "start": 106.06,
+      "dur": 9.994,
+      "voiceAt": 106.56,
+      "voiceDur": 8.594286,
+      "audio": "13_f10.mp3",
+      "text": "Tudo com segurança: dados isolados por empresa, permissões por papel, auditoria completa e respeito à LGPD."
+    },
+    {
+      "key": "segments",
+      "start": 116.055,
+      "dur": 12.241,
+      "voiceAt": 116.555,
+      "voiceDur": 10.840816,
+      "audio": "14_segments.mp3",
+      "text": "E o NEXORA já chega configurado para o seu segmento: comércio, serviços, indústria, clínicas, restaurantes, oficinas… e muito mais."
+    },
+    {
+      "key": "plans",
+      "start": 128.296,
+      "dur": 11.118,
+      "voiceAt": 128.796,
+      "voiceDur": 9.717551,
+      "audio": "15_plans.mp3",
+      "text": "Os planos começam em R$ 129 por mês, sem taxa de implantação. Pague por PIX, boleto ou cartão, e cancele quando quiser."
+    },
+    {
+      "key": "cta",
+      "start": 139.413,
+      "dur": 8,
+      "voiceAt": 139.913,
+      "voiceDur": 5.799184,
+      "audio": "16_cta.mp3",
+      "text": "Teste grátis por 14 dias. NEXORA: sua empresa em movimento."
+    }
+  ]
+}

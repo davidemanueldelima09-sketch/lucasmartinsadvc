@@ -23,6 +23,9 @@ Código: `src/lib/integrations/asaas/` (client com timeout/retry para 5xx e rede
 5. Confirmar o Vercel Cron `/api/cron/expire-subscriptions` (Bearer `CRON_SECRET`) rodando diariamente.
 6. Só então: chave de produção, `ASAAS_ENV=production`, webhook de produção. **Não migrar sem aprovação humana.**
 
+## OpenStreetMap / Overpass (prospecção no superadmin)
+`src/lib/prospecting.ts` (segmentos → tags, query, parsing) e `src/lib/prospecting-server.ts` (fetch com cache de 1 dia, espelho de reserva, User-Agent identificado). Sem chave. `OVERPASS_URL` só para testes E2E (servidor falso). Política de uso justo do Overpass: poucas buscas, cache, preferir cidade ao estado inteiro.
+
 ## NEXORA AI — removida (29/11/2026)
 O módulo de IA foi retirado a pedido do dono (custo por uso). Migration `20261129000001_remove_ai.sql` removeu módulo, permissão `ai.use` e textos de plano; as tabelas `ai_*` permanecem sem uso. Para reativar, recuperar o código do histórico git (commit anterior à remoção).
 

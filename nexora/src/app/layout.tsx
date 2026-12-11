@@ -13,6 +13,9 @@ export const metadata: Metadata = {
   openGraph: { type: "website", locale: "pt_BR", siteName: "NEXORA" },
   appleWebApp: { capable: true, title: "NEXORA", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false },
+  // Código de verificação do Google Search Console (variável na Vercel; sem ela, nada é adicionado)
+  verification: process.env.GOOGLE_SITE_VERIFICATION ? { google: process.env.GOOGLE_SITE_VERIFICATION } : undefined,
+  robots: { index: true, follow: true },
 };
 
 export const viewport: Viewport = {

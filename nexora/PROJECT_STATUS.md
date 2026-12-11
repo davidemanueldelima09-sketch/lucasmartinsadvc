@@ -1,6 +1,13 @@
 # PROJECT_STATUS — NEXORA
 
-_Última atualização: 2026-11-28_
+_Última atualização: 2026-12-01_
+
+## 01/12 — Prospecção no superadmin
+- `/admin/prospeccao`: busca empresas por segmento + estado/cidade no OpenStreetMap, com WhatsApp e mensagem pronta, filtros e CSV. Testado: typecheck, lint, 91 unitários, 8/8 banco, 44/44 E2E (com `OVERPASS_URL` falso; a rede deste ambiente bloqueia o Overpass real, então a primeira busca real é em produção).
+
+## 30/11 — Nichos (pendente de publicação)
+- Pronto e testado localmente (typecheck, lint, 75 unitários, 6/6 banco, 36/36 E2E): nichos no cadastro, painel por nicho, explicação do painel na compra, páginas `/segmentos/<nicho>`.
+- **Para publicar:** 1) aplicar `supabase/migrations/20261130000001_organization_niche.sql` em produção; 2) deploy. O código tolera a coluna ausente, mas o nicho só é gravado depois da migration.
 
 ## Último estado funcional
 Fluxo verificado no navegador (Playwright) contra Supabase local: cadastro → onboarding (segmento + módulos) → painel → produto → entrada de estoque → cliente → pedido com itens → confirmação (baixa estoque, alerta de reposição, conta a receber) → liquidação → faturamento no painel. Webhook Asaas testado com curl (válido, duplicado, token inválido, payload inválido).
@@ -25,6 +32,8 @@ Fluxo verificado no navegador (Playwright) contra Supabase local: cadastro → o
 | E2E manual via Playwright (fluxos acima) | sem erros de console/HTTP 5xx |
 
 ## Em desenvolvimento / pendente
+- 05/12: migration `20261205000001_customers_quick_create.sql` (cadastro rápido de cliente sem CRM) pronta e testada (supabase/tests/010), aguardando o David aplicar em produção (bloco no fim de empresa/APLICAR-NO-SUPABASE.sql).
+- Programa de indicação/parceiros (29/11): pronto e em produção. Comissões pagas manualmente via PIX; mês grátis concedido pelo superadmin em /admin/parceiros (não automático).
 - Suite Playwright em `tests/e2e/` (auth, negócio, isolamento, API, site) — confirmar execução verde no CI.
 - Cron de expiração: rota `/api/cron/expire-subscriptions` + `vercel.json` (diário 06:17 UTC); requer `CRON_SECRET` na Vercel.
 - `/cadastro?plano=&ciclo=` ignora os parâmetros (deveria pré-selecionar o plano no checkout).

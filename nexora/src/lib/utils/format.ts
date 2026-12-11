@@ -22,15 +22,19 @@ export function delta(current: number, previous: number): number | null {
   return (current - previous) / Math.abs(previous);
 }
 
+/** Fuso usado para exibir datas: o servidor roda em UTC, os clientes estão no Brasil. */
+const TZ = "America/Sao_Paulo";
+
 export function date(value: string | Date | null | undefined) {
   if (!value) return "—";
-  const d = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00`) : new Date(value);
-  return d.toLocaleDateString("pt-BR");
+  // Data pura (AAAA-MM-DD) é um dia do calendário: meio-dia UTC nunca muda de dia em nenhum fuso do Brasil
+  const d = typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value) ? new Date(`${value}T12:00:00Z`) : new Date(value);
+  return d.toLocaleDateString("pt-BR", { timeZone: TZ });
 }
 
 export function dateTime(value: string | Date | null | undefined) {
   if (!value) return "—";
-  return new Date(value).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" });
+  return new Date(value).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short", timeZone: TZ });
 }
 
 export function relativeTime(value: string | Date) {
