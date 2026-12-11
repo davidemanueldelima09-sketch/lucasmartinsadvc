@@ -13,6 +13,7 @@ import { withdrawalEligibility } from "@/lib/billing/withdrawal";
 import { date, money } from "@/lib/utils/format";
 import { PlanPicker } from "./plan-picker";
 import { getOrgNiche } from "@/lib/org-niche";
+import { nicheForModules } from "@/lib/niches";
 import { NichePanelPreview } from "@/components/app/niche-panel-preview";
 import { cookies } from "next/headers";
 import { PLAN_INTENT_COOKIE, readPlanIntentCookie } from "@/lib/plan-intent";
@@ -202,7 +203,7 @@ export default async function BillingPage() {
           ) : <EmptyState icon={<Receipt />} title="Nenhuma fatura emitida" className="py-10" />}
         </Card>
       </div>
-      {niche && canManage && <NichePanelPreview niche={niche} />}
+      {niche && canManage && <NichePanelPreview niche={nicheForModules(niche, (m) => ctx.modules.has(m))} />}
     </div>
   );
 }

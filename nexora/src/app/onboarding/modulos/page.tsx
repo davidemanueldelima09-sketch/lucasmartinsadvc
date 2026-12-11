@@ -5,6 +5,8 @@ import { ModulePicker } from "@/components/app/module-picker";
 import { Steps } from "../page";
 import { getOrgNiche } from "@/lib/org-niche";
 import { NichePanelPreview } from "@/components/app/niche-panel-preview";
+import { nicheForModules } from "@/lib/niches";
+import { PlanGapNotice } from "@/components/app/plan-gap-notice";
 
 export const metadata = { title: "Escolha seus módulos" };
 
@@ -15,6 +17,10 @@ export default async function ModulesOnboarding() {
   const paid = ctx.subscription?.status === "active";
   const niche = await getOrgNiche(ctx.org.id);
   const choices = await moduleChoices(ctx.org.id, ctx.org.segment_id, niche && { keys: [...new Set(niche.actions.map((a) => a.module))], reason: `Usado no painel de ${niche.name.toLowerCase()}` });
+  const planRank = ctx.subscription?.plan.rank ?? 0;
+  const inPlan = new Set(choices.filter((c) => c.min_plan_rank <= planRank).map((c) => c.key));
+  // Essenciais do nicho/segmento que o plano atual não libera (ex.: Produção da padaria no Pro)
+  const missing = choices.filter((c) => c.level === "essential" && !c.is_core && c.min_plan_rank > planRank);
   return (
     <>
       <Steps current={paid ? 4 : 3} subscribe={paid} />
@@ -24,8 +30,9 @@ export default async function ModulesOnboarding() {
         {paid ? <>Pagamento confirmado — seu plano <strong className="text-foreground">{ctx.subscription?.plan.name}</strong> está ativo.</>
           : <>Durante o teste você usa o plano <strong className="text-foreground">{ctx.subscription?.plan.name}</strong>; nada é cobrado sem sua confirmação.</>}
       </p>
-      {niche && <NichePanelPreview niche={niche} className="mt-6" />}
-      <ModulePicker choices={choices} planRank={ctx.subscription?.plan.rank ?? 0} onboarding />
+      {missing.length > 0 && <PlanGapNotice modules={missing} trial={!paid} className="mt-6" />}
+      {niche && <NichePanelPreview niche={nicheForModules(niche, (m) => inPlan.has(m))} className="mt-6" />}
+      <ModulePicker choices={choices} planRank={planRank} onboarding />
     </>
   );
 }

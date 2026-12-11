@@ -36,6 +36,10 @@ export type Focus = "agenda" | "sales" | "stock" | "services" | "production" | "
 
 export type QuickAction = { label: string; href: string; module: string; perm: string };
 
+/** Passo do checklist; com `module`, só aparece quando a empresa tem esse módulo (ex.: ficha técnica → Produção). */
+export type Step = string | { text: string; module: string };
+export const stepText = (s: Step) => (typeof s === "string" ? s : s.text);
+
 export type Niche = {
   slug: string;
   name: string; // como aparece na lista ("Dentistas")
@@ -45,11 +49,11 @@ export type Niche = {
   icon: string; // nome aceito por <Icon>
   tagline: string; // uma frase para o site
   pains: string[]; // dores reais do nicho
-  how: { title: string; text: string }[]; // como o NEXORA resolve (só o que existe)
+  how: { title: string; text: string; module?: string }[]; // como o NEXORA resolve (só o que existe); `module` = depende dele
   vocab: Vocab;
   focus: Focus[]; // ordem de destaque no painel
   actions: QuickAction[]; // atalhos do painel
-  firstSteps: string[]; // checklist de começo
+  firstSteps: Step[]; // checklist de começo
   plan: "start" | "pro" | "business"; // plano sugerido
 };
 
@@ -228,7 +232,7 @@ export const NICHES: Niche[] = [
     tagline: "Insumos, ficha técnica com custo de cada prato, compras e o resultado do restaurante.",
     pains: ["Não saber quanto custa cada prato", "Insumo acabando ou estragando no estoque", "Compras de fornecedor sem controle"],
     how: [
-      { title: "Ficha técnica e custo do prato", text: "Monte a ficha técnica com os insumos e veja o custo de cada prato." },
+      { title: "Ficha técnica e custo do prato", text: "Monte a ficha técnica com os insumos e veja o custo de cada prato.", module: "production" },
       { title: "Estoque de insumos", text: "Saldo de cada insumo, movimentações e alerta quando chega no mínimo." },
       { title: "Compras de fornecedores", text: "Pedido de compra, recebimento que dá entrada no estoque e conta a pagar no financeiro." },
       { title: "Resultado do mês (DRE)", text: "Receitas, custos e despesas organizados para ver se o restaurante dá lucro." },
@@ -236,7 +240,7 @@ export const NICHES: Niche[] = [
     vocab: SHOP,
     focus: ["stock", "finance", "production"],
     actions: [A.purchase("Comprar insumos"), A.stockMove("Movimentar estoque"), A.expense("Lançar despesa")],
-    firstSteps: ["Cadastre os insumos e o estoque inicial", "Cadastre os fornecedores", "Monte a ficha técnica dos pratos principais", "Lance as despesas fixas do mês"],
+    firstSteps: ["Cadastre os insumos e o estoque inicial", "Cadastre os fornecedores", { text: "Monte a ficha técnica dos pratos principais", module: "production" }, "Lance as despesas fixas do mês"],
     plan: "business",
   },
   {
@@ -260,7 +264,7 @@ export const NICHES: Niche[] = [
     tagline: "Produção com ficha técnica, insumos, encomendas e o caixa da padaria.",
     pains: ["Custo real de cada pão e bolo desconhecido", "Farinha e insumos sem controle", "Encomendas anotadas no papel"],
     how: [
-      { title: "Produção com ficha técnica", text: "Ordem de produção que consome os insumos e calcula o custo real." },
+      { title: "Produção com ficha técnica", text: "Ordem de produção que consome os insumos e calcula o custo real.", module: "production" },
       { title: "Estoque de insumos", text: "Saldo, movimentações e alerta de reposição." },
       { title: "Encomendas como orçamento e pedido", text: "Registre a encomenda com data de entrega e acompanhe até receber." },
       { title: "Caixa e DRE", text: "Faturamento, custos e despesas do mês." },
@@ -268,7 +272,7 @@ export const NICHES: Niche[] = [
     vocab: { ...SHOP, order: "Encomenda", orders: "Encomendas" },
     focus: ["production", "stock", "sales"],
     actions: [A.production("Nova produção"), A.order("Nova encomenda"), A.purchase("Comprar insumos")],
-    firstSteps: ["Cadastre os insumos e o estoque inicial", "Monte as fichas técnicas dos produtos", "Cadastre os fornecedores", "Registre as encomendas da semana"],
+    firstSteps: ["Cadastre os insumos e o estoque inicial", { text: "Monte as fichas técnicas dos produtos", module: "production" }, "Cadastre os fornecedores", "Registre as encomendas da semana"],
     plan: "business",
   },
 
@@ -410,15 +414,15 @@ export const NICHES: Niche[] = [
     tagline: "Ficha técnica, ordens de produção com custo real, estoque de insumos e compras.",
     pains: ["Custo real do produto desconhecido", "Matéria-prima faltando no meio da produção", "Compras sem planejamento"],
     how: [
-      { title: "Ficha técnica (BOM)", text: "Componentes e quantidades de cada produto acabado." },
-      { title: "Ordem de produção com custo real", text: "Consome os insumos do estoque e calcula o custo de verdade." },
+      { title: "Ficha técnica (BOM)", text: "Componentes e quantidades de cada produto acabado.", module: "production" },
+      { title: "Ordem de produção com custo real", text: "Consome os insumos do estoque e calcula o custo de verdade.", module: "production" },
       { title: "Estoque e compras", text: "Saldo de insumos, alerta de reposição e pedidos de compra." },
       { title: "Vendas e financeiro", text: "Pedidos de clientes, contas a receber e DRE." },
     ],
     vocab: B2B,
     focus: ["production", "stock", "sales"],
     actions: [A.production("Nova ordem de produção"), A.purchase("Pedido de compra"), A.order("Novo pedido")],
-    firstSteps: ["Cadastre insumos e produtos acabados", "Monte as fichas técnicas", "Lance o estoque inicial", "Abra a primeira ordem de produção"],
+    firstSteps: ["Cadastre insumos e produtos acabados", { text: "Monte as fichas técnicas", module: "production" }, "Lance o estoque inicial", { text: "Abra a primeira ordem de produção", module: "production" }],
     plan: "business",
   },
   {
@@ -488,6 +492,24 @@ export const NICHES: Niche[] = [
     plan: "pro",
   },
 ];
+
+/** Módulo de que cada destaque do painel depende. */
+export const FOCUS_MODULE: Record<Focus, string> = { agenda: "services", services: "services", production: "production", stock: "inventory", sales: "sales", finance: "finance" };
+
+/**
+ * O nicho visto pelo que a empresa pode usar: tira destaques, atalhos, passos e explicações
+ * que dependem de um módulo fora do plano (ex.: Produção na padaria com plano Pro).
+ */
+export function nicheForModules(niche: Niche, has: (module: string) => boolean): Niche {
+  const focus = niche.focus.filter((f) => has(FOCUS_MODULE[f]));
+  return {
+    ...niche,
+    focus: focus.length ? focus : ["finance"],
+    actions: niche.actions.filter((a) => has(a.module)),
+    firstSteps: niche.firstSteps.filter((st) => typeof st === "string" || has(st.module)),
+    how: niche.how.filter((h) => !h.module || has(h.module)),
+  };
+}
 
 export const NICHE_BY_SLUG = new Map(NICHES.map((n) => [n.slug, n]));
 

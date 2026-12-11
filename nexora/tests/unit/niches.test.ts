@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NICHES, NICHE_GROUPS, getNiche, nicheMatchesSegment, vocabFor, DEFAULT_VOCAB } from "@/lib/niches";
+import { NICHES, NICHE_GROUPS, getNiche, nicheMatchesSegment, vocabFor, DEFAULT_VOCAB, nicheForModules, stepText } from "@/lib/niches";
 
 const SEGMENTS = ["retail", "services", "industry", "clinic", "salon", "restaurant", "workshop", "construction", "education", "events", "transport"];
 const ROUTES = [
@@ -68,5 +68,29 @@ describe("vocabulário do nicho nas telas", () => {
     const d = localizeCustomer(agenda, "pediatras");
     expect(d.title).toBe("Agenda");
     expect(d.columns?.[0].label).toBe("Paciente");
+  });
+
+  it("sem Produção no plano, a padaria não mostra atalho, destaque nem passo de produção", () => {
+    const padaria = getNiche("padarias")!;
+    const semProducao = nicheForModules(padaria, (m) => m !== "production");
+    expect(semProducao.actions.map((a) => a.module)).not.toContain("production");
+    expect(semProducao.focus).not.toContain("production");
+    expect(semProducao.firstSteps.map(stepText).join(" ")).not.toMatch(/ficha/i);
+    expect(semProducao.how.map((h) => h.title).join(" ")).not.toMatch(/Produção/);
+    expect(semProducao.firstSteps.length).toBeGreaterThan(0);
+    // Com Produção, nada some
+    expect(nicheForModules(padaria, () => true)).toEqual(padaria);
+  });
+
+  it("todo passo ou explicação que cita ficha técnica/ordem de produção depende do módulo Produção", () => {
+    for (const n of NICHES) {
+      const view = nicheForModules(n, (m) => m !== "production");
+      const text = [...view.firstSteps.map(stepText), ...view.how.map((h) => `${h.title} ${h.text}`)].join(" ");
+      expect(text, n.slug).not.toMatch(/ficha técnica|fichas técnicas|ordem de produção/i);
+    }
+  });
+
+  it("sem nenhum módulo, o painel ainda tem um destaque (caixa)", () => {
+    for (const n of NICHES) expect(nicheForModules(n, () => false).focus.length).toBeGreaterThan(0);
   });
 });

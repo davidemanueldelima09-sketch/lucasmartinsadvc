@@ -4,7 +4,7 @@ import { ArrowRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Container, PageIntro } from "@/components/site/section";
 import { Icon } from "@/components/app/icon";
-import { NICHES, NICHE_GROUPS, getNiche } from "@/lib/niches";
+import { NICHES, NICHE_GROUPS, getNiche, stepText } from "@/lib/niches";
 
 const PLAN_NAME = { start: "Start", pro: "Pro", business: "Business" } as const;
 
@@ -76,7 +76,7 @@ export default async function NichePage({ params }: { params: Promise<{ nicho: s
           <div>
             <h2 className="text-[22px] font-semibold tracking-[-0.02em]">Primeiros passos</h2>
             <ol className="mt-4 list-decimal space-y-2 pl-5 text-[14.5px] text-navy/80">
-              {n.firstSteps.map((s) => <li key={s}>{s}</li>)}
+              {n.firstSteps.map(stepText).map((s) => <li key={s}>{s}</li>)}
             </ol>
             <p className="mt-5 text-[13.5px] text-navy/70">Plano sugerido: <strong className="text-navy">{PLAN_NAME[n.plan]}</strong>, com teste grátis.</p>
           </div>

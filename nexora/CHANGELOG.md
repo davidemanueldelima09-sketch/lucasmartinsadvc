@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 11/12/2026
+- Nicho x plano: `nicheForModules()` filtra destaques, atalhos, primeiros passos e explicações do nicho pelos módulos disponíveis (passos podem declarar `module`); painel, onboarding e Plano e cobrança usam a versão filtrada. Onboarding/Módulos mostra aviso (`PlanGapNotice`) quando um módulo essencial exige plano acima do atual, com link para "Assinar o <plano>".
+
 ## 10/12/2026
 - Dependências: `overrides` de `unzipper` (^0.12.5) e `glob` (^15.0.3, em `archiver-utils` e `@sentry/bundler-plugins`) — `npm audit` 0 alertas (Zip Slip do unzipper, glob e minimatch); exceljs 4.4.0 mantido.
 

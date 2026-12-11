@@ -1,5 +1,5 @@
 import { CalendarClock, CircleDollarSign, Factory, ShoppingBag, Wrench, Boxes } from "lucide-react";
-import type { Focus, Niche } from "@/lib/niches";
+import { stepText, type Focus, type Niche } from "@/lib/niches";
 import { Icon } from "@/components/app/icon";
 import { cn } from "@/lib/utils/cn";
 
@@ -49,7 +49,7 @@ export function NichePanelPreview({ niche, className }: { niche: Niche; classNam
         <div className="min-w-0">
           <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-muted">Seus primeiros passos</p>
           <ol className="mt-2 list-decimal space-y-1 pl-4 text-[13px]">
-            {niche.firstSteps.map((s) => <li key={s}>{s}</li>)}
+            {niche.firstSteps.map(stepText).map((s) => <li key={s}>{s}</li>)}
           </ol>
         </div>
       </div>
