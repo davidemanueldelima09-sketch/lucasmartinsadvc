@@ -13,6 +13,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
 ## 📋 A fazer — Marketing
+- [ ] (P1) Agenda do Instagram termina em 31/12: na próxima rodada (21/12) criar e agendar o conteúdo de 01/01 a 15/01 — Marketing
 - [ ] (P2) Trocar no Metricool a mídia e a legenda do post de 30/12 (uuid 3357160119878566165) para public/social/nexora-26-v2.png e "Mensal sem fidelidade"; story de 30/12 (uuid -3751282150886782702) para stories/story-26-v2.png — Marketing
 - [ ] (P1) Reel interativo de 29/11 (https://www.instagram.com/reel/DgV8T-Bhtj-/): contar comentários 1/2/3 e fazer o post sobre a dor mais votada (se houver votos) — Marketing
 
@@ -20,6 +21,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Vendas
 
 ## 📋 A fazer — Sucesso do Cliente
+- [ ] (P1) Teste da Empresa do dico venceu em 13/12 sem assinatura (painel bloqueado): preparar mensagem de reativação para o David oferecendo ajuda — Sucesso do Cliente
 
 ## ⏳ Aguardando David
 - [ ] (P1) O teste da Empresa do dico (único cliente em teste) acaba em 13/12: falar com ela até sexta oferecendo ajuda e o plano (texto "teste acabando" em empresa/clientes/modelos.md)
