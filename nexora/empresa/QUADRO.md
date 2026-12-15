@@ -21,10 +21,10 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Vendas
 
 ## 📋 A fazer — Sucesso do Cliente
-- [ ] (P1) Teste da Empresa do dico venceu em 13/12 sem assinatura (painel bloqueado): preparar mensagem de reativação para o David oferecendo ajuda — Sucesso do Cliente
 
 ## ⏳ Aguardando David
-- [ ] (P1) O teste da Empresa do dico (único cliente em teste) acaba em 13/12: falar com ela até sexta oferecendo ajuda e o plano (texto "teste acabando" em empresa/clientes/modelos.md)
+- [ ] (P1) Reativar a Empresa do dico (teste venceu 13/12, último login 29/11): mensagem pronta (WhatsApp/e-mail) em empresa/clientes/2026-12-15.md. Decidir antes se oferece estender o teste — Sucesso do Cliente
+- [ ] (P1) O teste da Empresa do dico (único cliente em teste) acaba em 13/12: falar com ela até sexta oferecendo ajuda e o plano (texto "teste acabando" em empresa/clientes/modelos.md) — SUPERADO em 15/12: teste venceu, ver item de reativação acima
 - [ ] (P2) Aprovar publicar a correção de segurança das bibliotecas (npm audit 8 → 0, já testada no branch) — Engenharia
 - [ ] (P1) Publicação travada no seu OK do npm audit (item abaixo): o "Nicho x plano" de 11/12 já está pronto e testado no branch, mas o deploy levaria junto a correção de segurança. Respondendo "pode publicar", sai tudo junto — Engenharia
 - [ ] (P3) Decidir se o passo Módulos deve oferecer "Testar o Business (1 dia)" para quem está no teste Pro e o nicho precisa de Produção: troca o plano do teste (cobrança/planos), por isso não foi feito; hoje o aviso leva a "Assinar o Business" — Engenharia
@@ -34,7 +34,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] (P1) Aprovar e rodar no SQL Editor do Supabase o último bloco de empresa/APLICAR-NO-SUPABASE.sql ("Itens de plano sem promessa", migration 20261203000001): tira "Subdomínio próprio" (Pro) e "Módulos especializados por segmento" (Business) e troca "Suporte por e-mail/prioritário" por "Atendimento pelo formulário de contato". Código já publicado: a linha da tabela de /planos some sozinha depois. Obs.: a home ainda mostra "Um endereço por empresa" (sua-empresa.nexora.app) — só vale quando o domínio for comprado — Engenharia
 - [ ] (P2) Enviar, um a um (10–20 por dia), as mensagens prontas de docs/comercial/prospeccao-nexora.xlsx: 23 empresas (aba Empresas, coluna "Link WhatsApp"; 10 novas em 03/12, linhas 25–34) e 34 escritórios de contabilidade (aba Contadores; 6 novos em 03/12, linhas 31–36). Onde a planilha diz "confirmar se é WhatsApp", ver se o link abre antes de mandar
 - [ ] (P1) Divulgar o @nexora_sistemas no seu Instagram pessoal, Status do WhatsApp e grupos de empreendedores (perfil com 2 seguidores: o empurrão inicial vem da sua rede)
-- [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md
+- [ ] (P1) Mandar boas-vindas ao primeiro cliente em teste, "Empresa do dico" (teste Pro até 13/12): texto pronto em empresa/clientes/modelos.md — SUPERADO em 15/12: ver item de reativação acima
 - [ ] Dados legais da empresa (razão social, CNPJ, endereço, e-mail, cidade, encarregado LGPD) para Termos e Privacidade — conferido em 01/12: nenhuma variável NEXT_PUBLIC_LEGAL_* na Vercel ainda (Decreto 7.962/2013 e LGPD art. 41)
 - [ ] Conta bancária no Asaas (ainda PENDING em 30/11) — necessária para sacar e para o PIX dos parceiros
 - [ ] 4 cobranças vencidas no Asaas (R$ 50,00, Duex Store, pedidos #DX-1008/1009/1010 de out/2026): cancelar ou cobrar — Financeiro (empresa/financeiro/2026-11-30.md)
@@ -56,6 +56,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [x] 01/12 Prospecção publicada em produção com o OK do David · Prospecção no superadmin (/admin/prospeccao): busca empresas por segmento em qualquer cidade/estado do Brasil (OpenStreetMap), com WhatsApp e mensagem pronta, filtros e CSV — Engenharia (pedido do David)
 - [x] 01/12 Contatos verificados no site oficial: 13 empresas com WhatsApp e mensagem pronta (Bamberg e o número antigo da Barone não se confirmaram; Royale Normande é francesa, fora do perfil; Copeli, Destake e Mariposa sem site oficial) — Vendas
 - [x] 01/12 Aba Contadores: 30 escritórios (todas as regiões), 28 com link wa.me e mensagem de parceria 20%; textos da aba Mensagens corrigidos (sem "14 dias" e sem promessa de importar planilha) — Vendas
+- [x] 15/12 Mensagem de reativação da Empresa do dico pronta em empresa/clientes/2026-12-15.md — Sucesso do Cliente
 - [x] 01/12 Checagem diária passa a incluir usuários sem empresa; 1 caso encontrado, e-mail pronto em empresa/clientes/2026-12-01.md — Sucesso do Cliente
 - [x] 30/11 Carrossel "5 erros que travam a pequena empresa", agendado para 06/12 10:00 — Marketing
 - [x] 30/11 Nichos publicados: migration `20261130000001_organization_niche.sql` aplicada em produção (29/11) e deploy na Vercel do branch claude/exciting-einstein-n62o9a, levando junto o plano pré-selecionado no cadastro — David + Engenharia
