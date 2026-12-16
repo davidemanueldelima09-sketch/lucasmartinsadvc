@@ -8,10 +8,10 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Engenharia
 - [ ] (P3) Acabamento de textos/tema: "Seu padaria está pronto" (painel) e "painel do seu padaria" (Módulos e Plano e cobrança) — concordância por nicho (guardar artigo/gênero no nicho); "ou teste 1 dias grátis" em /planos (singular); toast "Operação concluída." aparece duas vezes ao abrir o painel após o onboarding (trocar por "Tudo pronto! Seu painel foi montado." uma vez); no tema escuro o logo NEXORA da barra lateral fica quase invisível (azul-marinho sobre escuro) (Design 03/12) — Engenharia
 - [ ] (P2) Conferir /segmentos (ex.: psicólogos "sessões semanais", "pacotes e mensalidades") e ajustar o texto do que o sistema não faz (Jurídico 01/12) — Engenharia
-- [ ] (P2) Seção "Dicas de gestão" no site (artigos curtos e úteis, com chamada para o teste grátis) — Conteúdo e SEO (quarta)
 - [ ] (P3) Atualizar o vídeo explicativo do site: trocar "14 dias" pelo teste por plano (7/3/1 dias) — Engenharia
 
 ## 📋 A fazer — Marketing
+- [ ] (P2) Post/Reel divulgando o artigo "Fluxo de caixa na pequena empresa: como montar e usar toda semana" (/dicas/fluxo-de-caixa-pequena-empresa) — só depois que o site for publicado (ver Aguardando David) — Marketing
 - [ ] (P1) Agenda do Instagram termina em 31/12: na próxima rodada (21/12) criar e agendar o conteúdo de 01/01 a 15/01 — Marketing
 - [ ] (P2) Trocar no Metricool a mídia e a legenda do post de 30/12 (uuid 3357160119878566165) para public/social/nexora-26-v2.png e "Mensal sem fidelidade"; story de 30/12 (uuid -3751282150886782702) para stories/story-26-v2.png — Marketing
 - [ ] (P1) Reel interativo de 29/11 (https://www.instagram.com/reel/DgV8T-Bhtj-/): contar comentários 1/2/3 e fazer o post sobre a dor mais votada (se houver votos) — Marketing
@@ -22,6 +22,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P2) A seção "Dicas de gestão" (/dicas) e o 1º artigo (fluxo de caixa) estão prontos e testados no branch, mas não foram publicados: o deploy levaria junto a correção de segurança do npm audit, que espera o seu OK. Respondendo "pode publicar", sai tudo junto — Conteúdo e SEO
 - [ ] (P1) Reativar a Empresa do dico (teste venceu 13/12, último login 29/11): mensagem pronta (WhatsApp/e-mail) em empresa/clientes/2026-12-15.md. Decidir antes se oferece estender o teste — Sucesso do Cliente
 - [ ] (P1) O teste da Empresa do dico (único cliente em teste) acaba em 13/12: falar com ela até sexta oferecendo ajuda e o plano (texto "teste acabando" em empresa/clientes/modelos.md) — SUPERADO em 15/12: teste venceu, ver item de reativação acima
 - [ ] (P2) Aprovar publicar a correção de segurança das bibliotecas (npm audit 8 → 0, já testada no branch) — Engenharia
@@ -43,6 +44,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 - [ ] Revisão de advogado dos Termos e da Política de privacidade. Levar a lista de empresa/juridico/2026-12.md: Termos item 5 (desistência já é pelo painel e conta do 1º pagamento, texto diz "pedir no contato"/"da contratação"); Privacidade sem dados de parceiros (CPF/CNPJ, PIX, repasses), sem indicação, sem cookies nx_ref (30 dias) e nx_start, sem prospecção (dados públicos do OpenStreetMap + WhatsApp); aceite próprio das regras para parceiros
 
 ## ✅ Feito
+- [x] 16/12 Seção "Dicas de gestão" no site: /dicas (lista) e /dicas/<artigo> (metadata, canonical, Open Graph, dados estruturados Article), link no rodapé e no sitemap; 1º artigo "Fluxo de caixa na pequena empresa" (~860 palavras); E2E das páginas públicas 15/15. Não publicado: mesmo bloqueio do OK do npm audit — Conteúdo e SEO
 - [x] 16/12 Onboarding no celular (Design 03/12): campo "Endereço de acesso" saiu do cadastro (endereço gerado pelo nome, com sufixo automático se já existir — nada de prometer subdomínio); barra do passo Módulos em coluna no celular com botão em largura total e espaço no fim da lista; indicador de passos compacto; espaço em "sentido. Durante o teste". Teste E2E em 390px + unitário; bateria verde (tsc, lint, 107 unitários, banco 10/10, 46 E2E). Não publicado: mesmo bloqueio do OK do npm audit (ver Aguardando David) — Engenharia
 - [x] 15/12 Prospecção: 10 empresas novas (queijos, cutelaria, cachaça, erva-mate, biscoitos, brinquedos educativos, castanha, marcenaria, fermentados, redes) e 5 escritórios de contabilidade em cidades novas (Campo Grande, Maringá, Juiz de Fora, Ribeirão Preto, Aracaju), contato conferido no site oficial, com mensagem e link wa.me (Facas D'Avila e Jutica: confirmar se o link abre) — Vendas
 - [x] 11/12 Nicho x plano (Design 03/12): quando um módulo essencial do nicho não está no plano (ex.: Produção da padaria no teste Pro), o passo Módulos mostra aviso "Produção é essencial… faz parte do plano Business" com "Assinar o Business"; painel, explicação do onboarding e Plano e cobrança tiram atalhos, destaques, passos ("fichas técnicas", "ordem de produção") e explicações que dependem do módulo ausente. Testes unitários e E2E (padaria); bateria verde (tsc, lint, 99 + 5 pulados, banco 10/10, 45 E2E). Não publicado: aguarda o OK do npm audit (ver Aguardando David) — Engenharia
