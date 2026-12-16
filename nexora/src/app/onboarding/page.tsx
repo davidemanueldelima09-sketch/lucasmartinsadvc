@@ -33,12 +33,12 @@ export default async function OnboardingPage({ searchParams }: { searchParams: P
 export function Steps({ current, subscribe }: { current: number; subscribe?: boolean }) {
   const steps = subscribe ? ["Plano", "Sua empresa", "Pagamento", "Módulos"] : ["Plano", "Sua empresa", "Módulos"];
   return (
-    <ol className="flex items-center gap-3 text-[13px]">
+    <ol className="flex flex-wrap items-center gap-2 text-[13px] sm:gap-3">
       {steps.map((s, i) => (
-        <li key={s} className="flex items-center gap-3">
+        <li key={s} className="flex items-center gap-2 sm:gap-3">
           <span className={`grid size-6 place-items-center rounded-full text-[12px] font-semibold ${i + 1 <= current ? "bg-foreground text-background" : "border border-border-strong text-muted"}`}>{i + 1}</span>
           <span className={i + 1 === current ? "font-medium" : "text-muted"}>{s}</span>
-          {i < steps.length - 1 && <span className="h-px w-10 bg-border-strong" />}
+          {i < steps.length - 1 && <span className="h-px w-4 bg-border-strong sm:w-10" />}
         </li>
       ))}
     </ol>

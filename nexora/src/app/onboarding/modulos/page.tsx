@@ -26,7 +26,7 @@ export default async function ModulesOnboarding() {
       <Steps current={paid ? 4 : 3} subscribe={paid} />
       <h1 className="mt-8 text-[28px] font-semibold tracking-[-0.03em]">Recomendamos estes módulos para você</h1>
       <p className="mt-2 max-w-2xl text-[15px] text-muted">
-        Os essenciais do seu segmento já estão selecionados. Marque os recomendados que fizerem sentido.
+        Os essenciais do seu segmento já estão selecionados. Marque os recomendados que fizerem sentido.{" "}
         {paid ? <>Pagamento confirmado — seu plano <strong className="text-foreground">{ctx.subscription?.plan.name}</strong> está ativo.</>
           : <>Durante o teste você usa o plano <strong className="text-foreground">{ctx.subscription?.plan.name}</strong>; nada é cobrado sem sua confirmação.</>}
       </p>

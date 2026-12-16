@@ -8,12 +8,10 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
 import { Icon } from "@/components/app/icon";
 import { createOrganization, type OnboardingState } from "@/lib/actions/onboarding";
-import { slugify } from "@/lib/utils/slug";
 import { cn } from "@/lib/utils/cn";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome da empresa"),
-  slug: z.string().regex(/^[a-z0-9](?:[a-z0-9-]{1,38}[a-z0-9])$/, "Use letras minúsculas, números e hífen"),
   document: z.string().optional(),
   segment: z.string().min(2, "Escolha o tipo do seu negócio"),
   niche: z.string().optional(),
@@ -24,8 +22,6 @@ type Values = z.infer<typeof schema>;
 
 export function CompanyForm({ segments, niches, groups, needsTerms, documentRequired }: { segments: { code: string; name: string; description: string; icon: string }[]; niches: NicheOption[]; groups: Record<string, string>; needsTerms?: boolean; documentRequired?: boolean }) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(createOrganization, {});
-  const [slugTouched, setSlugTouched] = useState(false);
-  const root = process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "nexora.app";
   const { register, handleSubmit, setValue, control, formState: { errors } } = useForm<Values>({ resolver: zodResolver(schema), defaultValues: { segment: "", niche: "" } });
   const segment = useWatch({ control, name: "segment" });
   const niche = useWatch({ control, name: "niche" });
@@ -49,14 +45,8 @@ export function CompanyForm({ segments, niches, groups, needsTerms, documentRequ
               id="name"
               className="h-10"
               autoFocus
-              {...register("name", { onChange: (e) => { if (!slugTouched) setValue("slug", slugify(e.target.value)); } })}
+              {...register("name")}
             />
-          </Field>
-          <Field label="Endereço de acesso" htmlFor="slug" required error={errors.slug?.message ?? state.fields?.slug} hint="Seu painel ficará disponível neste subdomínio.">
-            <div className="flex h-10 items-center overflow-hidden rounded-md border border-border-strong bg-surface focus-within:border-primary focus-within:ring-[3px] focus-within:ring-primary/15">
-              <input id="slug" className="h-full min-w-0 flex-1 bg-transparent px-3 text-sm outline-none" {...register("slug", { onChange: () => setSlugTouched(true) })} />
-              <span className="border-l border-border bg-surface-2 px-3 text-[13px] leading-10 text-muted">.{root}</span>
-            </div>
           </Field>
           <Field label={documentRequired ? "CNPJ ou CPF" : "CNPJ ou CPF (opcional)"} htmlFor="document" required={documentRequired} error={state.fields?.document} hint={documentRequired ? "Usado na cobrança e na nota." : undefined}>
             <Input id="document" className="h-10" inputMode="numeric" placeholder="Somente números" {...register("document")} />

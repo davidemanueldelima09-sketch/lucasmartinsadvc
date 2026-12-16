@@ -9,7 +9,7 @@ import { friendlyDbError } from "@/lib/errors";
 import { BUY_NOW_COOKIE, PLAN_INTENT_COOKIE, START_COOKIE, intentCookieOptions, parsePlanIntent, readPlanIntentCookie, readStartCookie } from "@/lib/plan-intent";
 import { isValidDocument, onlyDigits } from "@/lib/utils/document";
 import { recordAcceptance } from "@/lib/legal";
-import { isValidSlug } from "@/lib/utils/slug";
+import { isValidSlug, slugFromName } from "@/lib/utils/slug";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { REF_COOKIE, parseRefCode } from "@/lib/referral";
 import { nicheMatchesSegment } from "@/lib/niches";
@@ -18,7 +18,8 @@ export type OnboardingState = { error?: string; fields?: Record<string, string> 
 
 const schema = z.object({
   name: z.string().trim().min(2, "Informe o nome da empresa").max(120),
-  slug: z.string().trim().toLowerCase().refine(isValidSlug, "Use de 3 a 40 letras minúsculas, números ou hífen"),
+  // Opcional: sem domínio próprio o campo fica escondido e o endereço é gerado pelo nome
+  slug: z.string().trim().toLowerCase().refine(isValidSlug, "Use de 3 a 40 letras minúsculas, números ou hífen").optional().or(z.literal("")),
   segment: z.string().regex(/^[a-z0-9_]{2,40}$/, "Escolha um segmento"),
   niche: z.string().regex(/^[a-z0-9-]{2,40}$/).optional().or(z.literal("")),
   document: z
@@ -58,18 +59,24 @@ export async function createOrganization(_: OnboardingState, fd: FormData): Prom
   }
   if (fd.get("accept") === "on") await recordAcceptance(user.id, ["terms", "privacy"]);
   const supabase = await createClient();
-  const { data, error } = await supabase.rpc("create_organization", {
+  const chosen = parsed.data.slug || "";
+  const create = (slug: string) => supabase.rpc("create_organization", {
     p_name: parsed.data.name,
-    p_slug: parsed.data.slug,
+    p_slug: slug,
     p_segment_code: parsed.data.segment,
     p_document: parsed.data.document || undefined,
     p_module_keys: [],
     p_plan_code: intent.plan,
     p_start: start,
   });
+  let { data, error } = await create(chosen || slugFromName(parsed.data.name));
+  // Endereço gerado pelo nome já em uso/reservado: tenta com um sufixo curto
+  for (let i = 0; !chosen && error && (error.code === "23505" || error.code === "23514") && i < 4; i++) {
+    ({ data, error } = await create(slugFromName(parsed.data.name, Math.random().toString(36).slice(2, 6))));
+  }
   if (error) {
-    if (error.code === "23505") return { error: "Este endereço já está em uso.", fields: { slug: "Escolha outro endereço" } };
-    if (error.code === "23514") return { error: "Este endereço é reservado.", fields: { slug: "Endereço reservado" } };
+    if (chosen && error.code === "23505") return { error: "Este endereço já está em uso.", fields: { slug: "Escolha outro endereço" } };
+    if (chosen && error.code === "23514") return { error: "Este endereço é reservado.", fields: { slug: "Endereço reservado" } };
     return { error: friendlyDbError(error) };
   }
   // Nicho (ex.: dentistas): só grava se combinar com o segmento. Falha aqui não impede o cadastro.

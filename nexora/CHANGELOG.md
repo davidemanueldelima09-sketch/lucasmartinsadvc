@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 16/12/2026
+- Onboarding no celular: "Endereço de acesso" (subdomínio) saiu do cadastro — o endereço é gerado pelo nome (`slugFromName`, com sufixo se já existir); barra fixa do passo Módulos responsiva; indicador de passos compacto. Testes: `tests/unit/slug.test.ts`, `tests/e2e/onboarding-mobile.spec.ts`.
+
 ## 11/12/2026
 - Nicho x plano: `nicheForModules()` filtra destaques, atalhos, primeiros passos e explicações do nicho pelos módulos disponíveis (passos podem declarar `module`); painel, onboarding e Plano e cobrança usam a versão filtrada. Onboarding/Módulos mostra aviso (`PlanGapNotice`) quando um módulo essencial exige plano acima do atual, com link para "Assinar o <plano>".
 
