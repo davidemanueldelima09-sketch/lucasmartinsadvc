@@ -93,4 +93,13 @@ describe("vocabulário do nicho nas telas", () => {
   it("sem nenhum módulo, o painel ainda tem um destaque (caixa)", () => {
     for (const n of NICHES) expect(nicheForModules(n, () => false).focus.length).toBeGreaterThan(0);
   });
+  it("não prometem o que o sistema não faz (Jurídico 01/12)", () => {
+    // Sem agenda recorrente, comissão, repasse, reajuste, turmas, resultado por centro de custo
+    // nem conta a receber gerada pela agenda.
+    const proibido = /semana(is|l)|toda semana|comiss|repasse|reajuste|turma|vira atendimento|atendimento vira|resultado de cada|quando veio/i;
+    for (const n of NICHES) {
+      const textos = [n.tagline, ...n.pains, ...n.how.flatMap((h) => [h.title, h.text]), ...n.firstSteps.map(stepText)];
+      for (const t of textos) expect(t, `${n.slug}: ${t}`).not.toMatch(proibido);
+    }
+  });
 });

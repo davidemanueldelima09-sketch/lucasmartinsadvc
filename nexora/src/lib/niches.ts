@@ -78,8 +78,8 @@ const B2B: Vocab = { customer: "Cliente", customers: "Clientes", order: "Pedido"
 
 const HEALTH_HOW = (who: string, what: string) => [
   { title: "Agenda por profissional", text: `Marque ${what} por profissional e por serviço, com horário de início e fim, e veja o dia de cada um.` },
-  { title: `Ficha de cada ${who}`, text: `Dados de contato, histórico de atendimentos, observações e tudo o que já foi cobrado num lugar só.` },
-  { title: "Recebimentos sob controle", text: "Cada atendimento vira conta a receber. Você vê quem pagou, quem está em atraso e o caixa do mês." },
+  { title: `Ficha de cada ${who}`, text: `Dados de contato, histórico de contatos e observações, pedidos e tudo o que já foi cobrado num lugar só.` },
+  { title: "Recebimentos sob controle", text: "Lance o valor de cada atendimento no financeiro e veja quem pagou, quem está em atraso e o caixa do mês." },
   { title: "Equipe com acesso certo", text: "Recepção, profissionais e financeiro entram com o próprio login e veem só o que o papel deles permite." },
 ];
 
@@ -91,7 +91,7 @@ export const NICHES: Niche[] = [
     pains: ["Agenda no papel ou no WhatsApp, com horários esquecidos", "Orçamento de tratamento aprovado que ninguém acompanha", "Não saber quanto o consultório faturou no mês"],
     how: [
       ...HEALTH_HOW("paciente", "consultas").slice(0, 2),
-      { title: "Orçamento de tratamento", text: "Monte o orçamento com cada procedimento e valor. Aprovado, ele vira atendimento e entra no financeiro." },
+      { title: "Orçamento de tratamento", text: "Monte o orçamento com cada procedimento e valor. Aprovado, vira pedido e entra no financeiro como conta a receber." },
       HEALTH_HOW("paciente", "consultas")[2],
     ],
     vocab: { ...PATIENT, order: "Tratamento", orders: "Tratamentos" },
@@ -106,7 +106,7 @@ export const NICHES: Niche[] = [
     pains: ["Retornos marcados de cabeça e esquecidos", "Telefone e WhatsApp dos responsáveis espalhados", "Consultas particulares sem controle do que foi pago"],
     how: [
       { title: "Consultas e retornos na agenda", text: "Marque consulta e retorno por profissional. A agenda mostra o dia de cada pediatra." },
-      { title: "Ficha do paciente com os responsáveis", text: "Guarde os contatos dos pais ou responsáveis e as observações de cada atendimento no histórico." },
+      { title: "Ficha do paciente com os responsáveis", text: "Guarde os contatos dos pais ou responsáveis e registre observações no histórico do paciente." },
       HEALTH_HOW("paciente", "consultas")[2],
       HEALTH_HOW("paciente", "consultas")[3],
     ],
@@ -119,7 +119,7 @@ export const NICHES: Niche[] = [
   {
     slug: "clinicas-medicas", name: "Clínicas médicas", business: "clínica", group: "saude", segment: "clinic", icon: "stethoscope",
     tagline: "Várias especialidades, uma agenda só. Pacientes, profissionais e o caixa da clínica organizados.",
-    pains: ["Cada profissional com uma agenda diferente", "Repasse e faturamento difíceis de conferir", "Recepção sem visão do dia"],
+    pains: ["Cada profissional com uma agenda diferente", "Faturamento do mês difícil de conferir", "Recepção sem visão do dia"],
     how: HEALTH_HOW("paciente", "consultas e procedimentos"),
     vocab: PATIENT,
     focus: ["agenda", "finance", "sales"],
@@ -129,13 +129,13 @@ export const NICHES: Niche[] = [
   },
   {
     slug: "psicologos", name: "Psicólogos e terapeutas", business: "consultório", group: "saude", segment: "clinic", icon: "stethoscope",
-    tagline: "Sessões semanais na agenda, pacotes e mensalidades em dia e o consultório organizado sem planilha.",
-    pains: ["Sessões fixas que se repetem toda semana", "Pacotes e mensalidades difíceis de acompanhar", "Faltas e remarcações sem registro"],
+    tagline: "Sessões na agenda, pacotes mensais registrados, recebimentos em dia e o consultório organizado sem planilha.",
+    pains: ["Sessões e remarcações anotadas em vários lugares", "Pacotes e mensalidades difíceis de acompanhar", "Faltas e remarcações sem registro"],
     how: [
-      { title: "Agenda de sessões", text: "Marque as sessões de cada paciente por profissional e veja a semana inteira." },
-      { title: "Pacotes e mensalidades como contrato", text: "Cadastre o pacote mensal como contrato, com valor e dia de cobrança." },
+      { title: "Agenda de sessões", text: "Marque cada sessão com paciente, profissional e horário, e registre faltas e remarcações." },
+      { title: "Pacotes mensais como contrato", text: "Cadastre o pacote mensal como contrato, com valor e dia de cobrança; a cobrança de cada mês é lançada no financeiro." },
       HEALTH_HOW("paciente", "sessões")[2],
-      { title: "Histórico do paciente", text: "Registre contatos, observações administrativas e o histórico de sessões e pagamentos." },
+      { title: "Histórico do paciente", text: "Registre contatos e observações administrativas e veja o que o paciente já pagou e o que está em aberto." },
     ],
     vocab: { ...PATIENT, appointment: "Sessão", appointments: "Sessões" },
     focus: ["agenda", "finance"],
@@ -162,7 +162,7 @@ export const NICHES: Niche[] = [
   {
     slug: "clinicas-de-estetica", name: "Clínicas de estética", business: "clínica de estética", group: "beleza", segment: "clinic", icon: "sparkles",
     tagline: "Procedimentos, pacotes, produtos e a agenda das profissionais num sistema só.",
-    pains: ["Pacotes vendidos sem controle de sessões", "Produtos usados nos procedimentos sem controle de estoque", "Comissão das profissionais calculada à mão"],
+    pains: ["Pacotes vendidos sem controle de sessões", "Produtos usados nos procedimentos sem controle de estoque", "Pacotes vendidos e não recebidos"],
     how: [
       HEALTH_HOW("cliente", "procedimentos")[0],
       { title: "Estoque dos produtos", text: "Controle os produtos que você usa e vende, com alerta quando chega no mínimo." },
@@ -181,7 +181,7 @@ export const NICHES: Niche[] = [
     pains: ["Agenda de consultas e de banho e tosa misturadas", "Ração e medicamentos acabando sem aviso", "Tutor sem histórico dos atendimentos"],
     how: [
       { title: "Agenda de consultas e serviços", text: "Consultas, vacinas e banho e tosa na agenda, por profissional." },
-      { title: "Ficha do tutor", text: "Contatos e histórico de atendimentos e compras de cada tutor." },
+      { title: "Ficha do tutor", text: "Contatos, observações e histórico de compras e pagamentos de cada tutor." },
       { title: "Estoque de produtos", text: "Rações, medicamentos e acessórios com saldo e alerta de reposição." },
       { title: "Venda que baixa o estoque", text: "Ao confirmar a venda, o estoque baixa e o valor entra no financeiro." },
     ],
@@ -196,10 +196,10 @@ export const NICHES: Niche[] = [
   {
     slug: "saloes-de-beleza", name: "Salões de beleza", business: "salão", group: "beleza", segment: "salon", icon: "scissors",
     tagline: "Agenda das profissionais, clientes fiéis, produtos e o caixa do salão sem caderno.",
-    pains: ["Agenda no caderno e horários batendo", "Produtos acabando no meio do atendimento", "Não saber o faturamento de cada profissional"],
+    pains: ["Agenda no caderno e horários batendo", "Produtos acabando no meio do atendimento", "Não saber o faturamento do mês"],
     how: [
       { title: "Agenda por profissional", text: "Cada profissional com seus horários e serviços, e a recepção vendo o dia inteiro." },
-      { title: "Clientes e histórico", text: "Quem é cliente, quando veio, o que fez e quanto gastou." },
+      { title: "Clientes e histórico", text: "Contatos, observações, compras e quanto cada cliente já gastou." },
       { title: "Estoque de produtos", text: "Produtos de uso e de revenda com saldo e alerta de reposição." },
       { title: "Caixa do salão", text: "Recebimentos e despesas do mês, com o resultado na tela." },
     ],
@@ -215,7 +215,7 @@ export const NICHES: Niche[] = [
     pains: ["Horários marcados pelo WhatsApp e esquecidos", "Pomadas e produtos sem controle", "Caixa do dia fechado no olho"],
     how: [
       { title: "Agenda por barbeiro", text: "Cada barbeiro com seus horários. A agenda mostra quem está livre." },
-      { title: "Clientes e frequência", text: "Histórico de cada cliente: quando veio e o que fez." },
+      { title: "Clientes e histórico", text: "Contatos, observações e compras de cada cliente." },
       { title: "Venda de produtos", text: "Pomadas e acessórios com estoque que baixa sozinho na venda." },
       { title: "Caixa do mês", text: "Entradas e despesas da barbearia num painel simples." },
     ],
@@ -362,7 +362,7 @@ export const NICHES: Niche[] = [
   {
     slug: "agencias-e-consultorias", name: "Agências e consultorias", business: "agência", group: "servicos", segment: "services", icon: "briefcase",
     tagline: "Funil de clientes, propostas, contratos mensais, tarefas da equipe e o financeiro.",
-    pains: ["Propostas enviadas e esquecidas", "Contratos mensais e reajustes sem controle", "Equipe sem visão das entregas"],
+    pains: ["Propostas enviadas e esquecidas", "Contratos mensais sem controle", "Equipe sem visão das entregas"],
     how: [
       { title: "Funil de vendas", text: "Oportunidades por etapa, do primeiro contato ao fechamento." },
       { title: "Propostas (orçamentos)", text: "Monte a proposta e converta em pedido ou contrato quando o cliente aprovar." },
@@ -381,8 +381,8 @@ export const NICHES: Niche[] = [
     pains: ["Mensalidades atrasadas sem ninguém perceber", "Aulas e horários de personal desorganizados", "Alunos que somem sem aviso"],
     how: [
       { title: "Planos como contrato", text: "Cada aluno com seu plano, valor e dia de cobrança." },
-      { title: "Agenda de aulas", text: "Aulas e horários por professor." },
-      { title: "Mensalidades em dia", text: "Recebimentos vencidos em destaque no painel." },
+      { title: "Agenda de aulas", text: "Aulas individuais e avaliações com aluno, professor e horário." },
+      { title: "Mensalidades em dia", text: "Lance as mensalidades no financeiro e veja as vencidas em destaque no painel." },
       { title: "Cadastro de alunos", text: "Contatos e histórico de cada aluno." },
     ],
     vocab: { customer: "Aluno", customers: "Alunos", order: "Matrícula", orders: "Matrículas", appointment: "Aula", appointments: "Aulas" },
@@ -428,10 +428,10 @@ export const NICHES: Niche[] = [
   {
     slug: "construtoras", name: "Construtoras e reformas", business: "construtora", group: "industria", segment: "construction", icon: "hard-hat",
     tagline: "Orçamentos de obra, compras de material, contratos e o financeiro de cada obra.",
-    pains: ["Custo da obra estourando sem ninguém ver", "Material comprado sem controle", "Medições e recebimentos atrasados"],
+    pains: ["Gastos de cada obra misturados", "Material comprado sem controle", "Recebimentos atrasados"],
     how: [
       { title: "Orçamento de obra", text: "Monte o orçamento com materiais e serviços e acompanhe a aprovação." },
-      { title: "Centro de custo por obra", text: "Lance despesas e receitas por obra e veja o resultado de cada uma." },
+      { title: "Centro de custo por obra", text: "Marque cada despesa e receita com o centro de custo da obra para separar os gastos de cada uma." },
       { title: "Compras de material", text: "Pedidos de compra com recebimento e conta a pagar." },
       { title: "Contratos", text: "Contratos com valor e dia de cobrança." },
     ],
@@ -449,8 +449,8 @@ export const NICHES: Niche[] = [
     pains: ["Mensalidades atrasadas sem controle", "Matrículas em planilhas", "Agenda de aulas e professores desorganizada"],
     how: [
       { title: "Matrícula como contrato", text: "Cada aluno com valor mensal e dia de cobrança." },
-      { title: "Mensalidades em dia", text: "Recebimentos vencidos em destaque no painel." },
-      { title: "Agenda de aulas", text: "Aulas por professor e turma." },
+      { title: "Mensalidades em dia", text: "Lance as mensalidades no financeiro e veja as vencidas em destaque no painel." },
+      { title: "Agenda de aulas", text: "Aulas com aluno, professor e horário." },
       { title: "Cadastro de alunos e responsáveis", text: "Contatos e histórico de cada aluno." },
     ],
     vocab: { customer: "Aluno", customers: "Alunos", order: "Matrícula", orders: "Matrículas", appointment: "Aula", appointments: "Aulas" },
@@ -462,12 +462,12 @@ export const NICHES: Niche[] = [
   {
     slug: "eventos-e-buffets", name: "Eventos e buffets", business: "empresa de eventos", group: "educacao", segment: "events", icon: "calendar-heart",
     tagline: "Orçamentos de festa, contratos, fornecedores e o financeiro de cada evento.",
-    pains: ["Orçamentos enviados e esquecidos", "Sinal e parcelas do cliente sem controle", "Fornecedores de cada evento espalhados"],
+    pains: ["Orçamentos enviados e esquecidos", "Sinal e parcelas do cliente sem controle", "Fornecedores e compras espalhados"],
     how: [
       { title: "Orçamento do evento", text: "Monte o orçamento e converta em pedido quando o cliente fechar." },
       { title: "Contas a receber por parcela", text: "Sinal e parcelas com vencimento e aviso de atraso." },
-      { title: "Fornecedores e compras", text: "Pedidos de compra para cada evento." },
-      { title: "Centro de custo por evento", text: "Veja o resultado de cada evento." },
+      { title: "Fornecedores e compras", text: "Pedidos de compra aos fornecedores, com conta a pagar no financeiro." },
+      { title: "Centro de custo por evento", text: "Marque cada despesa e receita com o centro de custo do evento para separar os gastos de cada um." },
     ],
     vocab: B2B,
     focus: ["sales", "finance"],
