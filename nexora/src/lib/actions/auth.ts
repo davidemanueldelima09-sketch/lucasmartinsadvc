@@ -8,6 +8,7 @@ import { clientIp, rateLimit } from "@/lib/rate-limit";
 import { superadminEmails } from "@/lib/env";
 import { cookies } from "next/headers";
 import { recordAcceptance } from "@/lib/legal";
+import { getOrgContext, panelRedirect } from "@/lib/auth/context";
 import { BUY_NOW_COOKIE, PLAN_INTENT_COOKIE, intentCookieOptions, parsePlanIntent, planIntentQuery } from "@/lib/plan-intent";
 
 export type AuthState = { error?: string; info?: string; fields?: Record<string, string> };
@@ -48,7 +49,16 @@ export async function login(_: AuthState, fd: FormData): Promise<AuthState> {
   if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
     redirect(`/login/verificar?next=${encodeURIComponent(safeNext(next))}`);
   }
-  redirect(safeNext(next));
+  redirect(await loginDestination(safeNext(next)));
+}
+
+/** Destino final do login: quem não pode abrir o painel vai direto ao bloqueio/onboarding (sem redirect em cadeia). */
+async function loginDestination(next: string) {
+  const path = next.split(/[?#]/)[0];
+  if (path !== "/app" && !path.startsWith("/app/")) return next;
+  const ctx = await getOrgContext();
+  if (!ctx) return next;
+  return panelRedirect(ctx, path) ?? next;
 }
 
 const signupSchema = z.object({

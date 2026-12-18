@@ -57,3 +57,25 @@ test("teste grátis vencido: painel bloqueado, só assinar ou cancelar", async (
   await page.goto("/app/configuracoes/privacidade");
   await expect(page).toHaveURL(/\/app\/configuracoes\/privacidade/);
 });
+
+test("login com teste vencido mostra Assinar para continuar (sem tela em branco)", async ({ page, context }) => {
+  test.setTimeout(120_000);
+  const email = await newCompany(page, "Volta Assinar");
+  const db = admin();
+  const { data: u } = await db.from("profiles").select("id").eq("email", email).single();
+  const { data: m } = await db.from("organization_members").select("organization_id").eq("user_id", u!.id).single();
+  const past = new Date(Date.now() - 60_000).toISOString();
+  await db.from("subscriptions").update({ trial_ends_at: past, current_period_end: past }).eq("organization_id", m!.organization_id);
+
+  // Sai e entra de novo: o login (server action) leva direto à tela de bloqueio com o botão de pagar
+  await context.clearCookies();
+  let rsc = 0;
+  page.on("request", (r) => { if (r.url().includes("/app/bloqueado")) rsc++; });
+  await login(page, email);
+  await expect(page).toHaveURL(/\/app\/bloqueado/);
+  await expect(page.getByRole("heading", { name: "Seu teste grátis acabou" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Assinar para continuar/ })).toBeVisible();
+  // Sem requisições em loop
+  await page.waitForTimeout(1500);
+  expect(rsc).toBeLessThan(6);
+});

@@ -153,3 +153,22 @@ export function subscriptionAllowsAccess(sub: OrgContext["subscription"]) {
   if (sub.status === "past_due") return !sub.current_period_end || new Date(sub.current_period_end).getTime() > now - 7 * 86400000;
   return false;
 }
+
+/** Páginas do painel que abrem mesmo sem acesso (cobrança, perfil, privacidade/exportação). */
+export const OPEN_WHEN_BLOCKED = ["/app/bloqueado", "/app/configuracoes/assinatura", "/app/configuracoes/perfil", "/app/configuracoes/privacidade"];
+
+/**
+ * Para onde mandar quem tenta abrir `path` no painel, ou null se pode abrir.
+ * Usado pelo layout do painel e pelo login (que redireciona direto ao destino final:
+ * um redirect do layout dentro da server action de login deixava o navegador em loop).
+ */
+export function panelRedirect(
+  ctx: { subscription: OrgContext["subscription"]; org: { onboarding_completed_at: string | null } },
+  path: string,
+): string | null {
+  const open = OPEN_WHEN_BLOCKED.some((p) => path === p || path.startsWith(`${p}/`));
+  if (open) return null;
+  if (!subscriptionAllowsAccess(ctx.subscription)) return ctx.org.onboarding_completed_at ? "/app/bloqueado" : "/onboarding/pagamento";
+  if (!ctx.org.onboarding_completed_at) return "/onboarding/modulos";
+  return null;
+}

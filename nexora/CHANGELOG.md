@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 18/12/2026
+- BUG tela em branco ao entrar com teste vencido: o login (server action) agora redireciona direto ao destino final (`/app/bloqueado`, `/onboarding/pagamento` ou `/onboarding/modulos`) via `panelRedirect()` em `src/lib/auth/context.ts`, também usado pelo layout do painel; antes, o redirect do layout dentro da action deixava o navegador refazendo GET /app/bloqueado em loop. Testes: `tests/unit/panel-redirect.test.ts`, E2E "login com teste vencido mostra Assinar para continuar".
+
 ## 16/12/2026
 - Onboarding no celular: "Endereço de acesso" (subdomínio) saiu do cadastro — o endereço é gerado pelo nome (`slugFromName`, com sufixo se já existir); barra fixa do passo Módulos responsiva; indicador de passos compacto. Testes: `tests/unit/slug.test.ts`, `tests/e2e/onboarding-mobile.spec.ts`.
 
