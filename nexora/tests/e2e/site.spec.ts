@@ -43,3 +43,28 @@ test("dicas de gestão: lista leva ao artigo, com chamada para o teste grátis",
   await expect(page.getByRole("link", { name: /Fazer o teste grátis/ })).toHaveAttribute("href", "/cadastro");
   await expect(page.locator("footer").getByRole("link", { name: "Dicas de gestão" })).toBeVisible();
 });
+
+test("títulos com máscara aparecem no Chrome (/planos e home)", async ({ page }) => {
+  const shown = async () => {
+    const h1 = page.locator("h1").first();
+    await expect(h1).toBeVisible();
+    await expect.poll(() => h1.evaluate((el) => {
+      const inner = el.parentElement as HTMLElement;
+      const s = getComputedStyle(inner);
+      return Number(s.opacity) === 1 && !s.clipPath.includes("100%");
+    }), { timeout: 5000 }).toBe(true);
+  };
+  await page.goto("/planos");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Preço claro");
+  await shown();
+  await page.goto("/");
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  for (let y = 0; y < 30; y++) await page.mouse.wheel(0, -400);
+  const blocks = page.locator("[data-mask-reveal]");
+  const n = await blocks.count();
+  expect(n).toBeGreaterThan(0);
+  for (let i = 0; i < n; i++) {
+    await blocks.nth(i).scrollIntoViewIfNeeded();
+    await expect(blocks.nth(i)).toHaveAttribute("data-mask-reveal", "shown");
+  }
+});

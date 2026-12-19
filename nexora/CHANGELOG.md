@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 19/12/2026
+- BUG títulos do site invisíveis no Chrome: `MaskReveal` (`src/components/site/site-effects.tsx`) observa a entrada na tela (`useInView`) num wrapper sem clip-path e anima só o conteúdo interno; antes o `whileInView` ficava no próprio elemento recortado (`inset(0 0 100% 0)`), que o Chromium nunca dava como visível. Teste: E2E "títulos com máscara aparecem no Chrome (/planos e home)".
+
 ## 18/12/2026
 - BUG tela em branco ao entrar com teste vencido: o login (server action) agora redireciona direto ao destino final (`/app/bloqueado`, `/onboarding/pagamento` ou `/onboarding/modulos`) via `panelRedirect()` em `src/lib/auth/context.ts`, também usado pelo layout do painel; antes, o redirect do layout dentro da action deixava o navegador refazendo GET /app/bloqueado em loop. Testes: `tests/unit/panel-redirect.test.ts`, E2E "login com teste vencido mostra Assinar para continuar".
 
