@@ -3,8 +3,13 @@ import { z } from "zod";
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
 export const MAX_RANGE_DAYS = 366;
 
+/** Fuso do negócio. O servidor (Vercel) roda em UTC: sem isso, depois das 21h "hoje" já seria amanhã. */
+export const BUSINESS_TZ = "America/Sao_Paulo";
+const DAY_FMT = new Intl.DateTimeFormat("en-CA", { timeZone: BUSINESS_TZ, year: "numeric", month: "2-digit", day: "2-digit" });
+
+/** Data de hoje (AAAA-MM-DD) no horário de Brasília, igual no servidor e no navegador. */
 export function todayISO(now = new Date()) {
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  return DAY_FMT.format(now);
 }
 
 export function monthStartISO(now = new Date()) {

@@ -7,7 +7,8 @@ export type ModuleChoice = {
 };
 
 /** Catálogo de módulos com recomendação do segmento e estado atual da empresa. */
-export async function moduleChoices(orgId: string, segmentId: string | null): Promise<ModuleChoice[]> {
+/** `nicheModules`: módulos que os atalhos do nicho usam; viram essenciais (ex.: dentista precisa de Vendas para o orçamento de tratamento). */
+export async function moduleChoices(orgId: string, segmentId: string | null, nicheModules?: { keys: string[]; reason: string }): Promise<ModuleChoice[]> {
   const supabase = await createClient();
   const [{ data: mods }, { data: recs }, { data: enabled }] = await Promise.all([
     supabase.from("modules").select("id, key, name, description, icon, category, min_plan_rank, is_core").order("sort_order"),
@@ -18,10 +19,15 @@ export async function moduleChoices(orgId: string, segmentId: string | null): Pr
   ]);
   const recMap = new Map((recs ?? []).map((r) => [r.module_id, r]));
   const on = new Set((enabled ?? []).map((e) => e.module_id));
-  return (mods ?? []).map((m) => ({
-    key: m.key, name: m.name, description: m.description, icon: m.icon, category: m.category,
-    min_plan_rank: m.min_plan_rank, is_core: m.is_core,
-    level: recMap.get(m.id)?.level ?? null, reason: recMap.get(m.id)?.reason ?? null,
-    enabled: on.has(m.id),
-  }));
+  return (mods ?? []).map((m) => {
+    const rec = recMap.get(m.id);
+    const fromNiche = !m.is_core && rec?.level !== "essential" && nicheModules?.keys.includes(m.key);
+    return {
+      key: m.key, name: m.name, description: m.description, icon: m.icon, category: m.category,
+      min_plan_rank: m.min_plan_rank, is_core: m.is_core,
+      level: fromNiche ? "essential" : rec?.level ?? null,
+      reason: fromNiche ? nicheModules!.reason : rec?.reason ?? null,
+      enabled: on.has(m.id),
+    };
+  });
 }

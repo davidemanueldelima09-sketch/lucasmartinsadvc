@@ -16,6 +16,10 @@ const schema = z.object({
   ASAAS_API_KEY: z.string().optional(),
   ASAAS_WEBHOOK_TOKEN: z.string().optional(),
   NEXORA_SUPERADMIN_EMAILS: z.string().optional(),
+  /** Repasse automático de comissões de parceiros via PIX (Asaas). Desligado se diferente de "1". */
+  PARTNER_PAYOUT_ENABLED: z.string().optional(),
+  /** Teto por parceiro por repasse (R$). Acima disso, aguarda aprovação manual. */
+  PARTNER_PAYOUT_MAX: z.coerce.number().positive().default(1000),
 });
 
 type Env = z.infer<typeof schema>;

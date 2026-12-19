@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { z } from "zod";
 import { requireSuperadmin } from "@/lib/auth/superadmin";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { asaas } from "@/lib/integrations/asaas";
 import { processStoredEvent } from "@/lib/integrations/asaas/webhook";
 import { webhookEventSchema } from "@/lib/integrations/asaas/events";
 import { supabaseEventStore } from "@/lib/integrations/asaas/store";
@@ -112,4 +113,60 @@ export async function runExpiration() {
   const { data } = await createAdminClient().rpc("expire_subscriptions");
   await audit(admin.id, `Expiração de assinaturas executada (${data ?? 0} alteradas)`, "subscriptions");
   back("/admin/assinaturas");
+}
+
+// ---------------- Programa de indicação e parceiros ----------------
+
+export async function decidePartner(fd: FormData) {
+  const admin = await requireSuperadmin();
+  const userId = UUID.parse(fd.get("user_id"));
+  const status = z.enum(["approved", "rejected"]).parse(fd.get("status"));
+  const { error } = await createAdminClient().from("partners").update({ status, decided_at: new Date().toISOString() }).eq("user_id", userId);
+  if (error) back("/admin/parceiros", "Falha ao atualizar o parceiro.");
+  await audit(admin.id, `Parceiro ${status === "approved" ? "aprovado" : "recusado"}`, "partners", userId);
+  back("/admin/parceiros");
+}
+
+/** Comissão paga por fora (PIX) — aqui só registra. */
+export async function markCommissionPaid(fd: FormData) {
+  const admin = await requireSuperadmin();
+  const id = UUID.parse(fd.get("id"));
+  const { data, error } = await createAdminClient().from("partner_commissions")
+    .update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", id).eq("status", "pending").select("amount").maybeSingle();
+  if (error || !data) back("/admin/parceiros", "Comissão não encontrada ou já processada.");
+  await audit(admin.id, `Comissão de parceiro marcada como paga (R$ ${data.amount})`, "partner_commissions", id);
+  back("/admin/parceiros");
+}
+
+/** Concede agora o mês grátis (normalmente é automático, 8 dias após a indicada pagar). */
+export async function grantReferralReward(fd: FormData) {
+  const admin = await requireSuperadmin();
+  const id = UUID.parse(fd.get("id"));
+  const { grantReward } = await import("@/lib/billing/referral-rewards");
+  const r = await grantReward(id);
+  if (!r.ok) back("/admin/parceiros", r.error);
+  await audit(admin.id, `Mês grátis concedido manualmente (${r.how})`, "referrals", id, r.orgId);
+  back("/admin/parceiros");
+}
+
+/** Roda o repasse PIX agora (mesmas regras do agendamento mensal, mesmo com o automático desligado). */
+export async function runPayoutsNow() {
+  const admin = await requireSuperadmin();
+  const { runPartnerPayouts } = await import("@/lib/billing/partner-payouts");
+  const r = await runPartnerPayouts({ force: true });
+  await audit(admin.id, `Repasse manual de comissões: ${r.sent} enviado(s), ${r.failed} recusado(s), ${r.unknown} a conferir`, "partner_payouts");
+  if (r.skipped) back("/admin/parceiros", r.skipped);
+  if (!r.sent && !r.failed && !r.unknown) back("/admin/parceiros", r.overLimit ? "Só há repasses acima do limite: pague via PIX e marque como pagos." : "Nenhuma comissão elegível (precisa ter 30+ dias).");
+  back("/admin/parceiros", r.failed || r.unknown ? `${r.sent} enviado(s), ${r.failed} recusado(s), ${r.unknown} a conferir no Asaas.` : undefined);
+}
+
+/** Repasse sem resposta do Asaas: o superadmin confere no extrato e informa o resultado. */
+export async function resolvePayout(fd: FormData) {
+  const admin = await requireSuperadmin();
+  const id = UUID.parse(fd.get("id"));
+  const status = z.enum(["sent", "failed"]).parse(fd.get("status"));
+  const { error } = await createAdminClient().rpc("finish_partner_payout", { p_payout: id, p_status: status, p_error: status === "failed" ? "Conferido manualmente: não enviado" : undefined });
+  if (error) back("/admin/parceiros", "Repasse já finalizado.");
+  await audit(admin.id, `Repasse conferido manualmente: ${status === "sent" ? "enviado" : "não enviado"}`, "partner_payouts", id);
+  back("/admin/parceiros");
 }

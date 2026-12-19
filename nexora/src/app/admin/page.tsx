@@ -26,7 +26,7 @@ export default async function AdminHome() {
       </div>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi label="Assinaturas ativas" value={number(m.active)} hint={`${m.pending} aguardando pagamento`} />
-        <Kpi label="Em avaliação" value={number(m.trialing)} hint="trial de 14 dias" />
+        <Kpi label="Em avaliação" value={number(m.trialing)} hint="em teste grátis" />
         <Kpi label="Empresas / usuários" value={`${number(m.orgsTotal)} / ${number(m.usersTotal)}`} href="/admin/empresas" />
       </div>
       <div className="grid gap-4 xl:grid-cols-3">

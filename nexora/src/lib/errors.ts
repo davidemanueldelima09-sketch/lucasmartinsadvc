@@ -18,7 +18,7 @@ export function friendlyDbError(error: { code?: string; message?: string } | nul
     case "42501":
       return error.message?.startsWith("Permissão negada") || error.message?.includes("plano") || error.message?.includes("proprietário") || error.message?.includes("papel")
         ? error.message
-        : "Você não tem permissão para esta operação.";
+        : "Ação bloqueada: verifique seu papel na empresa, se o módulo faz parte do seu plano e se a assinatura está ativa.";
     case "28000":
       return "Sessão expirada. Entre novamente.";
     case "22P02":

@@ -5,7 +5,7 @@ import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
-import { Field, Input } from "@/components/ui/input";
+import { Checkbox, Field, Input } from "@/components/ui/input";
 import { changePlan, startCheckout, type BillingState } from "@/lib/actions/billing";
 import { money } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
@@ -102,6 +102,22 @@ export function PlanPicker({ plans, currentCode, currentCycle, mode, configured,
                   <Input id="coupon" name="coupon" placeholder="Opcional" className="[&:not(:placeholder-shown)]:uppercase" aria-invalid={!!state.fields?.coupon} />
                 </Field>
               </div>
+            </div>
+          )}
+
+          {mode === "checkout" && selected && (
+            <div className="rounded-lg border border-border bg-surface-2 p-4 text-[13px] leading-relaxed">
+              <p className="font-medium">Resumo da contratação</p>
+              <ul className="mt-1.5 list-disc space-y-0.5 pl-5 text-muted">
+                <li>Plano {selected.name}, {cycle === "yearly" ? "cobrança anual" : "cobrança mensal"} de <strong className="text-foreground">{money(cycle === "yearly" ? selected.price_yearly : selected.price_monthly)}</strong>, renovada automaticamente.</li>
+                <li>Você pode cancelar quando quiser em Configurações › Plano e cobrança; o acesso segue até o fim do período pago.</li>
+                <li>Arrependimento: em até 7 dias da primeira contratação, devolvemos o valor pago (art. 49 do CDC).</li>
+              </ul>
+              <label className="mt-3 flex items-start gap-2.5">
+                <Checkbox name="accept" className="mt-0.5" aria-invalid={!!state.fields?.accept} />
+                <span>Li e aceito os <a href="/termos" target="_blank" className="font-medium text-primary-ink underline">Termos de uso</a>, a <a href="/privacidade" target="_blank" className="font-medium text-primary-ink underline">Política de privacidade</a> e as condições acima.</span>
+              </label>
+              {state.fields?.accept && <p className="mt-1.5 text-[12.5px] text-danger">{state.fields.accept}</p>}
             </div>
           )}
 

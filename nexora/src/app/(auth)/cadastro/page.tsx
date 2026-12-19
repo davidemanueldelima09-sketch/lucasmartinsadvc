@@ -20,7 +20,7 @@ export default async function SignupPage({ searchParams }: { searchParams: Promi
     <>
       <h1 className="text-2xl font-semibold tracking-[-0.02em]">Crie sua conta</h1>
       <p className="mt-1.5 text-sm text-muted">
-        {buyNow ? "Crie a conta e configure sua empresa; em seguida você vai direto para o pagamento." : "14 dias grátis do plano Pro. Sem cartão de crédito."} Já tem conta? <Link href="/login" className="font-medium text-primary-ink hover:underline">Entrar</Link>
+        {buyNow ? "Crie a conta, escolha o plano e pague; o painel abre assim que o pagamento for confirmado." : "Teste grátis sem cartão ou assine já — você escolhe depois de criar a conta."} Já tem conta? <Link href="/login" className="font-medium text-primary-ink hover:underline">Entrar</Link>
       </p>
       {chosen && (
         <p className="mt-4 inline-flex items-center gap-2 rounded-full border border-primary/30 bg-primary-soft px-3 py-1 text-[12.5px] text-primary-ink" data-testid="plan-chip">

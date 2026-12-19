@@ -177,5 +177,7 @@ export async function changePassword(fd: FormData) {
   if (!(await rateLimit(`pwd:${user.id}:${await clientIp()}`, 5, 3600))) done(path, { code: "54000", message: "Muitas tentativas. Tente mais tarde." });
   const supabase = await createClient();
   const { error } = await supabase.auth.updateUser({ password: pwd.data });
-  done(path, error ? { code: "22023", message: "Não foi possível alterar a senha." } : null);
+  const reauth = error && (error.code === "reauthentication_needed" || /reauth/i.test(error.message));
+  const weak = error && (error.code === "weak_password" || /weak|password should/i.test(error.message));
+  done(path, error ? { code: "22023", message: reauth ? "Por segurança, saia e entre novamente para trocar a senha." : weak ? "Senha fraca: use ao menos 10 caracteres com letras e números." : "Não foi possível alterar a senha." } : null);
 }

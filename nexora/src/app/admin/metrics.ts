@@ -1,5 +1,6 @@
 import "server-only";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { loadNexoraUserIds } from "@/lib/admin/nexora-users.server";
 
 export type SaasMetrics = {
   mrr: number; arr: number; active: number; trialing: number; pastDue: number; pending: number;
@@ -18,11 +19,11 @@ export async function saasMetrics(): Promise<SaasMetrics> {
   const monthStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString();
   const sixMonths = new Date(new Date().getFullYear(), new Date().getMonth() - 5, 1);
 
-  const [{ data: subs }, { data: overdue }, { count: orgsTotal }, { count: usersTotal }, { data: orgs }] = await Promise.all([
+  const [{ data: subs }, { data: overdue }, { count: orgsTotal }, nexoraUsers, { data: orgs }] = await Promise.all([
     db.from("subscriptions").select("status, cycle, price, canceled_at"),
     db.from("payment_transactions").select("value").eq("status", "overdue"),
     db.from("organizations").select("id", { count: "exact", head: true }),
-    db.from("profiles").select("id", { count: "exact", head: true }),
+    loadNexoraUserIds(db),
     db.from("organizations").select("created_at").gte("created_at", sixMonths.toISOString()),
   ]);
   const s = subs ?? [];
@@ -46,7 +47,7 @@ export async function saasMetrics(): Promise<SaasMetrics> {
     pending: s.filter((x) => x.status === "pending").length,
     canceled30, churn30: base ? canceled30 / base : 0,
     overdueAmount: (overdue ?? []).reduce((a, x) => a + Number(x.value), 0),
-    orgsTotal: orgsTotal ?? 0, usersTotal: usersTotal ?? 0,
+    orgsTotal: orgsTotal ?? 0, usersTotal: nexoraUsers.size,
     newOrgsByMonth: months.map((m) => ({ month: m.label, count: counts.get(m.key) ?? 0 })),
   };
 }

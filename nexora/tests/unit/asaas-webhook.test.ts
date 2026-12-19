@@ -100,6 +100,16 @@ describe("cliente Asaas", () => {
     await expect(c.getPayment("pay_1")).resolves.toEqual({ id: "pay_1" });
   });
 
+  it("transferência PIX nunca é repetida (evita pagar o parceiro em dobro)", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 503 }));
+    const c = new AsaasClient({ apiKey: "$aact_test_key", env: "sandbox", retries: 3, fetchImpl: fetchImpl as unknown as typeof fetch, sleep: async () => {} });
+    await expect(c.createPixTransfer({ value: 10, pixAddressKey: "a@b.co", pixAddressKeyType: "EMAIL", description: "t" })).rejects.toBeInstanceOf(AsaasError);
+    expect(fetchImpl).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchImpl.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("https://api-sandbox.asaas.com/v3/transfers");
+    expect(JSON.parse(String(init.body))).toMatchObject({ value: 10, pixAddressKeyType: "EMAIL" });
+  });
+
   it("erro 4xx não é repetido e traz a descrição da API", async () => {
     const fetchImpl = vi.fn(async () => new Response(JSON.stringify({ errors: [{ code: "invalid_cpfCnpj", description: "CPF/CNPJ inválido" }] }), { status: 400 }));
     const c = new AsaasClient({ apiKey: "$aact_test_key", env: "sandbox", fetchImpl: fetchImpl as unknown as typeof fetch, sleep: async () => {} });

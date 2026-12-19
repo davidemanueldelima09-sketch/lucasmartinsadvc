@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { toWhatsappNumber, whatsappUrl } from "@/components/business/whatsapp-link";
-import { parsePlanIntent, readPlanIntentCookie } from "@/lib/plan-intent";
+import { parsePlanIntent, planIntentQuery, readPlanIntentCookie } from "@/lib/plan-intent";
 import { buildCsp } from "@/lib/csp";
 
 describe("WhatsApp", () => {
@@ -29,6 +29,13 @@ describe("Plano escolhido no site", () => {
     expect(readPlanIntentCookie("business:yearly")).toEqual({ plan: "business", cycle: "yearly" });
     expect(readPlanIntentCookie("<script>")).toBeNull();
     expect(readPlanIntentCookie(undefined)).toBeNull();
+  });
+  it("leva a escolha pela URL do link de confirmação", () => {
+    expect(planIntentQuery({ plan: "business", cycle: "yearly" })).toBe("?plano=business&ciclo=anual");
+    expect(planIntentQuery({ plan: "start", cycle: "monthly" }, true)).toBe("?plano=start&ciclo=mensal&assinar=1");
+    expect(planIntentQuery(null)).toBe("");
+    const back = new URLSearchParams(planIntentQuery({ plan: "pro", cycle: "yearly" }));
+    expect(parsePlanIntent(back.get("plano"), back.get("ciclo"))).toEqual({ plan: "pro", cycle: "yearly" });
   });
 });
 
