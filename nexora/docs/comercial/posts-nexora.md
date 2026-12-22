@@ -42,3 +42,23 @@ Agente semanal: toda segunda 08:23 (America/Fortaleza) mantém 14 dias agendados
 
 ## Carrossel (06/12, domingo 10:00)
 "5 erros que travam a pequena empresa" — public/social/carrossel/erros/01..07.png (scripts/social-carousel.mjs). Pede para salvar.
+
+## Lote 3 (agendado em 22/12/2026 para 01/01 a 15/01/2027)
+
+Mídias servidas pelo GitHub (raw.githubusercontent.com, branch claude/exciting-einstein-n62o9a) porque o deploy na Vercel está parado aguardando o OK do David no npm audit.
+
+| # | Data | Tema |
+|---|---|---|
+| 27 | 04/01 | Dica: 3 metas simples para janeiro |
+| 28 | 05/01 | Orçamento respondido em minutos → vira pedido |
+| 29 | 06/01 | Conta vencida é juro na certa (vencidos e próximos 30 dias) |
+| 30 | 07/01 | Estoque mínimo: saiba antes de faltar |
+| 31 | 08/01 | Teste grátis por plano (7/3/1 dias) |
+| 32 | 11/01 | Dica: anote toda saída, até o cafezinho |
+| 33 | 12/01 | Ficha do cliente (contatos, compras, pagamentos) |
+| 34 | 13/01 | Dica: preço = custo + despesas + lucro |
+| 35 | 14/01 | Quem está te devendo? (contas a receber) |
+| 36 | 15/01 | Comece 2027: planos a partir de R$ 129 |
+
+Reels (sábados 10:00, trilha original): reel-05-dicas-som 02/01 (artes 27, 32, 34, 20) · reel-06-sistema-som 09/01 (artes 28, 29, 30, 35).
+Stories 19:00 de 01/01 a 15/01: story do post do dia nos dias de feed; destaques (public/brand/instagram/story-*.png) nos outros dias.
