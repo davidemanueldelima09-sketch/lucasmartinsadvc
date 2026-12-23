@@ -36,7 +36,7 @@ export type Focus = "agenda" | "sales" | "stock" | "services" | "production" | "
 
 export type QuickAction = { label: string; href: string; module: string; perm: string };
 
-/** Passo do checklist; com `module`, só aparece quando a empresa tem esse módulo (ex.: ficha técnica → Produção). */
+/** Passo do checklist; com `module`, só aparece quando a empresa tem esse módulo (ex.: ficha técnica → Produção, fornecedores → Compras). */
 export type Step = string | { text: string; module: string };
 export const stepText = (s: Step) => (typeof s === "string" ? s : s.text);
 
@@ -234,13 +234,13 @@ export const NICHES: Niche[] = [
     how: [
       { title: "Ficha técnica e custo do prato", text: "Monte a ficha técnica com os insumos e veja o custo de cada prato.", module: "production" },
       { title: "Estoque de insumos", text: "Saldo de cada insumo, movimentações e alerta quando chega no mínimo." },
-      { title: "Compras de fornecedores", text: "Pedido de compra, recebimento que dá entrada no estoque e conta a pagar no financeiro." },
+      { title: "Compras de fornecedores", text: "Pedido de compra, recebimento que dá entrada no estoque e conta a pagar no financeiro.", module: "purchasing" },
       { title: "Resultado do mês (DRE)", text: "Receitas, custos e despesas organizados para ver se o restaurante dá lucro." },
     ],
     vocab: SHOP,
     focus: ["stock", "finance", "production"],
     actions: [A.purchase("Comprar insumos"), A.stockMove("Movimentar estoque"), A.expense("Lançar despesa")],
-    firstSteps: ["Cadastre os insumos e o estoque inicial", "Cadastre os fornecedores", { text: "Monte a ficha técnica dos pratos principais", module: "production" }, "Lance as despesas fixas do mês"],
+    firstSteps: ["Cadastre os insumos e o estoque inicial", { text: "Cadastre os fornecedores", module: "purchasing" }, { text: "Monte a ficha técnica dos pratos principais", module: "production" }, "Lance as despesas fixas do mês"],
     plan: "business",
   },
   {
@@ -250,13 +250,13 @@ export const NICHES: Niche[] = [
     how: [
       { title: "Vendas registradas", text: "Cada venda com seus itens. Confirmada, baixa o estoque e entra no caixa." },
       { title: "Estoque de insumos e embalagens", text: "Saldo e alerta de reposição para não faltar nada no pico." },
-      { title: "Compras de fornecedores", text: "Pedidos de compra com entrada no estoque e conta a pagar." },
+      { title: "Compras de fornecedores", text: "Pedidos de compra com entrada no estoque e conta a pagar.", module: "purchasing" },
       { title: "Caixa e resultado", text: "Faturamento, despesas e o resultado do mês." },
     ],
     vocab: SHOP,
     focus: ["sales", "stock", "finance"],
     actions: [A.order("Nova venda"), A.purchase("Comprar insumos"), A.expense("Lançar despesa")],
-    firstSteps: ["Cadastre os produtos do cardápio com preço", "Cadastre insumos e embalagens com estoque mínimo", "Cadastre os fornecedores", "Registre as vendas do dia"],
+    firstSteps: ["Cadastre os produtos do cardápio com preço", "Cadastre insumos e embalagens com estoque mínimo", { text: "Cadastre os fornecedores", module: "purchasing" }, "Registre as vendas do dia"],
     plan: "pro",
   },
   {
@@ -272,7 +272,7 @@ export const NICHES: Niche[] = [
     vocab: { ...SHOP, order: "Encomenda", orders: "Encomendas" },
     focus: ["production", "stock", "sales"],
     actions: [A.production("Nova produção"), A.order("Nova encomenda"), A.purchase("Comprar insumos")],
-    firstSteps: ["Cadastre os insumos e o estoque inicial", { text: "Monte as fichas técnicas dos produtos", module: "production" }, "Cadastre os fornecedores", "Registre as encomendas da semana"],
+    firstSteps: ["Cadastre os insumos e o estoque inicial", { text: "Monte as fichas técnicas dos produtos", module: "production" }, { text: "Cadastre os fornecedores", module: "purchasing" }, "Registre as encomendas da semana"],
     plan: "business",
   },
 
@@ -283,14 +283,14 @@ export const NICHES: Niche[] = [
     pains: ["Produto faltando na prateleira sem ninguém perceber", "Compras de fornecedor sem conferência", "Boletos de fornecedor vencendo"],
     how: [
       { title: "Estoque com alerta de reposição", text: "Saldo de cada produto, com aviso quando chega no mínimo." },
-      { title: "Compras com recebimento", text: "Pedido de compra ao fornecedor; ao receber, o estoque entra e a conta a pagar nasce." },
+      { title: "Compras com recebimento", text: "Pedido de compra ao fornecedor; ao receber, o estoque entra e a conta a pagar nasce.", module: "purchasing" },
       { title: "Contas a pagar e receber", text: "Boletos de fornecedor e vendas a prazo com vencimento, sem esquecer nenhum." },
       { title: "Inventário", text: "Contagem do estoque com ajuste automático das diferenças." },
     ],
     vocab: SHOP,
     focus: ["stock", "finance", "sales"],
     actions: [A.purchase("Pedido de compra"), A.stockMove("Movimentar estoque"), A.order("Nova venda")],
-    firstSteps: ["Cadastre os produtos com estoque mínimo", "Cadastre os fornecedores", "Lance o estoque inicial (ou faça um inventário)", "Lance os boletos a pagar do mês"],
+    firstSteps: ["Cadastre os produtos com estoque mínimo", { text: "Cadastre os fornecedores", module: "purchasing" }, "Lance o estoque inicial (ou faça um inventário)", "Lance os boletos a pagar do mês"],
     plan: "pro",
   },
   {
@@ -316,13 +316,13 @@ export const NICHES: Niche[] = [
     how: [
       { title: "Orçamento que vira pedido", text: "Faça o orçamento, envie ao cliente e converta em pedido quando aprovar." },
       { title: "Estoque em vários depósitos", text: "Saldo por depósito, transferências e alerta de reposição." },
-      { title: "Compras com recebimento", text: "Entrada no estoque e conta a pagar automáticas." },
+      { title: "Compras com recebimento", text: "Entrada no estoque e conta a pagar automáticas.", module: "purchasing" },
       { title: "Contas a receber", text: "Vendas a prazo com vencimento e aviso de atraso." },
     ],
     vocab: B2B,
     focus: ["sales", "stock", "finance"],
     actions: [A.quote("Novo orçamento"), A.order("Novo pedido"), A.purchase("Pedido de compra")],
-    firstSteps: ["Cadastre os produtos e depósitos", "Cadastre os fornecedores", "Lance o estoque inicial", "Faça os primeiros orçamentos"],
+    firstSteps: ["Cadastre os produtos e depósitos", { text: "Cadastre os fornecedores", module: "purchasing" }, "Lance o estoque inicial", "Faça os primeiros orçamentos"],
     plan: "pro",
   },
   {
@@ -338,7 +338,7 @@ export const NICHES: Niche[] = [
     vocab: B2B,
     focus: ["sales", "stock", "finance"],
     actions: [A.order("Novo pedido"), A.quote("Novo orçamento"), A.purchase("Pedido de compra")],
-    firstSteps: ["Cadastre produtos e depósitos", "Cadastre clientes e fornecedores", "Lance o estoque inicial", "Registre os pedidos"],
+    firstSteps: ["Cadastre produtos e depósitos", "Cadastre os clientes", { text: "Cadastre os fornecedores", module: "purchasing" }, "Lance o estoque inicial", "Registre os pedidos"],
     plan: "pro",
   },
 
@@ -416,7 +416,8 @@ export const NICHES: Niche[] = [
     how: [
       { title: "Ficha técnica (BOM)", text: "Componentes e quantidades de cada produto acabado.", module: "production" },
       { title: "Ordem de produção com custo real", text: "Consome os insumos do estoque e calcula o custo de verdade.", module: "production" },
-      { title: "Estoque e compras", text: "Saldo de insumos, alerta de reposição e pedidos de compra." },
+      { title: "Estoque de insumos", text: "Saldo de insumos com alerta de reposição." },
+      { title: "Compras de insumos", text: "Pedidos de compra com entrada no estoque e conta a pagar.", module: "purchasing" },
       { title: "Vendas e financeiro", text: "Pedidos de clientes, contas a receber e DRE." },
     ],
     vocab: B2B,
@@ -432,13 +433,13 @@ export const NICHES: Niche[] = [
     how: [
       { title: "Orçamento de obra", text: "Monte o orçamento com materiais e serviços e acompanhe a aprovação." },
       { title: "Centro de custo por obra", text: "Marque cada despesa e receita com o centro de custo da obra para separar os gastos de cada uma." },
-      { title: "Compras de material", text: "Pedidos de compra com recebimento e conta a pagar." },
+      { title: "Compras de material", text: "Pedidos de compra com recebimento e conta a pagar.", module: "purchasing" },
       { title: "Contratos", text: "Contratos com valor e dia de cobrança." },
     ],
     vocab: B2B,
     focus: ["finance", "sales", "stock"],
     actions: [A.quote("Novo orçamento"), A.purchase("Comprar material"), A.expense("Lançar despesa")],
-    firstSteps: ["Crie um centro de custo para cada obra", "Cadastre os fornecedores", "Cadastre os clientes e contratos", "Lance as despesas por obra"],
+    firstSteps: ["Crie um centro de custo para cada obra", { text: "Cadastre os fornecedores", module: "purchasing" }, "Cadastre os clientes e contratos", "Lance as despesas por obra"],
     plan: "pro",
   },
 
@@ -466,13 +467,13 @@ export const NICHES: Niche[] = [
     how: [
       { title: "Orçamento do evento", text: "Monte o orçamento e converta em pedido quando o cliente fechar." },
       { title: "Contas a receber por parcela", text: "Sinal e parcelas com vencimento e aviso de atraso." },
-      { title: "Fornecedores e compras", text: "Pedidos de compra aos fornecedores, com conta a pagar no financeiro." },
+      { title: "Fornecedores e compras", text: "Pedidos de compra aos fornecedores, com conta a pagar no financeiro.", module: "purchasing" },
       { title: "Centro de custo por evento", text: "Marque cada despesa e receita com o centro de custo do evento para separar os gastos de cada um." },
     ],
     vocab: B2B,
     focus: ["sales", "finance"],
     actions: [A.quote("Novo orçamento"), A.customer("Novo cliente"), A.expense("Lançar despesa")],
-    firstSteps: ["Cadastre seus pacotes em Serviços", "Cadastre os fornecedores", "Faça os orçamentos em aberto", "Crie um centro de custo para cada evento"],
+    firstSteps: ["Cadastre seus pacotes em Serviços", { text: "Cadastre os fornecedores", module: "purchasing" }, "Faça os orçamentos em aberto", "Crie um centro de custo para cada evento"],
     plan: "pro",
   },
   {

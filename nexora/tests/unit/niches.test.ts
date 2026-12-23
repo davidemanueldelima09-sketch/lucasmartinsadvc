@@ -90,6 +90,21 @@ describe("vocabulário do nicho nas telas", () => {
     }
   });
 
+  it("sem Compras no plano, nenhum nicho manda cadastrar fornecedores nem explica compras", () => {
+    for (const n of NICHES) {
+      const view = nicheForModules(n, (m) => m !== "purchasing");
+      const text = [...view.firstSteps.map(stepText), ...view.how.map((h) => `${h.title} ${h.text}`)].join(" ");
+      expect(text, n.slug).not.toMatch(/cadastre[^.]*fornecedor|pedidos? de compra|compras (de (fornecedor|material|insumos)|com recebimento)|fornecedores e compras/i);
+      expect(view.firstSteps.length, n.slug).toBeGreaterThan(1);
+      expect(view.how.length, n.slug).toBeGreaterThan(1);
+    }
+    // Com Compras, o passo continua lá
+    expect(nicheForModules(getNiche("padarias")!, () => true).firstSteps.map(stepText)).toContain("Cadastre os fornecedores");
+    // Distribuidora sem Compras ainda cadastra os clientes
+    const dist = nicheForModules(getNiche("distribuidoras")!, (m) => m !== "purchasing").firstSteps.map(stepText);
+    expect(dist).toContain("Cadastre os clientes");
+  });
+
   it("sem nenhum módulo, o painel ainda tem um destaque (caixa)", () => {
     for (const n of NICHES) expect(nicheForModules(n, () => false).focus.length).toBeGreaterThan(0);
   });

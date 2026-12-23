@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 23/12/2026
+- Nichos: passos e explicações de fornecedores/compras declaram `module: "purchasing"` em `src/lib/niches.ts` e somem do painel, do onboarding e de Plano e cobrança quando a empresa não tem Compras. Distribuidoras e Indústrias tiveram o item misto separado em dois. Testes: `tests/unit/niches.test.ts`, E2E "padaria no teste Start".
+
 ## 19/12/2026
 - BUG títulos do site invisíveis no Chrome: `MaskReveal` (`src/components/site/site-effects.tsx`) observa a entrada na tela (`useInView`) num wrapper sem clip-path e anima só o conteúdo interno; antes o `whileInView` ficava no próprio elemento recortado (`inset(0 0 100% 0)`), que o Chromium nunca dava como visível. Teste: E2E "títulos com máscara aparecem no Chrome (/planos e home)".
 

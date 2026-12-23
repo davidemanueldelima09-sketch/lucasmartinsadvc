@@ -53,6 +53,29 @@ test("padaria no teste Pro: avisa que Produção é do Business e o painel não 
   await expect(page.getByRole("link", { name: "Nova produção" })).toHaveCount(0);
   await expect(page.getByText(/fichas técnicas/)).toHaveCount(0);
   await expect(page.getByText("Cadastre os insumos e o estoque inicial")).toBeVisible();
+  // O Pro inclui Compras (já marcado para a padaria): o passo dos fornecedores continua
+  await expect(page.getByText("Cadastre os fornecedores")).toBeVisible();
+});
+
+test("padaria no teste Start: sem o módulo Compras, o painel não manda cadastrar fornecedores", async ({ page }) => {
+  const email = await createUser("Lia Padeira");
+  await login(page, email);
+  await page.waitForURL("**/onboarding/plano**");
+  await page.getByRole("button", { name: "Testar grátis por 7 dias" }).click();
+  await page.waitForURL(/\/onboarding(\?|$)/);
+  await page.fill("#name", uniq("Padaria Start "));
+  await page.getByRole("radio", { name: "Padarias e confeitarias" }).click();
+  const terms = page.getByRole("checkbox", { name: /Li e aceito/ });
+  if (await terms.isVisible()) await terms.check();
+  await page.getByRole("button", { name: "Continuar" }).click();
+  await page.waitForURL("**/onboarding/modulos");
+  await expect(page.getByText("Cadastre os insumos e o estoque inicial")).toBeVisible();
+  await expect(page.getByText("Cadastre os fornecedores")).toHaveCount(0);
+  await page.getByRole("button", { name: "Concluir e abrir o painel" }).click();
+  await page.waitForURL(/\/app(\?|$)/);
+  await expect(page.getByText("Cadastre os insumos e o estoque inicial")).toBeVisible();
+  await expect(page.getByText("Cadastre os fornecedores")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Comprar insumos" })).toHaveCount(0);
 });
 
 test("site: página do nicho explica como a NEXORA serve mercados", async ({ page }) => {
