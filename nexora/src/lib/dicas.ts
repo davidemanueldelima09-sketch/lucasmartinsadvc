@@ -26,6 +26,58 @@ export type Dica = {
 
 export const DICAS: Dica[] = [
   {
+    slug: "como-calcular-preco-de-venda",
+    title: "Como calcular o preço de venda: markup, margem e o erro que dá prejuízo",
+    description:
+      "Aprenda a calcular o preço de venda com custo, impostos, taxas, despesas fixas e lucro. Fórmula do markup, exemplo passo a passo e cuidados com desconto.",
+    date: "2026-12-23",
+    topic: "Preços",
+    readMinutes: 5,
+    body: [
+      { type: "p", text: "“Comprei por 40, vendo por 60, ganho 20.” Essa conta parece certa, mas esquece o imposto, a taxa do cartão, a comissão, a embalagem, o aluguel e a energia. É assim que uma empresa vende bastante, trabalha muito e não vê sobrar dinheiro. Calcular o preço de venda é garantir que cada venda pague tudo isso e ainda deixe lucro." },
+      { type: "h2", text: "O que precisa caber dentro do preço" },
+      { type: "ul", items: [
+        "Custo do produto: o que você pagou ao fornecedor, mais frete de compra e embalagem. Se você fabrica, some os insumos e a mão de obra direta.",
+        "Despesas variáveis: tudo que só existe quando há venda, como impostos sobre a venda, taxa do cartão ou do marketplace e comissão. Costumam ser um percentual do preço.",
+        "Despesas fixas: aluguel, salários, internet, contador, sistemas. Existem mesmo se você não vender nada.",
+        "Lucro: o que sobra para a empresa crescer, guardar reserva e remunerar o investimento. O pró-labore do dono não é lucro; ele entra nas despesas fixas.",
+      ] },
+      { type: "h2", text: "Markup e margem não são a mesma coisa" },
+      { type: "p", text: "Markup é o número pelo qual você multiplica o custo para chegar ao preço. Margem é o percentual do preço que sobra depois dos custos. Um produto que custa R$ 50 e é vendido por R$ 100 teve acréscimo de 100% sobre o custo, mas a margem bruta é de 50% sobre o preço. Quem confunde os dois acha que ganha o dobro do que realmente ganha." },
+      { type: "h2", text: "Passo a passo do cálculo" },
+      { type: "ol", items: [
+        "Some o custo completo de uma unidade: compra, frete e embalagem.",
+        "Some os percentuais das despesas variáveis. Confirme a alíquota de imposto com o seu contador e a taxa do cartão no contrato da maquininha.",
+        "Descubra o peso das despesas fixas: divida o total do mês pelo faturamento médio mensal e multiplique por 100.",
+        "Defina o percentual de lucro que você quer sobre o preço.",
+        "Some os percentuais dos passos 2, 3 e 4 e divida o resultado por 100.",
+        "Aplique a fórmula: preço = custo ÷ (1 − soma dos percentuais).",
+      ] },
+      { type: "h2", text: "Um exemplo com números" },
+      { type: "p", text: "Uma loja compra um produto por R$ 40 e gasta R$ 2 com frete e embalagem: custo de R$ 42. As despesas variáveis somam 15% (6% de imposto, 4% de cartão e 5% de comissão). As despesas fixas são de R$ 8.000 por mês para um faturamento médio de R$ 40.000, ou seja, 20%. O lucro desejado é de 10%." },
+      { type: "p", text: "A soma é 15% + 20% + 10% = 45%, ou 0,45. O preço fica em 42 ÷ (1 − 0,45) = 42 ÷ 0,55 = R$ 76,36. Conferindo: R$ 42,00 pagam o custo, R$ 11,45 as despesas variáveis, R$ 15,27 a parte das despesas fixas e R$ 7,64 são o lucro. O markup é 1 ÷ 0,55, cerca de 1,82: outro produto com os mesmos percentuais pode usar o mesmo multiplicador." },
+      { type: "note", text: "Todos os valores e percentuais são apenas exemplos para ilustrar a conta. Use os números reais da sua empresa e confirme os impostos com o seu contador." },
+      { type: "h2", text: "O erro que dá prejuízo" },
+      { type: "p", text: "O erro mais comum é somar os 45% em cima do custo: 42 + 45% = R$ 60,90. Parece a mesma coisa, mas imposto, taxa e comissão incidem sobre o preço, não sobre o custo. Nesse preço, as despesas variáveis levam cerca de R$ 9,14 e o produto leva R$ 42. Sobram R$ 9,76, que não cobrem nem os 20% das despesas fixas (R$ 12,18). A venda acontece, o cliente sai feliz e a loja perde dinheiro." },
+      { type: "h2", text: "Cuidado com o desconto" },
+      { type: "p", text: "No exemplo, um desconto de 10% baixa o preço de R$ 76,36 para R$ 68,72. O custo não muda, as despesas fixas também não, e as variáveis caem só um pouco, para R$ 10,31. O lucro sai de R$ 7,64 para R$ 1,14. Um desconto de 10% no preço levou cerca de 85% do lucro daquela venda." },
+      { type: "p", text: "Isso não quer dizer que desconto é proibido. Quer dizer que ele precisa de limite: calcule antes o menor preço aceitável de cada produto e combine esse piso com a equipe." },
+      { type: "h2", text: "E se o mercado não aceitar o preço?" },
+      { type: "p", text: "A fórmula mostra o preço de que você precisa; o cliente e a concorrência mostram o preço possível. Se os dois não batem, há alguns caminhos:" },
+      { type: "ul", items: [
+        "Negociar o custo: outro fornecedor, compra em maior quantidade ou frete melhor.",
+        "Reduzir taxas: rever o contrato da maquininha ou incentivar o PIX.",
+        "Aceitar lucro menor em um item que atrai clientes e compensar em outros com margem maior.",
+        "Entregar mais valor: kit, garantia, atendimento ou prazo que justifique o preço.",
+        "Parar de vender o que só dá trabalho. Às vezes é a melhor decisão.",
+      ] },
+      { type: "h2", text: "Quando revisar os preços" },
+      { type: "p", text: "Refaça a conta sempre que o fornecedor reajustar, quando mudar imposto, taxa ou aluguel e, no mínimo, a cada três meses. Comece pelos dez produtos que mais vendem: é neles que um erro de poucos reais, repetido em cada venda, pesa mais no fim do mês." },
+    ],
+    nexora:
+      "O preço quem decide é você, mas o NEXORA ajuda a ter os números à mão. O cadastro de produtos guarda custo e preço de venda lado a lado e, com o módulo Compras, o custo é atualizado quando você recebe um pedido do fornecedor. Os relatórios mostram os produtos mais vendidos com a margem bruta de cada um, e o DRE gerencial organiza receitas, custos e despesas para você saber quanto as fixas pesam. Para testar com os produtos da sua empresa, faça o teste grátis.",
+  },
+  {
     slug: "fluxo-de-caixa-pequena-empresa",
     title: "Fluxo de caixa na pequena empresa: como montar e usar toda semana",
     description:
