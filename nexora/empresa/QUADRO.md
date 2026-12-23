@@ -12,7 +12,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 
 ## 📋 A fazer — Marketing
 - [ ] (P2) Post/Reel divulgando o artigo "Fluxo de caixa na pequena empresa: como montar e usar toda semana" (/dicas/fluxo-de-caixa-pequena-empresa) — só depois que o site for publicado (ver Aguardando David) — Marketing
-- [ ] (P1) Agenda do Instagram termina em 31/12: na próxima rodada (21/12) criar e agendar o conteúdo de 01/01 a 15/01 — Marketing
+- [ ] (P1) Agenda do Instagram termina em 31/12: artes, stories e 2 Reels de 01/01 a 15/01 já prontos e no branch (22/12, docs/comercial/posts-nexora.md, lote 3; mídias por raw.githubusercontent.com). FALTA agendar no Metricool (a rodada de 22/12 foi interrompida antes) — Marketing
 - [ ] (P2) Trocar no Metricool a mídia e a legenda do post de 30/12 (uuid 3357160119878566165) para public/social/nexora-26-v2.png e "Mensal sem fidelidade"; story de 30/12 (uuid -3751282150886782702) para stories/story-26-v2.png — Marketing
 - [ ] (P1) Reel interativo de 29/11 (https://www.instagram.com/reel/DgV8T-Bhtj-/): contar comentários 1/2/3 e fazer o post sobre a dor mais votada (se houver votos) — Marketing
 
