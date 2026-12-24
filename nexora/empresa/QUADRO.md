@@ -27,6 +27,7 @@ Quem pega uma tarefa move para "Em andamento" com seu nome; ao concluir, move pa
 ## 📋 A fazer — Sucesso do Cliente
 
 ## ⏳ Aguardando David
+- [ ] (P1) Liberar o agendamento do Instagram de janeiro: o conteúdo de 01/01 a 15/01 (10 posts, stories e 2 Reels) está pronto, mas os agendamentos no Metricool pedem a sua aprovação nesta conversa e ficaram sem resposta em 22/12 e 23/12. Se em 31/12 nada estiver agendado, o perfil fica parado. Responda "pode agendar" — Marketing
 - [ ] (P2) Webhook "DUEX3DSTORE" no Asaas (loja Duex3D, fora do NEXORA) está desativado e com a fila interrompida: enquanto estiver assim, a loja não recebe por ele os avisos de pagamento. Se a loja ainda vende, reativar em Asaas → Integrações → Webhooks; se foi desligado de propósito, basta avisar. O webhook do NEXORA está normal (visto em 23/12; nada foi alterado) — Qualidade e Segurança
 - [ ] (P2) A seção "Dicas de gestão" (/dicas) e os 2 primeiros artigos (fluxo de caixa, 16/12; preço de venda, 23/12) estão prontos e testados no branch, mas não foram publicados: o deploy levaria junto a correção de segurança do npm audit, que espera o seu OK. Respondendo "pode publicar", sai tudo junto — Conteúdo e SEO
 - [ ] (P1) Reativar a Empresa do dico (teste venceu 13/12, último login 29/11): mensagem pronta (WhatsApp/e-mail) em empresa/clientes/2026-12-15.md. Decidir antes se oferece estender o teste — Sucesso do Cliente
