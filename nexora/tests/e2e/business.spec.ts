@@ -27,6 +27,10 @@ test("ciclo comercial: produto → entrada de estoque → pedido → confirmaç�
   await expect(page.getByRole("link", { name: "Padaria Central" })).toBeVisible();
 
   await page.goto("/app/vendas/pedidos/novo");
+  // Emissão = hoje (Brasília) e o único depósito já vêm preenchidos
+  const today = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Sao_Paulo", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+  await expect(page.locator("#f-issued_on")).toHaveValue(today);
+  await expect(page.locator("#f-warehouse_id option:checked")).toHaveText("Depósito principal");
   await page.selectOption("#f-customer_id", { label: "Padaria Central" });
   await page.getByRole("button", { name: "Cadastrar" }).click();
   await page.waitForURL(/pedidos\/[0-9a-f-]{36}/);

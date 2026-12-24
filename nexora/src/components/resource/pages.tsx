@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { requireOrg } from "@/lib/auth/context";
 import { getResource } from "@/lib/resources/registry";
 import { localizeCustomer } from "@/lib/niches";
+import { newRecordDefaults } from "@/lib/resources/defaults";
 import { getRecord, relationOptions, type ListParams } from "@/lib/resources/data";
 import { canQuickCreateCustomer } from "@/lib/customers/quick-create";
 import { deleteResource } from "@/lib/resources/actions";
@@ -44,7 +45,7 @@ export async function ResourceNewPage({ resourceKey }: { resourceKey: string }) 
         breadcrumbs={[{ label: def.title, href: def.basePath }, { label: def.feminine ? "Nova" : "Novo" }]}
       />
       <Card><CardBody className="pt-5">
-        <ResourceForm resourceKey={def.key} fields={def.fields} relationOptions={options} cancelHref={def.basePath} quickCustomer={canQuickCreateCustomer(ctx.permissions, ctx.modules)} />
+        <ResourceForm resourceKey={def.key} fields={def.fields} record={newRecordDefaults(def.fields, options)} relationOptions={options} cancelHref={def.basePath} quickCustomer={canQuickCreateCustomer(ctx.permissions, ctx.modules)} />
       </CardBody></Card>
     </div>
   );

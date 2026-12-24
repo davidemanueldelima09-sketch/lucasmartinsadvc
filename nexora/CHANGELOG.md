@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 24/12/2026
+- Novo pedido mais rápido: `newRecordDefaults()` (`src/lib/resources/defaults.ts`) preenche, só na criação, datas com `defaultToday` e relações com `preselectSingle` quando há uma única opção; usado em Emissão e Depósito de saída de `vendas/pedidos`. Vencimento ganhou a dica "Vazio = data de emissão". Testes: `tests/unit/resource-defaults.test.ts`, E2E "ciclo comercial".
+
 ## 23/12/2026
 - Nichos: passos e explicações de fornecedores/compras declaram `module: "purchasing"` em `src/lib/niches.ts` e somem do painel, do onboarding e de Plano e cobrança quando a empresa não tem Compras. Distribuidoras e Indústrias tiveram o item misto separado em dois. Testes: `tests/unit/niches.test.ts`, E2E "padaria no teste Start".
 
