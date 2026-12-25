@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 25/12/2026
+- Site: o aviso de cookies (`src/components/site/cookie-notice.tsx`) deixou de flutuar sobre a página e virou uma faixa de 1 linha no fluxo, acima do cabeçalho; antes cobria "Testar grátis" e "Planos" da home na primeira visita. "Começar grátis" aparece também no cabeçalho do celular. Testes: E2E "aviso de cookies não cobre os botões da home" (4 tamanhos) e "fecha e não volta".
+
 ## 24/12/2026
 - Novo pedido mais rápido: `newRecordDefaults()` (`src/lib/resources/defaults.ts`) preenche, só na criação, datas com `defaultToday` e relações com `preselectSingle` quando há uma única opção; usado em Emissão e Depósito de saída de `vendas/pedidos`. Vencimento ganhou a dica "Vazio = data de emissão". Testes: `tests/unit/resource-defaults.test.ts`, E2E "ciclo comercial".
 

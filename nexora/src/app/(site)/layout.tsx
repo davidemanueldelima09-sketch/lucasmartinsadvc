@@ -11,10 +11,10 @@ export default function SiteLayout({ children }: { children: React.ReactNode }) 
     <div className="site-light flex min-h-dvh flex-col overflow-x-clip bg-background">
       <ScrollProgress />
       <SiteFx />
+      <CookieNotice />
       <SiteHeader />
       <main className="site-root flex-1">{children}</main>
       <SiteFooter />
-      <CookieNotice />
     </div>
   );
 }

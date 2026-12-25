@@ -69,3 +69,45 @@ test("títulos com máscara aparecem no Chrome (/planos e home)", async ({ page 
     await expect(blocks.nth(i)).toHaveAttribute("data-mask-reveal", "shown");
   }
 });
+
+for (const [width, height] of [[390, 844], [390, 664], [1280, 800], [1440, 900]]) {
+  test(`aviso de cookies não cobre os botões da home (${width}x${height})`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    const notice = page.getByRole("region", { name: "Aviso de cookies" });
+    await expect(notice).toBeVisible();
+    // Sem rolar a página: os botões precisam estar na tela e receber o clique com o aviso aberto.
+    for (const link of [
+      page.locator("main").getByRole("link", { name: "Testar grátis" }),
+      page.locator("main").getByRole("link", { name: "Planos", exact: true }),
+      page.locator("header").getByRole("link", { name: "Começar grátis" }),
+    ]) {
+      await expect.poll(() => link.first().evaluate((el) => {
+        const r = el.getBoundingClientRect();
+        const inside = r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth;
+        return inside && el.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2));
+      })).toBe(true);
+    }
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    await page.locator("main").getByRole("link", { name: "Testar grátis" }).first().click();
+    await expect(page).toHaveURL(/\/cadastro/);
+  });
+}
+
+test("aviso de cookies fecha e não volta", async ({ page }) => {
+  await page.goto("/planos");
+  const notice = page.getByRole("region", { name: "Aviso de cookies" });
+  await notice.getByRole("button", { name: "Entendi" }).click();
+  await expect(notice).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator("h1").first()).toBeVisible();
+  await page.waitForLoadState("networkidle");
+  await expect(notice).toHaveCount(0);
+});
+
+test("cabeçalho cabe em celular estreito (320px): Começar grátis e menu inteiros na tela", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/");
+  await expect(page.locator("header").getByRole("link", { name: "Começar grátis" })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("button", { name: "Abrir menu" })).toBeInViewport({ ratio: 1 });
+});
