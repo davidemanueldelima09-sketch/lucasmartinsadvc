@@ -49,7 +49,7 @@ export function SignupForm({ plan, cycle, buyNow }: { plan?: string; cycle?: str
       </Field>
       <label className="flex items-start gap-2.5 text-[13px] leading-snug text-muted">
         <Checkbox className="mt-0.5" {...register("terms")} />
-        <span>Li e aceito os <Link href="/termos" className="text-foreground underline underline-offset-2">Termos de uso</Link> e a <Link href="/privacidade" className="text-foreground underline underline-offset-2">Política de privacidade</Link>.</span>
+        <span>Li e aceito os <Link href="/termos" className="text-foreground underline underline-offset-2">Termos de uso</Link> e a <Link href="/privacidade" className="text-foreground underline underline-offset-2">Política de privacidade</Link>, e declaro ter 18 anos ou mais.</span>
       </label>
       {(errors.terms?.message || state.fields?.terms) && <p className="text-xs text-danger">{errors.terms?.message ?? state.fields?.terms}</p>}
       {state.error && <p className="rounded-md bg-danger-soft px-3 py-2 text-[13px] text-danger" role="alert">{state.error}</p>}

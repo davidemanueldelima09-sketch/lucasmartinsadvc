@@ -194,10 +194,10 @@ export const RESOURCES: Record<string, ResourceDef> = {
     ],
     fields: [
       { name: "customer_id", label: "Cliente", type: "relation", required: true, relation: { table: "customers", label: "name" }, span: 6 },
-      { name: "issued_on", label: "Emissão", type: "date", span: 2 },
-      { name: "due_on", label: "Vencimento", type: "date", span: 2 },
+      { name: "issued_on", label: "Emissão", type: "date", defaultToday: true, span: 2 },
+      { name: "due_on", label: "Vencimento", type: "date", hint: "Vazio = data de emissão", span: 2 },
       { name: "payment_method", label: "Forma de pagamento", type: "select", options: opt({ pix: "PIX", card: "Cartão", boleto: "Boleto", cash: "Dinheiro", transfer: "Transferência", other: "Outro" }), span: 2 },
-      { name: "warehouse_id", label: "Depósito de saída", type: "relation", relation: { table: "warehouses", label: "name" }, span: 3 },
+      { name: "warehouse_id", label: "Depósito de saída", type: "relation", relation: { table: "warehouses", label: "name" }, preselectSingle: true, span: 3 },
       { name: "discount", label: "Desconto", type: "money", span: 3 },
       { name: "notes", label: "Observações", type: "textarea", maxLength: 2000, span: 6 },
     ],

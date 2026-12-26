@@ -37,19 +37,26 @@ export function SiteFx() {
   return null;
 }
 
-/** Revela o conteúdo com máscara (de baixo para cima) e leve desfoque. */
+/**
+ * Revela o conteúdo com máscara (de baixo para cima) e leve desfoque.
+ * A visibilidade é observada num wrapper SEM clip-path: no Chromium um elemento todo
+ * recortado (inset 100%) nunca conta como visível para o IntersectionObserver, e o
+ * título ficava oculto para sempre.
+ */
 export function MaskReveal({ children, className, delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -60px 0px" });
   const reduce = useReducedMotion();
   return (
-    <motion.div
-      className={className}
-      initial={reduce ? false : { clipPath: "inset(0 0 100% 0)", y: 30, opacity: 0.2, filter: "blur(8px)" }}
-      whileInView={{ clipPath: "inset(0 0 -20% 0)", y: 0, opacity: 1, filter: "blur(0px)" }}
-      viewport={{ once: true, margin: "-60px" }}
-      transition={{ duration: 1, ease: EASE, delay }}
-    >
-      {children}
-    </motion.div>
+    <div ref={ref} className={className} data-mask-reveal={inView || reduce ? "shown" : "hidden"}>
+      <motion.div
+        initial={reduce ? false : { clipPath: "inset(0 0 100% 0)", y: 30, opacity: 0.2, filter: "blur(8px)" }}
+        animate={inView || reduce ? { clipPath: "inset(0 0 -20% 0)", y: 0, opacity: 1, filter: "blur(0px)" } : undefined}
+        transition={{ duration: 1, ease: EASE, delay }}
+      >
+        {children}
+      </motion.div>
+    </div>
   );
 }
 

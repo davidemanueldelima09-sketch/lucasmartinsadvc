@@ -9,6 +9,8 @@ import { asaas, AsaasError } from "@/lib/integrations/asaas";
 import type { AsaasBillingType } from "@/lib/integrations/asaas/types";
 import { rateLimit } from "@/lib/rate-limit";
 import { isValidDocument, onlyDigits } from "@/lib/utils/document";
+import { recordAcceptance } from "@/lib/legal";
+import { WITHDRAWAL_DAYS, withdrawalEligibility } from "@/lib/billing/withdrawal";
 
 export type BillingState = { error?: string; fields?: Record<string, string>; ok?: string };
 
@@ -18,6 +20,7 @@ const checkoutSchema = z.object({
   method: z.enum(["PIX", "BOLETO", "CREDIT_CARD"]),
   document: z.string().transform(onlyDigits).refine(isValidDocument, "CPF/CNPJ inválido"),
   coupon: z.string().trim().toUpperCase().max(30).optional().default(""),
+  accept: z.literal("on", { error: "Confirme que leu e aceita as condições da assinatura" }),
 });
 
 async function requireBilling(): Promise<OrgContext> {
@@ -60,6 +63,7 @@ export async function startCheckout(_: BillingState, fd: FormData): Promise<Bill
   }
   if (!(await rateLimit(`checkout:${ctx.org.id}`, 5, 600))) return { error: "Muitas tentativas de contratação. Aguarde alguns minutos." };
 
+  await recordAcceptance(ctx.user.id, ["subscription", "terms"], ctx.org.id);
   const db = createAdminClient();
   const { plan: code, cycle, method, document, coupon } = parsed.data;
   const { data: plan } = await db.from("plans").select("id, code, name, rank, price_monthly, price_yearly, is_active").eq("code", code).eq("is_active", true).maybeSingle();
@@ -187,4 +191,28 @@ export async function cancelSubscription(): Promise<void> {
   await audit(ctx, "Cancelamento da assinatura solicitado", live.id);
   revalidatePath("/app", "layout");
   redirect("/app/configuracoes/assinatura?ok=updated");
+}
+
+/** Desistência em até 7 dias: estorna o pagamento no Asaas, cancela a assinatura e registra tudo. */
+export async function withdrawSubscription(): Promise<void> {
+  const ctx = await requireBilling();
+  const path = "/app/configuracoes/assinatura";
+  const eligible = await withdrawalEligibility(ctx.org.id);
+  if (!eligible) redirect(`${path}?erro=${encodeURIComponent("O prazo de 7 dias para desistência com reembolso já terminou.")}`);
+  const client = asaas();
+  if (!client) redirect(`${path}?erro=${encodeURIComponent("Integração Asaas pendente de configuração.")}`);
+  const db = createAdminClient();
+  const { data: live } = await db.from("subscriptions").select("id, asaas_subscription_id")
+    .eq("organization_id", ctx.org.id).in("status", ["pending", "active", "past_due"]).order("created_at", { ascending: false }).limit(1).maybeSingle();
+  try {
+    await client.refundPayment(eligible.asaas_payment_id, "Direito de arrependimento (CDC art. 49) — NEXORA");
+    if (live?.asaas_subscription_id) await client.cancelSubscription(live.asaas_subscription_id);
+  } catch (e) {
+    redirect(`${path}?erro=${encodeURIComponent(friendlyAsaas(e))}`);
+  }
+  await db.from("payment_transactions").update({ status: "refund_requested" }).eq("id", eligible.id);
+  if (live) await db.from("subscriptions").update({ status: "canceled", canceled_at: new Date().toISOString(), cancel_at_period_end: false }).eq("id", live.id);
+  await audit(ctx, `Desistência em até ${WITHDRAWAL_DAYS} dias: estorno de R$ ${Number(eligible.value).toFixed(2)} solicitado e assinatura cancelada`, live?.id);
+  revalidatePath("/app", "layout");
+  redirect(`${path}?ok=updated`);
 }

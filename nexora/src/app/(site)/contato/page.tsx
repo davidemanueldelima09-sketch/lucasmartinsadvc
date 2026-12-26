@@ -17,7 +17,7 @@ export default function ContactPage() {
         <ul className="space-y-6">
           {[
             [MessagesSquare, "Comercial", "Demonstração guiada e ajuda para escolher o plano."],
-            [LifeBuoy, "Clientes", "Usuários do NEXORA têm suporte dentro da plataforma."],
+            [LifeBuoy, "Clientes", "Já é cliente? Use este mesmo formulário, com o nome da sua empresa."],
             [Clock, "Prazo de resposta", "Até 1 dia útil, de segunda a sexta."],
           ].map(([I, t, d]) => {
             const Ic = I as typeof Clock;

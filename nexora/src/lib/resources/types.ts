@@ -21,6 +21,10 @@ export type FieldDef = {
   max?: number;
   maxLength?: number;
   defaultValue?: string | number | boolean;
+  /** date: ao criar, já vem com a data de hoje (Brasília) */
+  defaultToday?: boolean;
+  /** relation: ao criar, já vem selecionada quando só existe uma opção */
+  preselectSingle?: boolean;
   /** largura no grid de 6 colunas */
   span?: 2 | 3 | 4 | 6;
   /** somente na criação */

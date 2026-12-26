@@ -82,7 +82,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       # playwright.config.ts sobe `npm run start` (webServer) quando CI=true
+      # OVERPASS_URL: servidor falso do teste de prospecção (sem chamar o OpenStreetMap)
       - run: npm run test:e2e
+        env:
+          OVERPASS_URL: http://127.0.0.1:4599
       - if: failure()
         uses: actions/upload-artifact@v4
         with:

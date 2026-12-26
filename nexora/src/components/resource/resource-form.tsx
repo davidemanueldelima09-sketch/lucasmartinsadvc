@@ -1,29 +1,53 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/input";
 import { saveResource, type FormState } from "@/lib/resources/actions";
 import type { FieldDef, Option } from "@/lib/resources/types";
 import { cn } from "@/lib/utils/cn";
+import { CustomerSelect } from "./customer-select";
 
 const UFS = "AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO".split(" ");
 const SPAN = { 2: "sm:col-span-2", 3: "sm:col-span-3", 4: "sm:col-span-4", 6: "sm:col-span-6" } as const;
 
 function toInputValue(f: FieldDef, v: unknown): string {
   if (v === null || v === undefined) return f.defaultValue !== undefined && typeof f.defaultValue !== "boolean" ? String(f.defaultValue) : "";
-  if (f.type === "datetime" && typeof v === "string") {
-    const d = new Date(v);
-    const off = d.getTimezoneOffset();
-    return new Date(d.getTime() - off * 60000).toISOString().slice(0, 16);
-  }
+  if (f.type === "datetime" && typeof v === "string") return localDateTime(v);
   if (f.type === "money" && typeof v === "number") return v.toFixed(2);
   return String(v);
 }
 
+
+/** ISO (ou "AAAA-MM-DDTHH:mm") → valor do campo datetime-local no fuso do navegador. Vazio/inválido → "". */
+function localDateTime(v: string): string {
+  if (!v) return "";
+  const d = new Date(v);
+  if (Number.isNaN(d.getTime())) return "";
+  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
+/**
+ * Data e hora: o usuário digita no horário dele; o formulário envia o instante exato (ISO com fuso),
+ * para o servidor (que roda em UTC) não deslocar o horário em 3 horas.
+ */
+function DateTimeInput({ id, name, defaultValue, invalid, required }: { id: string; name: string; defaultValue: string; invalid?: boolean; required?: boolean }) {
+  const toIso = (local: string) => {
+    const d = local ? new Date(local) : null;
+    return d && !Number.isNaN(d.getTime()) ? d.toISOString() : "";
+  };
+  const [iso, setIso] = useState(() => toIso(defaultValue));
+  return (
+    <>
+      <Input id={id} type="datetime-local" defaultValue={defaultValue} aria-invalid={invalid || undefined} required={required} onChange={(e) => setIso(toIso(e.target.value))} />
+      <input type="hidden" name={name} value={iso} />
+    </>
+  );
+}
+
 export function ResourceForm({
-  resourceKey, fields, record, relationOptions, cancelHref, submitLabel,
+  resourceKey, fields, record, relationOptions, cancelHref, submitLabel, quickCustomer,
 }: {
   resourceKey: string;
   fields: FieldDef[];
@@ -31,6 +55,8 @@ export function ResourceForm({
   relationOptions: Record<string, Option[]>;
   cancelHref: string;
   submitLabel?: string;
+  /** Mostra "Cadastrar cliente" ao lado do campo Cliente (pedido, orçamento, contrato, OS…) */
+  quickCustomer?: boolean;
 }) {
   const [state, action, pending] = useActionState<FormState, FormData>(saveResource, { ok: false });
   const isEdit = Boolean(record?.id);
@@ -86,6 +112,10 @@ export function ResourceForm({
               break;
             case "relation": {
               const opts = relationOptions[f.name] ?? [];
+              if (quickCustomer && f.relation?.table === "customers") {
+                control = <CustomerSelect id={id} name={f.name} defaultValue={toInputValue(f, value)} options={opts} required={f.required} invalid={Boolean(err)} />;
+                break;
+              }
               control = (
                 <Select {...common} defaultValue={toInputValue(f, value)}>
                   <option value="">{opts.length ? "Selecione…" : "Nenhum cadastro disponível"}</option>
@@ -105,7 +135,7 @@ export function ResourceForm({
               control = <Input {...common} type="date" defaultValue={toInputValue(f, value)} />;
               break;
             case "datetime":
-              control = <Input {...common} type="datetime-local" defaultValue={toInputValue(f, value)} />;
+              control = <DateTimeInput id={id} name={f.name} defaultValue={toInputValue(f, value)} invalid={Boolean(err)} required={f.required} />;
               break;
             default:
               control = (

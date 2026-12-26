@@ -47,7 +47,7 @@ export function SiteHeader() {
         scrolled || open ? "border-b border-navy/12 bg-[#cbe8fb]/80 backdrop-blur-xl" : "border-b border-transparent bg-[#cbe8fb]",
       )}
     >
-      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-8 px-4 sm:px-6">
+      <div className="mx-auto flex h-16 max-w-[1240px] items-center gap-2 px-4 md:gap-8 sm:px-6">
         <Link href="/" aria-label="NEXORA — início" onClick={() => setOpen(false)}><Logo /></Link>
         <nav className="hidden items-center gap-0.5 md:flex" aria-label="Site">
           {NAV.map((n) => {
@@ -67,18 +67,18 @@ export function SiteHeader() {
             );
           })}
         </nav>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-1 sm:gap-2">
           <Link href="/login" className="hidden rounded-full px-3.5 py-1.5 text-[13.5px] text-navy/78 transition-colors hover:text-navy sm:inline-flex">Entrar</Link>
           <Link
             href="/cadastro"
-            className="btn-shine group hidden items-center gap-1.5 rounded-full bg-[#ff168d] px-4 py-1.5 text-[13.5px] font-medium text-white transition-colors hover:bg-[#e60f7d] sm:inline-flex"
+            className="btn-shine group inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#ff168d] px-3 py-2 text-[13px] font-medium text-white transition-colors hover:bg-[#e60f7d] sm:px-4 sm:py-1.5 sm:text-[13.5px]"
           >
             Começar grátis
-            <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
+            <ArrowRight className="size-3.5 max-sm:hidden transition-transform group-hover:translate-x-0.5" />
           </Link>
           <button
             type="button"
-            className="grid size-9 place-items-center rounded-full text-navy/85 hover:bg-white/60 md:hidden"
+            className="-mr-2 grid size-9 place-items-center rounded-full text-navy/85 hover:bg-white/60 md:hidden"
             onClick={() => setOpen((o) => !o)}
             aria-label={open ? "Fechar menu" : "Abrir menu"}
             aria-expanded={open}

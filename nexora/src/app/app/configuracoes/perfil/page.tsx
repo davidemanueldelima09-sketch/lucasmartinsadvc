@@ -4,12 +4,13 @@ import { changePassword, updateProfile } from "@/lib/actions/settings";
 import { Card, CardBody, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/input";
+import { MfaCard } from "@/components/app/mfa-card";
 
 export const metadata = { title: "Meu perfil" };
 
 export default async function ProfilePage() {
   const ctx = await requireOrg();
-  const { data: p } = await (await createClient()).from("profiles").select("full_name, phone, email").eq("id", ctx.user.id).single();
+  const { data: p } = await (await createClient()).from("profiles").select("full_name, phone, email, is_superadmin").eq("id", ctx.user.id).single();
   return (
     <div className="grid gap-4 lg:grid-cols-2">
       <Card>
@@ -33,6 +34,7 @@ export default async function ProfilePage() {
           </form>
         </CardBody>
       </Card>
+      <div className="lg:col-span-2"><MfaCard required={!!p?.is_superadmin} /></div>
     </div>
   );
 }
