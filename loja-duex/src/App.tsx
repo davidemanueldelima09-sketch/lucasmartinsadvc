@@ -5,6 +5,7 @@ import Inicio from './paginas/Inicio'
 import PaginaProduto from './paginas/Produto'
 import Catalogo from './paginas/Catalogo'
 import Personalizar from './paginas/Personalizar'
+import PedidoPersonalizado from './paginas/PedidoPersonalizado'
 import Pedido from './paginas/Pedido'
 
 const Admin = lazy(() => import('./admin/Admin'))
@@ -92,6 +93,7 @@ export default function App() {
     : caminho === '/' ? <Inicio />
     : caminho === '/catalogo' ? <Catalogo />
     : caminho === '/personalizar' ? <Personalizar />
+    : caminho === '/pedidos-personalizados' ? <PedidoPersonalizado />
     : caminho === '/pedido' ? <Pedido />
     : <NaoAchou />
 
@@ -103,7 +105,7 @@ export default function App() {
         <Nav rota={caminho} />
         <main id="conteudo" tabIndex={-1}>{pagina}</main>
         <Rodape />
-        {caminho !== '/pedido' && <BarraPedido />}
+        {!caminho.startsWith('/pedido') && <BarraPedido />}
       </NavCtx.Provider>
     </VitrineCtx.Provider>
   )

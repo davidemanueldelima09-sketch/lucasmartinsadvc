@@ -148,3 +148,14 @@
 .adm-abas button, .adm-filtros button, .adm-sair { min-height: 44px; }
 .adm-foto-acoes button { width: 30px; height: 32px; display: grid; place-items: center; }
 .adm-pedido-acoes .adm-pago, .adm-pedido-acoes .adm-btn { min-height: 44px; }
+
+/* pedidos personalizados */
+.adm-perso-fotos { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 6px; }
+.adm-perso-fotos a { width: 84px; height: 84px; border-radius: 6px; overflow: hidden; background: #1a1a1a; font-size: 11px; }
+.adm-perso-fotos img { width: 100%; height: 100%; object-fit: cover; }
+.adm-dados { display: grid; grid-template-columns: 86px 1fr; gap: 6px 10px; font-size: 14.5px; }
+.adm-dados dt { color: #a5a096; }
+.adm-dados dd { overflow-wrap: anywhere; user-select: all; }
+.adm-valor { display: flex; gap: 8px; align-items: end; }
+.adm-valor label { flex: 1; display: grid; gap: 6px; font-size: 14px; font-weight: 650; }
+@media (max-width: 720px) { .adm-abas { overflow-x: auto; scrollbar-width: none; justify-content: flex-start; } .adm-abas button { flex: 1 0 auto; padding: 9px 11px; } }

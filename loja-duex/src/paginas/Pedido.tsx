@@ -79,7 +79,7 @@ export default function Pedido() {
       {itens.length > 0 && !vitrine && carregando ? <div className="esqueleto baixo" /> : ls.length === 0 ? (
         <div className="caminhos">
           <a href="/catalogo"><h2>Escolher do catálogo</h2><p>Peças prontas para pedir, com preço na hora.</p><span className="btn ouro">Ver catálogo</span></a>
-          <a href="/personalizar"><h2>Pedir sob medida</h2><p>Um nome, uma foto ou uma ideia sua. O valor sai pelo WhatsApp.</p><span className="btn linha">Personalizar</span></a>
+          <a href="/pedidos-personalizados"><h2>Pedir sob medida</h2><p>Mande a foto do que você quer. O valor sai pelo WhatsApp.</p><span className="btn linha">Pedido personalizado</span></a>
         </div>
       ) : (
         <form className="pedido" onSubmit={enviar} noValidate>

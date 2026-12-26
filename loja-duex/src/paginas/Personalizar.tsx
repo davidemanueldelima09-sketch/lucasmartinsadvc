@@ -1,8 +1,9 @@
-import { lazy, Suspense, useEffect, useRef, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { useVitrine } from '../App'
 import { Icone, Quantidade } from '../componentes'
 import Nome3D, { type Letra } from '../Nome3D'
-import { apagarFotoCliente, enviarFotoCliente, linkFotoCliente, linkInstagram, linkWhats, numeroWhats, tomDaCor } from '../api'
+import { linkFotoCliente, linkInstagram, linkWhats, numeroWhats, tomDaCor } from '../api'
+import { Fotos, useFotos } from '../Fotos'
 import { BONECO, CABELOS, FORMAS, PELES, ROUPAS, nomeDe, type Boneco } from '../boneco'
 
 const Boneco3D = lazy(() => import('../Boneco3D'))
@@ -18,9 +19,6 @@ const IDEIAS: Record<Tipo, string> = {
   outra: 'Conte o que você imaginou',
 }
 const CORES = ['Dourado', 'Preto', 'Branco', 'Prata', 'Vermelho', 'Rosa', 'Roxo', 'Azul', 'Verde', 'Amarelo', 'Laranja']
-const MAX_FOTOS = 4
-
-type FotoCliente = { chave: number; previa: string; id?: string; erro?: string }
 
 export default function Personalizar() {
   const { vitrine } = useVitrine()
@@ -34,29 +32,14 @@ export default function Personalizar() {
   const [b, setB] = useState<Boneco>(BONECO)
   const [montou, setMontou] = useState(false)
   const [sem3d, setSem3d] = useState(false)
-  const [fotos, setFotos] = useState<FotoCliente[]>([])
+  const envio = useFotos()
+  const { fotos, enviando } = envio
   const [erro, setErro] = useState('')
   const set = (c: Partial<typeof f>) => { setF((x) => ({ ...x, ...c })); setErro('') }
   const mexer = (c: Partial<Boneco>) => { setB((x) => ({ ...x, ...c })); setMontou(true) }
   const ehNome = f.tipo === 'nome' || f.tipo === 'chaveiro'
   const mini = f.tipo === 'miniatura'
-  const enviando = fotos.some((x) => !x.id && !x.erro)
   useEffect(() => { document.title = 'Personalizar | Duex 3D Store' }, [])
-
-  const juntar = (lista: File[]) => {
-    setErro('')
-    for (const arq of lista.slice(0, MAX_FOTOS - fotos.length)) {
-      const nova: FotoCliente = { chave: Math.random(), previa: URL.createObjectURL(arq) }
-      setFotos((x) => [...x, nova])
-      const mudar = (c: Partial<FotoCliente>) => setFotos((x) => x.map((y) => (y.chave === nova.chave ? { ...y, ...c } : y)))
-      enviarFotoCliente(arq).then((id) => mudar({ id }), (e: Error) => mudar({ erro: e.message }))
-    }
-  }
-  const tirar = (x: FotoCliente) => {
-    URL.revokeObjectURL(x.previa)
-    if (x.id) apagarFotoCliente(x.id)
-    setFotos((xs) => xs.filter((y) => y.chave !== x.chave))
-  }
 
   const enviar = (e: FormEvent) => {
     e.preventDefault()
@@ -88,7 +71,10 @@ export default function Personalizar() {
     window.open(linkWhats(s.whatsapp, l.join('\n')), '_blank', 'noopener')
   }
 
-  const campoFotos = <Fotos fotos={fotos} mini={mini} opcional={ehNome} juntar={juntar} tirar={tirar} />
+  const campoFotos = (
+    <Fotos id="fotos" rotulo={mini ? 'Foto da pessoa' : 'Foto ou desenho de referência'} opcional={ehNome} estado={envio}
+      dica={(mini ? 'De frente, com o rosto bem iluminado. Uma de corpo inteiro ajuda na roupa e na pose. ' : '') + 'A foto vai só para a loja, por um link privado.'} />
+  )
   const capa = fotos[0]?.previa
 
   return (
@@ -141,31 +127,6 @@ export default function Personalizar() {
           </div>
         </div>
       </form>
-    </div>
-  )
-}
-
-function Fotos({ fotos, mini, opcional, juntar, tirar }: { fotos: FotoCliente[]; mini: boolean; opcional: boolean; juntar: (l: File[]) => void; tirar: (f: FotoCliente) => void }) {
-  const arq = useRef<HTMLInputElement>(null)
-  const falhou = fotos.find((x) => x.erro)
-  return (
-    <div className="campo">
-      <span>{mini ? 'Foto da pessoa' : 'Foto ou desenho de referência'} {opcional && <small>opcional</small>}</span>
-      {mini && <small className="dica">De frente, com o rosto bem iluminado. Uma de corpo inteiro ajuda na roupa e na pose.</small>}
-      {fotos.length > 0 && (
-        <ul className="fotos">
-          {fotos.map((x, i) => (
-            <li key={x.chave} className={x.erro ? 'falhou' : x.id ? '' : 'subindo'}>
-              <img src={x.previa} alt={`Foto ${i + 1}`} />
-              <button type="button" onClick={() => tirar(x)} aria-label={`Tirar foto ${i + 1}`}>{Icone.fechar}</button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {fotos.length < MAX_FOTOS && <button type="button" id="fotos" className="soltar" onClick={() => arq.current?.click()}>{Icone.foto}{fotos.length ? 'Adicionar outra foto' : 'Escolher foto'}</button>}
-      <input ref={arq} type="file" accept="image/*" multiple hidden onChange={(e) => { juntar([...(e.target.files ?? [])]); e.target.value = '' }} />
-      {falhou && <p className="erro" role="alert">{falhou.erro} Você também pode mandar a foto na conversa do WhatsApp.</p>}
-      <small className="dica">A foto vai só para a loja, por um link privado, e é apagada depois de 45 dias.</small>
     </div>
   )
 }

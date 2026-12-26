@@ -28,7 +28,7 @@ export function AvisoTopo() {
   return aviso ? <div className="aviso-topo">{aviso}</div> : null
 }
 
-const LINKS: [string, string][] = [['/catalogo', 'Catálogo'], ['/personalizar', 'Personalizar'], ['/pedido', 'Fazer pedido']]
+const LINKS: [string, string][] = [['/catalogo', 'Catálogo'], ['/personalizar', 'Personalizar'], ['/pedidos-personalizados', 'Pedidos personalizados'], ['/pedido', 'Fazer pedido']]
 
 export function Nav({ rota }: { rota: string }) {
   const { itens, ultimoAdd } = useCarrinho()

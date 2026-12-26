@@ -1,4 +1,5 @@
 // Conversa com a função de administração (g3d-admin-site). A senha é conferida no servidor.
+import { FUNCAO_PERSO } from '../api'
 const URL_BASE = import.meta.env.VITE_SUPABASE_URL || 'https://fivkekfnztaaexhvorgj.supabase.co'
 const CHAVE = import.meta.env.VITE_SUPABASE_KEY || 'sb_publishable_MJ-YJau9CW8pcT0E-b9QuA_CZ1oJJ-i'
 const FUNCAO = `${URL_BASE}/functions/v1/g3d-admin-site`
@@ -13,10 +14,10 @@ export const gravarPasse = (p: string) => {
 
 export class SessaoExpirada extends Error {}
 
-export async function chamar<T = Record<string, unknown>>(acao: string, dados: Record<string, unknown> = {}): Promise<T> {
+export async function chamar<T = Record<string, unknown>>(acao: string, dados: Record<string, unknown> = {}, funcao = FUNCAO): Promise<T> {
   let r: Response
   try {
-    r = await fetch(FUNCAO, {
+    r = await fetch(funcao, {
       method: 'POST',
       headers: { apikey: CHAVE, 'Content-Type': 'application/json', 'x-admin-token': lerPasse() },
       body: JSON.stringify({ acao, ...dados }),
@@ -60,3 +61,9 @@ export async function enviarFoto(produtoId: string, arq: File): Promise<string> 
   if (!r.ok) throw new Error('Falha ao enviar a foto.')
   return publica
 }
+
+export interface Personalizado {
+  id: string; numero: number; criado_em: string; status: string; valor: number | null; nome: string; whatsapp: string; cpf: string
+  cep: string; rua: string; bairro: string; cidade: string; produto: string; quantidade: number; detalhes: string; fotos_produto: string[]; fotos_exemplo: string[]
+}
+export const chamarPerso = <T,>(acao: string, dados: Record<string, unknown> = {}) => chamar<T>(acao, dados, FUNCAO_PERSO)

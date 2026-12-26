@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react'
-import { chamar, enviarFoto, gravarPasse, lerPasse, SessaoExpirada, type Dados, type PedidoAdmin, type ProdutoAdmin, type SiteProduto } from './api'
+import Personalizados from './Personalizados'
+import { chamar, chamarPerso, enviarFoto, gravarPasse, lerPasse, SessaoExpirada, type Dados, type PedidoAdmin, type Personalizado, type ProdutoAdmin, type SiteProduto } from './api'
 import { abertoPeloIcone, ativar, desativar, ehIOS, situacao, temSuporte } from './push'
 import { SLUG, brl, numeroWhats } from '../api'
 import { LOGO_MARCA } from '../logos'
@@ -9,7 +10,7 @@ import './admin.css'
 const STATUS: Record<string, string> = { orcamento: 'Novo / orçamento', producao: 'Em produção', pronto: 'Pronto', entregue: 'Entregue', cancelado: 'Cancelado' }
 const SITE_VAZIO: SiteProduto = { publicado: true, fotos: [], descricao: '', precoPromo: 0, destaque: false, cores: '', prazo: '', ordem: 0 }
 const Seta = { esq: Icone.voltar, dir: <svg viewBox="0 0 24 24" aria-hidden><path d="m10 6 6 6-6 6" /></svg> }
-type Aba = 'pedidos' | 'catalogo' | 'site' | 'avisos'
+type Aba = 'pedidos' | 'personalizados' | 'catalogo' | 'site' | 'avisos'
 
 /* deixa a página do admin como "app" próprio: manifesto, título e fora dos buscadores */
 function prepararPagina() {
@@ -81,6 +82,8 @@ function Painel({ onSair }: { onSair: () => void }) {
   const [dados, setDados] = useState<Dados | null>(null)
   const [erro, setErro] = useState('')
   const [aviso, setAviso] = useState('')
+  const [persos, setPersos] = useState<Personalizado[] | null>(null)
+  const [erroPersos, setErroPersos] = useState('')
   const vistos = useRef<Set<string> | null>(null)
   const [novos, setNovos] = useState(0)
 
@@ -102,17 +105,30 @@ function Painel({ onSair }: { onSair: () => void }) {
     }
   }, [onSair])
 
+  const carregarPersos = useCallback(async () => {
+    try {
+      const { pedidos } = await chamarPerso<{ pedidos: Personalizado[] }>('listar')
+      setPersos(pedidos)
+      setErroPersos('')
+    } catch (e) {
+      if (e instanceof SessaoExpirada) return onSair()
+      setErroPersos((e as Error).message)
+    }
+  }, [onSair])
+
   useEffect(() => {
-    carregar()
-    const t = setInterval(() => document.visibilityState === 'visible' && carregar(), 20000)
-    const v = () => document.visibilityState === 'visible' && carregar()
+    const atualizar = () => { carregar(); carregarPersos() }
+    atualizar()
+    const t = setInterval(() => document.visibilityState === 'visible' && atualizar(), 20000)
+    const v = () => document.visibilityState === 'visible' && atualizar()
     document.addEventListener('visibilitychange', v)
     return () => { clearInterval(t); document.removeEventListener('visibilitychange', v) }
-  }, [carregar])
+  }, [carregar, carregarPersos])
   useEffect(() => { history.replaceState(null, '', '/admin#' + aba); if (aba === 'pedidos') setNovos(0) }, [aba])
   useEffect(() => { if (!aviso) return; const t = setTimeout(() => setAviso(''), 4000); return () => clearTimeout(t) }, [aviso])
 
-  const abas: [Aba, string][] = [['pedidos', 'Pedidos'], ['catalogo', 'Catálogo'], ['site', 'Site'], ['avisos', 'Avisos']]
+  const qtdNovos = (persos ?? []).filter((p) => p.status === 'novo').length
+  const abas: [Aba, string][] = [['pedidos', 'Pedidos'], ['personalizados', 'Personalizados'], ['catalogo', 'Catálogo'], ['site', 'Site'], ['avisos', 'Avisos']]
   return (
     <div className="adm">
       <header className="adm-topo">
@@ -120,7 +136,7 @@ function Painel({ onSair }: { onSair: () => void }) {
         <nav className="adm-abas" aria-label="Seções do admin">
           {abas.map(([id, nome]) => (
             <button key={id} className={aba === id ? 'ativa' : ''} onClick={() => setAba(id)}>
-              {nome}{id === 'pedidos' && novos > 0 && <span className="adm-bolha">{novos}</span>}
+              {nome}{id === 'pedidos' && novos > 0 && <span className="adm-bolha">{novos}</span>}{id === 'personalizados' && qtdNovos > 0 && <span className="adm-bolha">{qtdNovos}</span>}
             </button>
           ))}
         </nav>
@@ -131,6 +147,7 @@ function Painel({ onSair }: { onSair: () => void }) {
         {!dados ? <div className="adm-carregando"><span /></div> : (
           <>
             {aba === 'pedidos' && <Pedidos dados={dados} recarregar={carregar} />}
+            {aba === 'personalizados' && <Personalizados pedidos={persos} erro={erroPersos} recarregar={carregarPersos} />}
             {aba === 'catalogo' && <Catalogo dados={dados} recarregar={carregar} />}
             {aba === 'site' && <Site dados={dados} recarregar={carregar} onSair={onSair} />}
             {aba === 'avisos' && <Avisos />}

@@ -8,6 +8,7 @@ Site em preto e dourado, feito a partir da logo. Vite + React + TypeScript.
 | `/catalogo` | Busca, categorias, descontos e ordenação |
 | `/produto/:id` | Fotos, cores, texto na peça, quantidade |
 | `/personalizar` | Pedido sob medida com prévia em 3D, enviado pelo WhatsApp |
+| `/pedidos-personalizados` | Formulário com nome, CPF, endereço e fotos; cai na aba Personalizados do admin |
 | `/pedido` | Peças escolhidas, dados do cliente e envio |
 | `/admin` | Pedidos, catálogo (nome, preço, fotos, desconto, cores), textos do site, avisos e senha |
 
@@ -29,3 +30,5 @@ Cada foto é apagada depois de 45 dias.
 Variáveis opcionais: `VITE_LOJA_SLUG`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`.
 
 As imagens da logo ficam em `src/assets/logo-*.webp` e `public/img/`.
+
+Os pedidos personalizados ficam na tabela `duex_personalizados` (contém CPF: sem acesso público), pela função `duex-personalizados`.

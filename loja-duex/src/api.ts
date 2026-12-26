@@ -165,3 +165,23 @@ export async function enviarFotoCliente(arq: File): Promise<string> {
 }
 export const apagarFotoCliente = (id: string) => fetch(FUNCAO_FOTO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'apagar', id }) }).catch(() => {})
 export const linkFotoCliente = (id: string) => `${location.origin}/foto/${id}`
+
+/* ---------- pedidos personalizados ---------- */
+export const FUNCAO_PERSO = `${URL_BASE}/functions/v1/duex-personalizados`
+export const mascaraCpf = (v: string) => v.replace(/\D/g, '').slice(0, 11).replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3})(\d)/, '$1.$2').replace(/^(\d{3}\.\d{3}\.\d{3})(\d)/, '$1-$2')
+export const mascaraCep = (v: string) => v.replace(/\D/g, '').slice(0, 8).replace(/^(\d{5})(\d)/, '$1-$2')
+export function cpfValido(v: string) {
+  const c = v.replace(/\D/g, '')
+  if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false
+  const d = (n: number) => { let s = 0; for (let i = 0; i < n; i++) s += +c[i] * (n + 1 - i); return ((s * 10) % 11) % 10 }
+  return d(9) === +c[9] && d(10) === +c[10]
+}
+export async function criarPersonalizado(dados: Record<string, unknown>): Promise<string> {
+  let r: Response
+  try {
+    r = await fetch(FUNCAO_PERSO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'criar', slug: SLUG, ...dados }) })
+  } catch { throw new Error('Sem conexão com a internet. Seus dados continuam aqui, tente de novo.') }
+  const j = await r.json().catch(() => ({}))
+  if (!r.ok) throw new Error(j.erro || 'Não deu para enviar agora. Tente de novo.')
+  return j.numero
+}
