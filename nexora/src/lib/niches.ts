@@ -36,7 +36,7 @@ export type Focus = "agenda" | "sales" | "stock" | "services" | "production" | "
 
 export type QuickAction = { label: string; href: string; module: string; perm: string };
 
-/** Passo do checklist; com `module`, só aparece quando a empresa tem esse módulo (ex.: ficha técnica → Produção, fornecedores → Compras). */
+/** Passo do checklist; com `module`, só aparece quando a empresa tem esse módulo (ex.: ficha técnica → Produção, fornecedores → Compras, equipe → Pessoas, agenda → Serviços). */
 export type Step = string | { text: string; module: string };
 export const stepText = (s: Step) => (typeof s === "string" ? s : s.text);
 
@@ -76,8 +76,8 @@ const CLIENT_SERVICE: Vocab = { customer: "Cliente", customers: "Clientes", orde
 const SHOP: Vocab = { customer: "Cliente", customers: "Clientes", order: "Venda", orders: "Vendas" };
 const B2B: Vocab = { customer: "Cliente", customers: "Clientes", order: "Pedido", orders: "Pedidos" };
 
-const HEALTH_HOW = (who: string, what: string) => [
-  { title: "Agenda por profissional", text: `Marque ${what} por profissional e por serviço, com horário de início e fim, e veja o dia de cada um.` },
+const HEALTH_HOW = (who: string, what: string): Niche["how"] => [
+  { title: "Agenda por profissional", text: `Marque ${what} por profissional e por serviço, com horário de início e fim, e veja o dia de cada um.`, module: "services" },
   { title: `Ficha de cada ${who}`, text: `Dados de contato, histórico de contatos e observações, pedidos e tudo o que já foi cobrado num lugar só.` },
   { title: "Recebimentos sob controle", text: "Lance o valor de cada atendimento no financeiro e veja quem pagou, quem está em atraso e o caixa do mês." },
   { title: "Equipe com acesso certo", text: "Recepção, profissionais e financeiro entram com o próprio login e veem só o que o papel deles permite." },
@@ -97,7 +97,7 @@ export const NICHES: Niche[] = [
     vocab: { ...PATIENT, order: "Tratamento", orders: "Tratamentos" },
     focus: ["agenda", "finance", "sales"],
     actions: [A.appointment("Nova consulta"), A.customer("Novo paciente"), A.quote("Orçamento de tratamento")],
-    firstSteps: ["Cadastre os dentistas da equipe em Pessoas", "Cadastre seus procedimentos em Serviços, com preço", "Cadastre os primeiros pacientes", "Marque as consultas da semana na Agenda"],
+    firstSteps: [{ text: "Cadastre os dentistas da equipe em Pessoas", module: "people" }, "Cadastre seus procedimentos em Serviços, com preço", "Cadastre os primeiros pacientes", { text: "Marque as consultas da semana na Agenda", module: "services" }],
     plan: "pro",
   },
   {
@@ -105,7 +105,7 @@ export const NICHES: Niche[] = [
     tagline: "Consultas e retornos organizados, ficha de cada paciente e o financeiro do consultório sem planilha.",
     pains: ["Retornos marcados de cabeça e esquecidos", "Telefone e WhatsApp dos responsáveis espalhados", "Consultas particulares sem controle do que foi pago"],
     how: [
-      { title: "Consultas e retornos na agenda", text: "Marque consulta e retorno por profissional. A agenda mostra o dia de cada pediatra." },
+      { title: "Consultas e retornos na agenda", text: "Marque consulta e retorno por profissional. A agenda mostra o dia de cada pediatra.", module: "services" },
       { title: "Ficha do paciente com os responsáveis", text: "Guarde os contatos dos pais ou responsáveis e registre observações no histórico do paciente." },
       HEALTH_HOW("paciente", "consultas")[2],
       HEALTH_HOW("paciente", "consultas")[3],
@@ -113,7 +113,7 @@ export const NICHES: Niche[] = [
     vocab: PATIENT,
     focus: ["agenda", "finance", "sales"],
     actions: [A.appointment("Nova consulta"), A.customer("Novo paciente"), A.expense("Lançar despesa")],
-    firstSteps: ["Cadastre os médicos em Pessoas", "Cadastre os tipos de consulta em Serviços, com preço", "Cadastre os pacientes e os contatos dos responsáveis", "Marque as consultas e retornos na Agenda"],
+    firstSteps: [{ text: "Cadastre os médicos em Pessoas", module: "people" }, "Cadastre os tipos de consulta em Serviços, com preço", "Cadastre os pacientes e os contatos dos responsáveis", { text: "Marque as consultas e retornos na Agenda", module: "services" }],
     plan: "pro",
   },
   {
@@ -124,7 +124,7 @@ export const NICHES: Niche[] = [
     vocab: PATIENT,
     focus: ["agenda", "finance", "sales"],
     actions: [A.appointment("Nova consulta"), A.customer("Novo paciente"), A.expense("Lançar despesa")],
-    firstSteps: ["Cadastre os profissionais e departamentos em Pessoas", "Cadastre consultas e procedimentos em Serviços", "Cadastre os pacientes", "Organize a agenda da semana"],
+    firstSteps: [{ text: "Cadastre os profissionais e departamentos em Pessoas", module: "people" }, "Cadastre consultas e procedimentos em Serviços", "Cadastre os pacientes", { text: "Organize a agenda da semana", module: "services" }],
     plan: "pro",
   },
   {
@@ -132,7 +132,7 @@ export const NICHES: Niche[] = [
     tagline: "Sessões na agenda, pacotes mensais registrados, recebimentos em dia e o consultório organizado sem planilha.",
     pains: ["Sessões e remarcações anotadas em vários lugares", "Pacotes e mensalidades difíceis de acompanhar", "Faltas e remarcações sem registro"],
     how: [
-      { title: "Agenda de sessões", text: "Marque cada sessão com paciente, profissional e horário, e registre faltas e remarcações." },
+      { title: "Agenda de sessões", text: "Marque cada sessão com paciente, profissional e horário, e registre faltas e remarcações.", module: "services" },
       { title: "Pacotes mensais como contrato", text: "Cadastre o pacote mensal como contrato, com valor e dia de cobrança; a cobrança de cada mês é lançada no financeiro." },
       HEALTH_HOW("paciente", "sessões")[2],
       { title: "Histórico do paciente", text: "Registre contatos e observações administrativas e veja o que o paciente já pagou e o que está em aberto." },
@@ -140,7 +140,7 @@ export const NICHES: Niche[] = [
     vocab: { ...PATIENT, appointment: "Sessão", appointments: "Sessões" },
     focus: ["agenda", "finance"],
     actions: [A.appointment("Nova sessão"), A.customer("Novo paciente"), A.contract("Novo pacote mensal")],
-    firstSteps: ["Cadastre o tipo de sessão em Serviços, com preço", "Cadastre os pacientes", "Crie os pacotes mensais em Contratos", "Marque as sessões da semana"],
+    firstSteps: ["Cadastre o tipo de sessão em Serviços, com preço", "Cadastre os pacientes", "Crie os pacotes mensais em Contratos", { text: "Marque as sessões da semana", module: "services" }],
     plan: "start",
   },
   {
@@ -156,7 +156,7 @@ export const NICHES: Niche[] = [
     vocab: { ...PATIENT, appointment: "Sessão", appointments: "Sessões" },
     focus: ["agenda", "finance", "sales"],
     actions: [A.appointment("Nova sessão"), A.customer("Novo paciente"), A.quote("Novo pacote")],
-    firstSteps: ["Cadastre os fisioterapeutas em Pessoas", "Cadastre sessões e pacotes em Serviços", "Cadastre os pacientes", "Organize a agenda da semana"],
+    firstSteps: [{ text: "Cadastre os fisioterapeutas em Pessoas", module: "people" }, "Cadastre sessões e pacotes em Serviços", "Cadastre os pacientes", { text: "Organize a agenda da semana", module: "services" }],
     plan: "pro",
   },
   {
@@ -172,7 +172,7 @@ export const NICHES: Niche[] = [
     vocab: { ...CLIENT_SERVICE, appointment: "Procedimento", appointments: "Procedimentos" },
     focus: ["agenda", "sales", "stock"],
     actions: [A.appointment("Novo horário"), A.customer("Nova cliente"), A.quote("Novo pacote")],
-    firstSteps: ["Cadastre as profissionais em Pessoas", "Cadastre os procedimentos em Serviços", "Cadastre os produtos e o estoque inicial", "Marque os horários da semana"],
+    firstSteps: [{ text: "Cadastre as profissionais em Pessoas", module: "people" }, "Cadastre os procedimentos em Serviços", "Cadastre os produtos e o estoque inicial", { text: "Marque os horários da semana", module: "services" }],
     plan: "pro",
   },
   {
@@ -180,7 +180,7 @@ export const NICHES: Niche[] = [
     tagline: "Consultas, banho e tosa, produtos e o caixa da clínica ou do pet shop organizados.",
     pains: ["Agenda de consultas e de banho e tosa misturadas", "Ração e medicamentos acabando sem aviso", "Tutor sem histórico dos atendimentos"],
     how: [
-      { title: "Agenda de consultas e serviços", text: "Consultas, vacinas e banho e tosa na agenda, por profissional." },
+      { title: "Agenda de consultas e serviços", text: "Consultas, vacinas e banho e tosa na agenda, por profissional.", module: "services" },
       { title: "Ficha do tutor", text: "Contatos, observações e histórico de compras e pagamentos de cada tutor." },
       { title: "Estoque de produtos", text: "Rações, medicamentos e acessórios com saldo e alerta de reposição." },
       { title: "Venda que baixa o estoque", text: "Ao confirmar a venda, o estoque baixa e o valor entra no financeiro." },
@@ -188,7 +188,7 @@ export const NICHES: Niche[] = [
     vocab: { customer: "Tutor", customers: "Tutores", order: "Venda", orders: "Vendas", appointment: "Atendimento", appointments: "Atendimentos" },
     focus: ["agenda", "sales", "stock"],
     actions: [A.appointment("Novo atendimento"), A.order("Nova venda"), A.customer("Novo tutor")],
-    firstSteps: ["Cadastre os serviços (consulta, vacina, banho e tosa)", "Cadastre os produtos e o estoque inicial", "Cadastre os tutores", "Marque os atendimentos da semana"],
+    firstSteps: ["Cadastre os serviços (consulta, vacina, banho e tosa)", "Cadastre os produtos e o estoque inicial", "Cadastre os tutores", { text: "Marque os atendimentos da semana", module: "services" }],
     plan: "pro",
   },
 
@@ -198,7 +198,7 @@ export const NICHES: Niche[] = [
     tagline: "Agenda das profissionais, clientes fiéis, produtos e o caixa do salão sem caderno.",
     pains: ["Agenda no caderno e horários batendo", "Produtos acabando no meio do atendimento", "Não saber o faturamento do mês"],
     how: [
-      { title: "Agenda por profissional", text: "Cada profissional com seus horários e serviços, e a recepção vendo o dia inteiro." },
+      { title: "Agenda por profissional", text: "Cada profissional com seus horários e serviços, e a recepção vendo o dia inteiro.", module: "services" },
       { title: "Clientes e histórico", text: "Contatos, observações, compras e quanto cada cliente já gastou." },
       { title: "Estoque de produtos", text: "Produtos de uso e de revenda com saldo e alerta de reposição." },
       { title: "Caixa do salão", text: "Recebimentos e despesas do mês, com o resultado na tela." },
@@ -206,7 +206,7 @@ export const NICHES: Niche[] = [
     vocab: CLIENT_SERVICE,
     focus: ["agenda", "sales", "stock"],
     actions: [A.appointment("Novo horário"), A.customer("Nova cliente"), A.order("Nova venda")],
-    firstSteps: ["Cadastre as profissionais em Pessoas", "Cadastre os serviços com preço", "Cadastre os produtos de revenda", "Marque os horários da semana"],
+    firstSteps: [{ text: "Cadastre as profissionais em Pessoas", module: "people" }, "Cadastre os serviços com preço", "Cadastre os produtos de revenda", { text: "Marque os horários da semana", module: "services" }],
     plan: "start",
   },
   {
@@ -214,7 +214,7 @@ export const NICHES: Niche[] = [
     tagline: "Horários dos barbeiros, clientes, produtos e o caixa da barbearia organizados.",
     pains: ["Horários marcados pelo WhatsApp e esquecidos", "Pomadas e produtos sem controle", "Caixa do dia fechado no olho"],
     how: [
-      { title: "Agenda por barbeiro", text: "Cada barbeiro com seus horários. A agenda mostra quem está livre." },
+      { title: "Agenda por barbeiro", text: "Cada barbeiro com seus horários. A agenda mostra quem está livre.", module: "services" },
       { title: "Clientes e histórico", text: "Contatos, observações e compras de cada cliente." },
       { title: "Venda de produtos", text: "Pomadas e acessórios com estoque que baixa sozinho na venda." },
       { title: "Caixa do mês", text: "Entradas e despesas da barbearia num painel simples." },
@@ -222,7 +222,7 @@ export const NICHES: Niche[] = [
     vocab: CLIENT_SERVICE,
     focus: ["agenda", "sales", "finance"],
     actions: [A.appointment("Novo horário"), A.order("Vender produto"), A.customer("Novo cliente")],
-    firstSteps: ["Cadastre os barbeiros em Pessoas", "Cadastre os cortes e serviços com preço", "Cadastre os produtos de revenda", "Marque os horários do dia"],
+    firstSteps: [{ text: "Cadastre os barbeiros em Pessoas", module: "people" }, "Cadastre os cortes e serviços com preço", "Cadastre os produtos de revenda", { text: "Marque os horários do dia", module: "services" }],
     plan: "start",
   },
 
@@ -348,15 +348,15 @@ export const NICHES: Niche[] = [
     tagline: "Ordens de serviço, técnicos, agenda, contratos mensais e o financeiro da empresa.",
     pains: ["Serviço feito e não cobrado", "Técnicos sem agenda organizada", "Contratos mensais sem controle de cobrança"],
     how: [
-      { title: "Ordens de serviço", text: "Abra a OS, defina o técnico e acompanhe até concluir." },
-      { title: "Agenda da equipe", text: "Horários de cada técnico ou profissional." },
+      { title: "Ordens de serviço", text: "Abra a OS, defina o técnico e acompanhe até concluir.", module: "services" },
+      { title: "Agenda da equipe", text: "Horários de cada técnico ou profissional.", module: "services" },
       { title: "Contratos recorrentes", text: "Contratos com valor mensal e dia de cobrança." },
       { title: "Financeiro", text: "Contas a receber, a pagar e o resultado do mês." },
     ],
     vocab: B2B,
     focus: ["services", "finance", "agenda"],
     actions: [A.serviceOrder("Nova OS"), A.quote("Novo orçamento"), A.customer("Novo cliente")],
-    firstSteps: ["Cadastre a equipe em Pessoas", "Cadastre os serviços com preço", "Cadastre os clientes", "Abra as ordens de serviço da semana"],
+    firstSteps: [{ text: "Cadastre a equipe em Pessoas", module: "people" }, "Cadastre os serviços com preço", "Cadastre os clientes", { text: "Abra as ordens de serviço da semana", module: "services" }],
     plan: "pro",
   },
   {
@@ -381,14 +381,14 @@ export const NICHES: Niche[] = [
     pains: ["Mensalidades atrasadas sem ninguém perceber", "Aulas e horários de personal desorganizados", "Alunos que somem sem aviso"],
     how: [
       { title: "Planos como contrato", text: "Cada aluno com seu plano, valor e dia de cobrança." },
-      { title: "Agenda de aulas", text: "Aulas individuais e avaliações com aluno, professor e horário." },
+      { title: "Agenda de aulas", text: "Aulas individuais e avaliações com aluno, professor e horário.", module: "services" },
       { title: "Mensalidades em dia", text: "Lance as mensalidades no financeiro e veja as vencidas em destaque no painel." },
       { title: "Cadastro de alunos", text: "Contatos e histórico de cada aluno." },
     ],
     vocab: { customer: "Aluno", customers: "Alunos", order: "Matrícula", orders: "Matrículas", appointment: "Aula", appointments: "Aulas" },
     focus: ["finance", "agenda"],
     actions: [A.customer("Novo aluno"), A.contract("Nova matrícula"), A.appointment("Nova aula")],
-    firstSteps: ["Cadastre os professores em Pessoas", "Cadastre os planos em Serviços", "Cadastre os alunos e as matrículas", "Organize a agenda de aulas"],
+    firstSteps: [{ text: "Cadastre os professores em Pessoas", module: "people" }, "Cadastre os planos em Serviços", "Cadastre os alunos e as matrículas", { text: "Organize a agenda de aulas", module: "services" }],
     plan: "start",
   },
   {
@@ -397,14 +397,14 @@ export const NICHES: Niche[] = [
     pains: ["Orçamento aprovado por WhatsApp e perdido", "Peças usadas sem baixa no estoque", "Serviço entregue e não cobrado"],
     how: [
       { title: "Orçamento que vira serviço", text: "Monte o orçamento com peças e mão de obra; aprovado, vira pedido." },
-      { title: "Ordem de serviço com mecânico", text: "Abra a OS, defina o mecânico e acompanhe até a entrega." },
+      { title: "Ordem de serviço com mecânico", text: "Abra a OS, defina o mecânico e acompanhe até a entrega.", module: "services" },
       { title: "Estoque de peças", text: "Saldo de cada peça e alerta de reposição." },
       { title: "Contas a receber", text: "Cada serviço entregue entra no financeiro." },
     ],
     vocab: B2B,
     focus: ["services", "stock", "finance"],
     actions: [A.quote("Novo orçamento"), A.serviceOrder("Nova OS"), A.customer("Novo cliente")],
-    firstSteps: ["Cadastre os mecânicos em Pessoas", "Cadastre as peças e o estoque inicial", "Cadastre os serviços de mão de obra", "Abra as OS em andamento"],
+    firstSteps: [{ text: "Cadastre os mecânicos em Pessoas", module: "people" }, "Cadastre as peças e o estoque inicial", "Cadastre os serviços de mão de obra", { text: "Abra as OS em andamento", module: "services" }],
     plan: "pro",
   },
 
@@ -451,13 +451,13 @@ export const NICHES: Niche[] = [
     how: [
       { title: "Matrícula como contrato", text: "Cada aluno com valor mensal e dia de cobrança." },
       { title: "Mensalidades em dia", text: "Lance as mensalidades no financeiro e veja as vencidas em destaque no painel." },
-      { title: "Agenda de aulas", text: "Aulas com aluno, professor e horário." },
+      { title: "Agenda de aulas", text: "Aulas com aluno, professor e horário.", module: "services" },
       { title: "Cadastro de alunos e responsáveis", text: "Contatos e histórico de cada aluno." },
     ],
     vocab: { customer: "Aluno", customers: "Alunos", order: "Matrícula", orders: "Matrículas", appointment: "Aula", appointments: "Aulas" },
     focus: ["finance", "agenda"],
     actions: [A.customer("Novo aluno"), A.contract("Nova matrícula"), A.appointment("Nova aula")],
-    firstSteps: ["Cadastre os professores em Pessoas", "Cadastre os cursos em Serviços", "Cadastre alunos e matrículas", "Organize as aulas na agenda"],
+    firstSteps: [{ text: "Cadastre os professores em Pessoas", module: "people" }, "Cadastre os cursos em Serviços", "Cadastre alunos e matrículas", { text: "Organize as aulas na agenda", module: "services" }],
     plan: "start",
   },
   {
@@ -511,6 +511,9 @@ export function nicheForModules(niche: Niche, has: (module: string) => boolean):
     how: niche.how.filter((h) => !h.module || has(h.module)),
   };
 }
+
+/** O nicho manda cadastrar a equipe em Pessoas? (nesse caso o módulo já vem marcado, se o plano incluir) */
+export const nicheUsesPeople = (niche: Niche) => niche.firstSteps.some((st) => typeof st !== "string" && st.module === "people");
 
 export const NICHE_BY_SLUG = new Map(NICHES.map((n) => [n.slug, n]));
 

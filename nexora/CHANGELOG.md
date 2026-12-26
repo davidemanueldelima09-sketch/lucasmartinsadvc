@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 26/12/2026
+- Nichos: passos e explicações que usam Pessoas (equipe) e Serviços (agenda, OS) declaram `module: "people"`/`"services"` em `src/lib/niches.ts` e somem do painel, do onboarding e de Plano e cobrança quando a empresa não tem o módulo. No passo Módulos, Pessoas já vem marcado quando o plano inclui e o nicho cita a equipe (`nicheUsesPeople`, `keysInPlan` em `moduleChoices`); fora do plano não vira aviso de upgrade. Testes: `tests/unit/niches.test.ts`, E2E "dentista" (Pro e Start).
+
 ## 25/12/2026
 - Site: o aviso de cookies (`src/components/site/cookie-notice.tsx`) deixou de flutuar sobre a página e virou uma faixa de 1 linha no fluxo, acima do cabeçalho; antes cobria "Testar grátis" e "Planos" da home na primeira visita. "Começar grátis" aparece também no cabeçalho do celular. Testes: E2E "aviso de cookies não cobre os botões da home" (4 tamanhos) e "fecha e não volta".
 

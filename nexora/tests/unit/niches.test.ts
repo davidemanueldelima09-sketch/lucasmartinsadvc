@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NICHES, NICHE_GROUPS, getNiche, nicheMatchesSegment, vocabFor, DEFAULT_VOCAB, nicheForModules, stepText } from "@/lib/niches";
+import { NICHES, NICHE_GROUPS, getNiche, nicheMatchesSegment, vocabFor, DEFAULT_VOCAB, nicheForModules, nicheUsesPeople, stepText } from "@/lib/niches";
 
 const SEGMENTS = ["retail", "services", "industry", "clinic", "salon", "restaurant", "workshop", "construction", "education", "events", "transport"];
 const ROUTES = [
@@ -103,6 +103,27 @@ describe("vocabulário do nicho nas telas", () => {
     // Distribuidora sem Compras ainda cadastra os clientes
     const dist = nicheForModules(getNiche("distribuidoras")!, (m) => m !== "purchasing").firstSteps.map(stepText);
     expect(dist).toContain("Cadastre os clientes");
+  });
+
+  it("sem Pessoas nem Serviços, nenhum nicho manda usar Pessoas, Agenda ou OS", () => {
+    for (const n of NICHES) {
+      const view = nicheForModules(n, (m) => m !== "people" && m !== "services");
+      const text = [...view.firstSteps.map(stepText), ...view.how.map((h) => `${h.title} ${h.text}`)].join(" ");
+      expect(text, n.slug).not.toMatch(/em Pessoas|agenda|ordens? de serviço|marque (as|os) (consultas|sessões|horários|atendimentos)/i);
+      expect(text, n.slug).not.toMatch(/\bOS\b/); // sigla em maiúsculas; "os" é artigo
+      expect(view.firstSteps.length, n.slug).toBeGreaterThan(1);
+      expect(view.how.length, n.slug).toBeGreaterThan(1);
+    }
+    // Só com Serviços, a agenda fica e a equipe some
+    const dentista = nicheForModules(getNiche("dentistas")!, (m) => m !== "people").firstSteps.map(stepText);
+    expect(dentista).toContain("Marque as consultas da semana na Agenda");
+    expect(dentista.join(" ")).not.toMatch(/em Pessoas/);
+  });
+
+  it("nicheUsesPeople: só os nichos que mandam cadastrar a equipe em Pessoas", () => {
+    for (const n of NICHES) expect(nicheUsesPeople(n), n.slug).toBe(/em Pessoas/.test(n.firstSteps.map(stepText).join(" ")));
+    expect(nicheUsesPeople(getNiche("dentistas")!)).toBe(true);
+    expect(nicheUsesPeople(getNiche("mercados")!)).toBe(false);
   });
 
   it("sem nenhum módulo, o painel ainda tem um destaque (caixa)", () => {

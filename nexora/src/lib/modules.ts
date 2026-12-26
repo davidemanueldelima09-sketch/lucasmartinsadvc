@@ -7,8 +7,8 @@ export type ModuleChoice = {
 };
 
 /** Catálogo de módulos com recomendação do segmento e estado atual da empresa. */
-/** `nicheModules`: módulos que os atalhos do nicho usam; viram essenciais (ex.: dentista precisa de Vendas para o orçamento de tratamento). */
-export async function moduleChoices(orgId: string, segmentId: string | null, nicheModules?: { keys: string[]; reason: string }): Promise<ModuleChoice[]> {
+/** `nicheModules.keys`: módulos que os atalhos do nicho usam; viram essenciais (ex.: dentista precisa de Vendas para o orçamento de tratamento). `keysInPlan`: idem, mas só quando o plano (`planRank`) inclui o módulo. */
+export async function moduleChoices(orgId: string, segmentId: string | null, nicheModules?: { keys: string[]; keysInPlan: string[]; planRank: number; reason: string }): Promise<ModuleChoice[]> {
   const supabase = await createClient();
   const [{ data: mods }, { data: recs }, { data: enabled }] = await Promise.all([
     supabase.from("modules").select("id, key, name, description, icon, category, min_plan_rank, is_core").order("sort_order"),
@@ -21,7 +21,8 @@ export async function moduleChoices(orgId: string, segmentId: string | null, nic
   const on = new Set((enabled ?? []).map((e) => e.module_id));
   return (mods ?? []).map((m) => {
     const rec = recMap.get(m.id);
-    const fromNiche = !m.is_core && rec?.level !== "essential" && nicheModules?.keys.includes(m.key);
+    const fromNiche = !m.is_core && rec?.level !== "essential" && !!nicheModules
+      && (nicheModules.keys.includes(m.key) || (nicheModules.keysInPlan.includes(m.key) && m.min_plan_rank <= nicheModules.planRank));
     return {
       key: m.key, name: m.name, description: m.description, icon: m.icon, category: m.category,
       min_plan_rank: m.min_plan_rank, is_core: m.is_core,
