@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useVitrine } from '../App'
 import { CardProduto, Icone } from '../componentes'
-import { precoFinal, semAcento, temPromo, type Produto } from '../api'
+import { precoFinal, semAcento, semValor, temPromo, type Produto } from '../api'
 
 const ORDENS = { destaques: 'Destaques primeiro', menor: 'Menor preço', maior: 'Maior preço', az: 'Nome, de A a Z' } as const
 type Ordem = keyof typeof ORDENS
@@ -21,7 +21,7 @@ export default function Catalogo() {
     const b = semAcento(busca.trim())
     const ord: Record<Ordem, (a: Produto, b: Produto) => number> = {
       destaques: (a, b) => Number(b.destaque) - Number(a.destaque) || a.ordem - b.ordem || a.nome.localeCompare(b.nome),
-      menor: (a, b) => precoFinal(a) - precoFinal(b),
+      menor: (a, b) => Number(semValor(a)) - Number(semValor(b)) || precoFinal(a) - precoFinal(b),
       maior: (a, b) => precoFinal(b) - precoFinal(a),
       az: (a, b) => a.nome.localeCompare(b.nome),
     }

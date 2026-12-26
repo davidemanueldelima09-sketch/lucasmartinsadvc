@@ -104,6 +104,10 @@ export const descontoPct = (p: Produto) => Math.round((1 - p.precoPromo / p.prec
 export const listaCores = (p: Produto) => p.cores.split(/[,;\n]/).map((c) => c.trim()).filter(Boolean)
 /** produtos com "personaliz..." no nome, categoria ou descrição aceitam um texto do cliente */
 export const aceitaTexto = (p: Produto) => /personaliz/i.test(`${p.nome} ${p.categoria} ${p.descricao}`)
+/** sem preço cadastrado: o cliente pergunta o valor em vez de colocar no pedido */
+export const semValor = (p: Produto) => !(precoFinal(p) > 0)
+export const linkOrcamento = (whats: string | undefined, p: Produto, extra = '') =>
+  numeroWhats(whats) ? linkWhats(whats, `Olá! Quero saber o valor de "${p.nome}"${extra}: ${location.origin}${linkProduto(p)}`) : '/pedidos-personalizados'
 export const semAcento = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase()
 export const slugify = (s: string) =>
   s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60)

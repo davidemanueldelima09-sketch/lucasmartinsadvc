@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useVitrine } from './App'
 import { useCarrinho } from './carrinho'
-import { aceitaTexto, brl, descontoPct, linkInstagram, linkProduto, linkWhats, listaCores, numeroWhats, precoFinal, temPromo, type Produto } from './api'
+import { aceitaTexto, brl, descontoPct, linkInstagram, linkProduto, linkWhats, listaCores, numeroWhats, linkOrcamento, precoFinal, semValor, temPromo, type Produto } from './api'
 import { LOGO, LOGO_MARCA } from './logos'
 
 /* ---------- ícones ---------- */
@@ -76,6 +76,7 @@ export function Foto({ src, alt, prioridade }: { src?: string; alt: string; prio
 }
 
 export function Preco({ p }: { p: Produto }) {
+  if (semValor(p)) return <div className="preco"><strong>Valor a combinar</strong></div>
   return (
     <div className="preco">
       <strong>{brl(precoFinal(p))}</strong>
@@ -86,6 +87,7 @@ export function Preco({ p }: { p: Produto }) {
 
 export function CardProduto({ p, prioridade }: { p: Produto; prioridade?: boolean }) {
   const { adicionar } = useCarrinho()
+  const { vitrine } = useVitrine()
   const [ok, setOk] = useState(false)
   const escolher = listaCores(p).length > 0 || aceitaTexto(p)
   return (
@@ -95,7 +97,9 @@ export function CardProduto({ p, prioridade }: { p: Produto; prioridade?: boolea
         <a href={linkProduto(p)} className="card-nome">{p.nome}</a>
         <Preco p={p} />
       </div>
-      {escolher ? (
+      {semValor(p) ? (
+        <a href={linkOrcamento(vitrine?.loja.site.whatsapp, p)} target="_blank" rel="noreferrer" className="btn linha pequeno" aria-label={`Pedir o valor de ${p.nome}`}>Pedir valor</a>
+      ) : escolher ? (
         <a href={linkProduto(p)} className="btn linha pequeno" aria-label={`Escolher opções de ${p.nome}`}>Escolher</a>
       ) : (
         <button className="btn linha pequeno" aria-label={`Adicionar ${p.nome} ao pedido`} onClick={() => { adicionar(p.id, 1, ''); setOk(true); setTimeout(() => setOk(false), 1400) }}>

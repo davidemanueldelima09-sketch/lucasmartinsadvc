@@ -276,7 +276,7 @@ function Catalogo({ dados, recarregar }: { dados: Dados; recarregar: () => Promi
                   <div className="adm-produto-foto">{p.site.fotos[0] ? <img src={p.site.fotos[0]} alt="" loading="lazy" /> : <span>sem foto</span>}</div>
                   <div className="adm-produto-info">
                     <strong>{p.nome}</strong>
-                    <span>{promo ? <><s>{brl(p.preco)}</s> <b className="rosa">{brl(p.site.precoPromo)}</b></> : brl(p.preco)}</span>
+                    <span>{promo ? <><s>{brl(p.preco)}</s> <b className="rosa">{brl(p.site.precoPromo)}</b></> : p.preco > 0 ? brl(p.preco) : 'Valor a combinar'}</span>
                     <div className="adm-selos">
                       <span className={'adm-selo' + (p.site.publicado ? ' verde' : '')}>{p.site.publicado ? 'No site' : 'Oculto'}</span>
                       {p.site.destaque && <span className="adm-selo rosa">Destaque</span>}
@@ -378,8 +378,8 @@ function EditorProduto({ inicial, categorias, onFechar, onSalvo }: { inicial: Pr
   }
   const salvar = async () => {
     if (!p.nome.trim()) return setErro('Dê um nome ao produto.')
-    if (!(p.preco > 0)) return setErro('Informe o preço.')
-    if (p.site.precoPromo && p.site.precoPromo >= p.preco) return setErro('O preço com desconto precisa ser menor que o preço normal.')
+    if (p.preco < 0) return setErro('Confira o preço.')
+    if (p.site.precoPromo > 0 && p.site.precoPromo >= p.preco) return setErro('O preço com desconto precisa ser menor que o preço normal.')
     setSalvando(true)
     setErro('')
     try {
@@ -423,7 +423,7 @@ function EditorProduto({ inicial, categorias, onFechar, onSalvo }: { inicial: Pr
             <datalist id="adm-cats">{categorias.map((c) => <option key={c} value={c} />)}</datalist>
           </label>
           <div className="adm-duas">
-            <label className="adm-campo"><span>Preço (R$)</span><input type="number" inputMode="decimal" min="0" step="0.01" value={p.preco || ''} onChange={(e) => set({ preco: Number(e.target.value) })} /></label>
+            <label className="adm-campo"><span>Preço (R$) <small>(vazio = valor a combinar)</small></span><input type="number" inputMode="decimal" min="0" step="0.01" value={p.preco || ''} onChange={(e) => set({ preco: Number(e.target.value) })} /></label>
             <label className="adm-campo"><span>Preço com desconto (R$)</span><input type="number" inputMode="decimal" min="0" step="0.01" value={p.site.precoPromo || ''} placeholder="sem desconto" onChange={(e) => setS({ precoPromo: Number(e.target.value) })} /></label>
           </div>
           <div className="adm-desconto">

@@ -186,7 +186,7 @@ main:focus { outline: none; }
 .produto-info { display: grid; gap: 26px; }
 .produto-info h1 { font-size: clamp(1.9rem, 3.6vw, 3rem); }
 .produto-info > .preco strong { font-size: 1.9rem; }
-.descricao { white-space: pre-line; max-width: 60ch; color: #d8d3c4; }
+.descricao { overflow-wrap: anywhere; white-space: pre-line; max-width: 60ch; color: #d8d3c4; }
 .produto-info .acoes .btn { flex: 1 1 220px; }
 .produto-info dl { border-top: 1px solid var(--linha); }
 .produto-info dl div { display: grid; grid-template-columns: 110px 1fr; gap: 14px; padding: 14px 0; border-bottom: 1px solid var(--linha); }

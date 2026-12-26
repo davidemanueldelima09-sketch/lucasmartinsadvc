@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavegar, useVitrine } from '../App'
 import { useCarrinho } from '../carrinho'
 import { CardProduto, Foto, Icone, Preco, Quantidade } from '../componentes'
-import { aceitaTexto, brl, linkWhats, listaCores, numeroWhats, precoFinal, tomDaCor } from '../api'
+import { aceitaTexto, brl, linkOrcamento, linkWhats, listaCores, numeroWhats, precoFinal, semValor, tomDaCor } from '../api'
 
 export default function PaginaProduto({ id }: { id: string }) {
   const { vitrine, carregando } = useVitrine()
@@ -84,8 +84,9 @@ export default function PaginaProduto({ id }: { id: string }) {
           <div className="campo"><span>Quantidade</span><Quantidade valor={qtd} mudar={setQtd} /></div>
 
           <div className="acoes">
+            {semValor(p) ? <a className="btn ouro" href={linkOrcamento(s.whatsapp, p, ` (${qtd}×${cor ? `, cor ${cor}` : ''}${texto.trim() ? `, texto ${texto.trim()}` : ''})`)} target="_blank" rel="noreferrer">{Icone.whats} Pedir valor no WhatsApp</a> : <>
             <button className="btn ouro" onClick={() => adicionarPeca(true)}>Pedir agora, {brl(precoFinal(p) * qtd)}</button>
-            <button className="btn linha" onClick={() => adicionarPeca(false)}>Adicionar ao pedido</button>
+            <button className="btn linha" onClick={() => adicionarPeca(false)}>Adicionar ao pedido</button></>}
           </div>
 
           {detalhes.length > 0 && <dl>{detalhes.map(([t, v]) => <div key={t}><dt>{t}</dt><dd>{v}</dd></div>)}</dl>}

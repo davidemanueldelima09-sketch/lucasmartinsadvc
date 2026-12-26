@@ -54,7 +54,7 @@ export function CarrinhoProvider({ children }: { children: ReactNode }) {
     (produtos: Produto[]) =>
       itens.flatMap((item, idx) => {
         const produto = produtos.find((p) => p.id === item.produtoId)
-        return produto ? [{ idx, item, produto, total: precoFinal(produto) * item.qtd }] : []
+        return produto && precoFinal(produto) > 0 ? [{ idx, item, produto, total: precoFinal(produto) * item.qtd }] : []
       }),
     [itens],
   )
