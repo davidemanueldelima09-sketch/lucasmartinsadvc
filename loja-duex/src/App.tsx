@@ -43,7 +43,9 @@ export default function App() {
   }, [recarregar])
 
   const navegar = useCallback((to: string) => {
-    const [caminho, ancora] = to.split('#')
+    const [destino, ancora] = to.split('#')
+    // o endereço pode levar dados (?texto=...&cor=...): a rota é só a parte antes do "?"
+    const caminho = destino.split('?')[0]
     if (caminho && caminho !== location.pathname) {
       history.pushState(null, '', to)
       setRota(caminho)
