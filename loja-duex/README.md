@@ -22,7 +22,9 @@ npm run build   # gera dist/
 Catálogo, pedidos e admin usam as funções `g3d_vitrine`, `g3d-pedido-site` e `g3d-admin-site` no Supabase
 (`src/api.ts` e `src/admin/api.ts`). O preço é recalculado no servidor.
 A integração com o sistema da loja ainda não existe: o ponto de ligação é `enviarPedido`, em `src/api.ts`.
-Os pedidos de `/personalizar` vão só para o WhatsApp.
+Os pedidos de `/personalizar` vão só para o WhatsApp. As fotos do cliente ficam no bucket privado
+`duex-pedidos-fotos` (função `duex-foto`, em `supabase/functions/`) e abrem pelo link `/foto/:id` da mensagem.
+Cada foto é apagada depois de 45 dias.
 
 Variáveis opcionais: `VITE_LOJA_SLUG`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_KEY`.
 

@@ -81,7 +81,7 @@ export default function Inicio() {
             ['Posso escolher a cor?', 'Pode. Quando a peça tem opções, você escolhe na página dela. Se quiser outra cor, escreva nas observações e confirmamos o que temos.'],
             ['Quanto tempo demora?', s.prazoPadrao ? `Em geral, ${s.prazoPadrao}. Peças grandes ou com muitos detalhes podem levar mais, e avisamos antes de começar.` : 'Depende do tamanho da peça e da fila. O prazo é confirmado no WhatsApp antes de começar.'],
             ['Como eu pago?', s.pagamento ? `${s.pagamento}. Combinamos tudo pelo WhatsApp depois do pedido.` : 'Você não paga nada no site. Combinamos a forma de pagamento pelo WhatsApp depois do pedido.'],
-            ['Vocês fazem a partir de uma foto?', 'Mande a foto ou o desenho pelo WhatsApp. Olhamos se dá para virar peça e respondemos com o valor.'],
+            ['Vocês fazem a partir de uma foto?', 'Fazemos. Na página Personalizar você envia a foto junto com o pedido, e respondemos com o valor.'],
           ].map(([p, r]) => <details key={p}><summary>{p}{Icone.mais}</summary><p>{r}</p></details>)}
         </div>
       </section>

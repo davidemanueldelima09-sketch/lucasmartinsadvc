@@ -135,3 +135,33 @@ const TONS: [RegExp, string][] = [
   [/azul/, '#2257c4'], [/verde/, '#2f9250'], [/amarel/, '#f3d02f'], [/laranj/, '#ee7420'], [/marrom|madeira/, '#7b4c2b'], [/bege|nude|pele/, '#dcbd97'],
 ]
 export const tomDaCor = (nome: string) => TONS.find(([r]) => r.test(semAcento(nome)))?.[1] ?? ''
+
+/* ---------- fotos que o cliente manda para a peça personalizada (bucket privado) ---------- */
+const FUNCAO_FOTO = `${URL_BASE}/functions/v1/duex-foto`
+
+export async function enviarFotoCliente(arq: File): Promise<string> {
+  const bmp = await createImageBitmap(arq).catch(() => { throw new Error('Não deu para abrir essa imagem. Tente outra foto.') })
+  const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height))
+  const c = document.createElement('canvas')
+  c.width = Math.round(bmp.width * k)
+  c.height = Math.round(bmp.height * k)
+  // desenhar de novo também tira os dados escondidos da foto, como a localização
+  c.getContext('2d')!.drawImage(bmp, 0, 0, c.width, c.height)
+  bmp.close()
+  const blob = await new Promise<Blob | null>((ok) => c.toBlob(ok, 'image/jpeg', 0.86))
+  if (!blob) throw new Error('Não deu para abrir essa imagem. Tente outra foto.')
+  try {
+    const r = await fetch(FUNCAO_FOTO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{"acao":"enviar"}' })
+    const j = await r.json()
+    if (!r.ok) throw new Error(j.erro)
+    const fd = new FormData()
+    fd.append('', blob)
+    const up = await fetch(j.url, { method: 'PUT', body: fd })
+    if (!up.ok) throw new Error()
+    return j.id as string
+  } catch (e) {
+    throw new Error((e instanceof Error && !(e instanceof TypeError) && e.message) || 'A foto não foi enviada. Confira a internet e tente de novo.')
+  }
+}
+export const apagarFotoCliente = (id: string) => fetch(FUNCAO_FOTO, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ acao: 'apagar', id }) }).catch(() => {})
+export const linkFotoCliente = (id: string) => `${location.origin}/foto/${id}`
