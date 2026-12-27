@@ -3,6 +3,7 @@ import { Ban, Check, PackageCheck, ShoppingCart } from "lucide-react";
 import { requireModule } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { loadCatalog } from "@/lib/catalog";
+import { canQuickCreateProduct } from "@/lib/products/quick-create";
 import { purchaseAction } from "@/lib/actions/business";
 import { STATUS } from "@/lib/resources/registry";
 import { DocumentView, ActionButton } from "@/components/business/document-view";
@@ -46,6 +47,7 @@ export default async function PurchasePage({ params }: { params: Promise<{ id: s
       totals={[{ label: "Total", value: Number(po.total), strong: true }]}
       editable={editable}
       catalog={catalog}
+      canCreateProduct={canQuickCreateProduct(ctx.permissions)}
       meta={[
         { label: "Fornecedor", value: <span className="font-medium">{po.suppliers?.name}</span> },
         { label: "Condição", value: po.suppliers?.payment_terms ?? "—" },

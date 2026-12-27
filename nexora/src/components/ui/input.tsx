@@ -12,7 +12,7 @@ export function Textarea({ className, ...props }: React.TextareaHTMLAttributes<H
   return <textarea className={cn(base, "min-h-24 py-2 leading-relaxed", className)} {...props} />;
 }
 
-export function Select({ className, children, ...props }: React.SelectHTMLAttributes<HTMLSelectElement>) {
+export function Select({ className, children, ...props }: React.ComponentProps<"select">) {
   return (
     <div className="relative">
       <select className={cn(base, "h-9 appearance-none pr-8", className)} {...props}>

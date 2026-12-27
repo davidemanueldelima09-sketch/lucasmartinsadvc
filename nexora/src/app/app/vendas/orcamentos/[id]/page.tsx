@@ -4,6 +4,7 @@ import { ArrowRightLeft, Check, Send, X } from "lucide-react";
 import { requireModule } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { loadCatalog } from "@/lib/catalog";
+import { canQuickCreateProduct } from "@/lib/products/quick-create";
 import { quoteAction } from "@/lib/actions/business";
 import { STATUS } from "@/lib/resources/registry";
 import { DocumentView, ActionButton } from "@/components/business/document-view";
@@ -44,6 +45,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
       totals={[{ label: "Subtotal", value: Number(q.subtotal) }, { label: "Desconto", value: -Number(q.discount) }, { label: "Total", value: Number(q.total), strong: true }]}
       editable={editable}
       catalog={catalog}
+      canCreateProduct={canQuickCreateProduct(ctx.permissions)}
       meta={[
         { label: "Cliente", value: <Link href={`/app/crm/clientes/${q.customers?.id}`} className="font-medium hover:underline">{q.customers?.name}</Link> },
         { label: "E-mail do cliente", value: q.customers?.email ?? "—" },

@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 27/12/2026
+- Pedido, orçamento e compra: "Novo produto" ao lado do seletor de itens (`QuickProductDialog`, action `quickCreateProduct`, exige `catalog.write`; preço de venda em vendas, custo em compras) e o item já vem selecionado. "Confirmar pedido" fica desativado sem itens; rótulos visíveis no formulário de item (`src/components/business/add-item-form.tsx`). Testes: `tests/unit/quick-product.test.ts`, E2E "pedido sem produto cadastrado".
+
 ## 26/12/2026
 - Nichos: passos e explicações que usam Pessoas (equipe) e Serviços (agenda, OS) declaram `module: "people"`/`"services"` em `src/lib/niches.ts` e somem do painel, do onboarding e de Plano e cobrança quando a empresa não tem o módulo. No passo Módulos, Pessoas já vem marcado quando o plano inclui e o nicho cita a equipe (`nicheUsesPeople`, `keysInPlan` em `moduleChoices`); fora do plano não vira aviso de upgrade. Testes: `tests/unit/niches.test.ts`, E2E "dentista" (Pro e Start).
 

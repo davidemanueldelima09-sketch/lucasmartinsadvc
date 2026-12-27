@@ -86,3 +86,38 @@ test("sem CRM: cadastro rápido de cliente dentro do pedido (padarias e outros n
   await page.waitForURL(/pedidos\/[0-9a-f-]{36}/);
   await expect(page.getByText("Consumidor final").first()).toBeVisible();
 });
+
+test("pedido sem produto cadastrado: cria o produto ali mesmo, adiciona e confirma (celular)", async ({ page }) => {
+  await newCompany(page);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/app/vendas/pedidos/novo");
+  await page.getByRole("button", { name: "Novo cliente" }).click();
+  await page.getByRole("button", { name: "Usar “Consumidor final”" }).click();
+  await page.getByRole("button", { name: "Cadastrar e selecionar" }).click();
+  await expect(page.locator("#f-customer_id option:checked")).toHaveText("Consumidor final");
+  await page.getByRole("button", { name: "Cadastrar", exact: true }).click();
+  await page.waitForURL(/pedidos\/[0-9a-f-]{36}/);
+
+  // Sem itens não dá para confirmar; o caminho é cadastrar o produto
+  await expect(page.getByRole("button", { name: "Confirmar pedido" })).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Adicionar" })).toBeDisabled();
+  await expect(page.getByText("Quantidade", { exact: true })).toBeVisible();
+  await expect(page.getByText("Preço unitário", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Novo produto" }).click();
+  await page.getByLabel("Nome").fill("Bolo de cenoura");
+  await page.getByRole("button", { name: "Cadastrar e selecionar" }).click();
+  await expect(page.getByText("Informe um valor, ex.: 12,50.")).toBeVisible();
+  await page.getByLabel("Preço de venda (R$)").fill("45,90");
+  await page.getByRole("button", { name: "Cadastrar e selecionar" }).click();
+  await expect(page.getByRole("dialog")).toBeHidden();
+  await expect(page.locator("#item-ref option:checked")).toHaveText("Bolo de cenoura");
+  await expect(page.locator("#item-price")).toHaveValue("45.90");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+
+  await page.fill("#item-quantity", "2");
+  await page.getByRole("button", { name: "Adicionar" }).click();
+  await expect(page.getByText("R$ 91,80").first()).toBeVisible();
+  await page.getByRole("button", { name: "Confirmar pedido" }).click();
+  await expect(page.getByText("Confirmado").first()).toBeVisible();
+});
