@@ -26,6 +26,60 @@ export type Dica = {
 
 export const DICAS: Dica[] = [
   {
+    slug: "controle-de-estoque-pequena-empresa",
+    title: "Controle de estoque na pequena empresa: estoque mínimo, contagem e compras na hora certa",
+    description:
+      "Como organizar o controle de estoque da sua empresa: primeira contagem, registro de entradas e saídas, cálculo do estoque mínimo com exemplo e rotina de inventário.",
+    date: "2026-12-30",
+    topic: "Estoque",
+    readMinutes: 5,
+    body: [
+      { type: "p", text: "Dois problemas costumam morar na mesma prateleira: falta o produto que o cliente veio buscar e sobra aquele que ninguém pede há meses. No primeiro caso, você perde a venda. No segundo, o dinheiro que pagaria o fornecedor está parado, juntando poeira. Controlar o estoque é saber o que você tem, quanto vale e quando comprar de novo, sem depender da memória de ninguém." },
+      { type: "h2", text: "Comece por uma contagem bem feita" },
+      { type: "p", text: "Todo controle parte de um número confiável. Escolha um horário sem movimento, separe a equipe em duplas (uma pessoa conta, a outra anota) e conte tudo de uma vez. Antes, resolva três pontos:" },
+      { type: "ul", items: [
+        "Um nome para cada item. “Camiseta preta M” e “Camisa pta M” viram dois produtos e nenhum dos dois saldos fica certo. Um código curto ajuda.",
+        "Uma unidade de medida. Se compra em caixa e vende por unidade, controle por unidade e converta na entrada.",
+        "Um lugar definido. Produto espalhado entre a loja, o depósito e o carro é produto contado errado.",
+      ] },
+      { type: "h2", text: "Registre tudo que entra e tudo que sai" },
+      { type: "p", text: "Depois da contagem, o saldo só continua certo se cada movimento for anotado no momento em que acontece. Compra e venda quase todo mundo lembra. O que fura o controle são as outras saídas: produto quebrado, vencido, usado na própria loja, dado de brinde, levado para mostruário, além das trocas e devoluções. Anote sempre a quantidade, a data e o motivo. É o motivo que mostra, no fim do mês, se o problema é validade, manuseio ou falta de registro." },
+      { type: "h2", text: "Como calcular o estoque mínimo" },
+      { type: "p", text: "Estoque mínimo é a quantidade que avisa: está na hora de comprar. Ele precisa cobrir as vendas até a mercadoria nova chegar, com uma folga para imprevistos. Para cada produto importante:" },
+      { type: "ol", items: [
+        "Calcule a venda média por dia: total vendido no período dividido pelos dias em que a loja abriu.",
+        "Veja o prazo de reposição: quantos dias de funcionamento passam entre fazer o pedido e ter o produto na prateleira.",
+        "Defina a folga de segurança, em dias. Fornecedor que atrasa ou venda que oscila muito pedem folga maior.",
+        "Aplique a conta: estoque mínimo = venda média por dia × (prazo de reposição + folga).",
+      ] },
+      { type: "p", text: "Exemplo: uma loja vendeu 104 unidades de um produto em 26 dias abertos, ou seja, 4 por dia. O fornecedor entrega em 7 dias e a loja quer 3 dias de folga. O estoque mínimo é 4 × (7 + 3) = 40 unidades. Quando o saldo chega a 40, é hora de fazer o pedido. Se tudo correr bem, a mercadoria chega quando ainda restam cerca de 12 unidades." },
+      { type: "note", text: "As quantidades e os valores deste artigo são apenas exemplos para ilustrar as contas. Use os números reais da sua empresa." },
+      { type: "p", text: "Refaça a conta quando a estação mudar, antes de datas fortes e sempre que trocar de fornecedor. Um mínimo calculado em março pode ser pouco para dezembro." },
+      { type: "h2", text: "Nem todo produto merece a mesma atenção" },
+      { type: "p", text: "Controlar centenas de itens com o mesmo rigor cansa e não dura. Uma saída conhecida é a curva ABC: liste os produtos pelo valor vendido, do maior para o menor, e divida em três grupos." },
+      { type: "ul", items: [
+        "A: os poucos itens que trazem a maior parte do faturamento. Mínimo calculado, contagem frequente, falta zero.",
+        "B: os intermediários. Revisão mensal costuma bastar.",
+        "C: muitos itens que vendem pouco. Compre em quantidade pequena e pergunte se todos precisam continuar à venda.",
+      ] },
+      { type: "h2", text: "Conte um pouco toda semana" },
+      { type: "p", text: "Esperar o balanço de fim de ano é descobrir em dezembro um erro de fevereiro. Prefira contagens curtas: toda semana, conte de 10 a 20 itens, começando pelo grupo A, e compare com o saldo registrado." },
+      { type: "p", text: "Achou diferença? Corrija o saldo e procure a causa. Se o controle diz 120 unidades e a prateleira tem 112, faltam 8. A um custo de R$ 15 cada, são R$ 120 perdidos. Se cada venda desse produto deixa R$ 10 depois de pagar o custo, é preciso vender 12 unidades só para repor o prejuízo." },
+      { type: "h2", text: "O que fazer com o estoque parado" },
+      { type: "p", text: "Uma vez por mês, liste o que não vendeu nada nos últimos 90 dias. Para cada item, escolha um caminho: mudar de lugar na loja, montar um kit com um produto que gira, negociar troca com o fornecedor ou fazer uma promoção com prazo para acabar. Vender com margem menor pode compensar quando o dinheiro volta para comprar o que o cliente procura. Só faça a conta antes, para saber até onde o desconto pode ir." },
+      { type: "h2", text: "Erros que bagunçam o controle" },
+      { type: "ul", items: [
+        "Comprar só porque o fornecedor deu desconto, sem olhar o saldo e o ritmo de venda.",
+        "Deixar para lançar as saídas “no fim do dia”. No fim do dia, metade foi esquecida.",
+        "Acertar o saldo sem anotar o motivo. O número fica certo e a causa continua lá.",
+        "Guardar o produto novo na frente do antigo. O que vence primeiro precisa sair primeiro.",
+      ] },
+      { type: "p", text: "Não precisa arrumar tudo de uma vez. Nesta semana, conte os 20 produtos que mais vendem, calcule o mínimo de cada um e passe a registrar as perdas. Quando isso virar hábito, inclua os demais." },
+    ],
+    nexora:
+      "No NEXORA, você cadastra cada produto com custo, preço e estoque mínimo, e recebe um alerta no painel quando o saldo chega ao limite. O pedido de venda confirmado baixa o estoque sozinho, e perdas e devoluções são lançadas com o motivo. No inventário, você informa o que contou e o sistema ajusta as diferenças. O relatório de estoque mostra o saldo, o valor em estoque e os itens abaixo do mínimo. O cálculo do mínimo continua sendo seu; o acompanhamento fica com o sistema. Para ver com os seus produtos, faça o teste grátis.",
+  },
+  {
     slug: "como-calcular-preco-de-venda",
     title: "Como calcular o preço de venda: markup, margem e o erro que dá prejuízo",
     description:

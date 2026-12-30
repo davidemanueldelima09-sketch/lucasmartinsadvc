@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-for (const path of ["/", "/funcionalidades", "/segmentos", "/planos", "/sobre", "/contato", "/termos", "/privacidade", "/parceiros", "/dicas", "/dicas/fluxo-de-caixa-pequena-empresa", "/dicas/como-calcular-preco-de-venda"]) {
+for (const path of ["/", "/funcionalidades", "/segmentos", "/planos", "/sobre", "/contato", "/termos", "/privacidade", "/parceiros", "/dicas", "/dicas/fluxo-de-caixa-pequena-empresa", "/dicas/como-calcular-preco-de-venda", "/dicas/controle-de-estoque-pequena-empresa"]) {
   test(`página pública ${path} carrega sem erros`, async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(e.message));
@@ -35,6 +35,7 @@ test("Google: robots.txt libera o site e aponta o mapa; sitemap lista os nichos"
   expect(xml).toContain("/planos");
   expect(xml).toContain("/dicas/fluxo-de-caixa-pequena-empresa");
   expect(xml).toContain("/dicas/como-calcular-preco-de-venda");
+  expect(xml).toContain("/dicas/controle-de-estoque-pequena-empresa");
 });
 
 test("dicas de gestão: lista leva ao artigo, com chamada para o teste grátis", async ({ page }) => {
