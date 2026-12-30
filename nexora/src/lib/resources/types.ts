@@ -29,6 +29,12 @@ export type FieldDef = {
   span?: 2 | 3 | 4 | 6;
   /** somente na criação */
   createOnly?: boolean;
+  /** só existe para empresas com este módulo ativo (ex.: Campanha → marketing) */
+  module?: string;
+  /** só aparece quando outro campo tem este valor (ou quando já há valor salvo, para não esconder dado) */
+  showWhen?: { field: string; equals: string };
+  /** secundário: fica recolhido em "Mais dados" */
+  more?: boolean;
 };
 
 export type ColumnFormat = "text" | "money" | "number" | "date" | "datetime" | "badge" | "document" | "doc-number" | "boolean";

@@ -13,8 +13,8 @@ import type { Option } from "@/lib/resources/types";
  * cadastra ali mesmo, sem sair do pedido, e o novo cliente já vem selecionado.
  */
 export function CustomerSelect({
-  id, name, defaultValue, options, required, invalid,
-}: { id: string; name: string; defaultValue: string; options: Option[]; required?: boolean; invalid?: boolean }) {
+  id, name, defaultValue, options, required, invalid, term = "cliente",
+}: { id: string; name: string; defaultValue: string; options: Option[]; required?: boolean; invalid?: boolean; /** termo do nicho em minúsculas ("paciente") */ term?: string }) {
   const [opts, setOpts] = useState(options);
   const [value, setValue] = useState(defaultValue);
   const [open, setOpen] = useState(false);
@@ -42,14 +42,14 @@ export function CustomerSelect({
   return (
     <div className="flex flex-col gap-2 sm:flex-row">
       <Select id={id} name={name} value={value} onChange={(e) => setValue(e.target.value)} required={required} aria-invalid={invalid || undefined} className="sm:flex-1">
-        <option value="">{opts.length ? "Selecione…" : "Nenhum cliente ainda — use “Novo cliente”"}</option>
+        <option value="">{opts.length ? "Selecione…" : `Nenhum ${term} ainda — use “Novo ${term}”`}</option>
         {opts.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </Select>
       <Button type="button" variant="outline" onClick={() => setOpen(true)} className="shrink-0">
-        <UserPlus className="size-4" /> Novo cliente
+        <UserPlus className="size-4" /> Novo {term}
       </Button>
       <Dialog open={open} onOpenChange={(v) => { setOpen(v); if (!v) setError(null); }}>
-        <DialogContent title="Novo cliente" description="Só o nome já basta. Use “Consumidor final” para vendas no balcão." size="sm">
+        <DialogContent title={`Novo ${term}`} description="Só o nome já basta. Use “Consumidor final” para vendas no balcão." size="sm">
           {/* div em vez de form: este diálogo fica dentro do formulário do pedido */}
           <div
             className="space-y-4"

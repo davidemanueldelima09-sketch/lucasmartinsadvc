@@ -1,8 +1,9 @@
 import { notFound, redirect } from "next/navigation";
 import { requireOrg } from "@/lib/auth/context";
 import { getResource } from "@/lib/resources/registry";
-import { localizeCustomer } from "@/lib/niches";
+import { localizeCustomer, personalizeCustomerForm, vocabFor } from "@/lib/niches";
 import { newRecordDefaults } from "@/lib/resources/defaults";
+import { fieldsForModules } from "@/lib/resources/schema";
 import { getRecord, relationOptions, type ListParams } from "@/lib/resources/data";
 import { canQuickCreateCustomer } from "@/lib/customers/quick-create";
 import { deleteResource } from "@/lib/resources/actions";
@@ -23,7 +24,8 @@ async function load(key: string) {
   const raw = getResource(key);
   if (!raw) notFound();
   const ctx = await requireOrg();
-  const def = localizeCustomer(raw, ctx.org.niche);
+  const localized = personalizeCustomerForm(localizeCustomer(raw, ctx.org.niche), ctx.org.niche);
+  const def = { ...localized, fields: fieldsForModules(localized.fields, ctx.modules) };
   if (!ctx.modules.has(def.module)) redirect(`/app/configuracoes/modulos?ativar=${def.module}`);
   if (!ctx.permissions.has(`${def.area}.read`)) redirect("/app?erro=permissao");
   return { def, ctx };
@@ -45,7 +47,7 @@ export async function ResourceNewPage({ resourceKey }: { resourceKey: string }) 
         breadcrumbs={[{ label: def.title, href: def.basePath }, { label: def.feminine ? "Nova" : "Novo" }]}
       />
       <Card><CardBody className="pt-5">
-        <ResourceForm resourceKey={def.key} fields={def.fields} record={newRecordDefaults(def.fields, options)} relationOptions={options} cancelHref={def.basePath} quickCustomer={canQuickCreateCustomer(ctx.permissions, ctx.modules)} />
+        <ResourceForm resourceKey={def.key} fields={def.fields} record={newRecordDefaults(def.fields, options)} relationOptions={options} cancelHref={def.basePath} quickCustomer={canQuickCreateCustomer(ctx.permissions, ctx.modules)} customerTerm={vocabFor(ctx.org.niche).customer.toLowerCase()} />
       </CardBody></Card>
     </div>
   );
@@ -68,7 +70,7 @@ export async function ResourceEditPage({ resourceKey, id, children }: { resource
       />
       <Card><CardBody className="pt-5">
         {canWrite ? (
-          <ResourceForm resourceKey={def.key} fields={def.fields} record={record} relationOptions={options} cancelHref={def.basePath} quickCustomer={canQuickCreateCustomer(ctx.permissions, ctx.modules)} />
+          <ResourceForm resourceKey={def.key} fields={def.fields} record={record} relationOptions={options} cancelHref={def.basePath} quickCustomer={canQuickCreateCustomer(ctx.permissions, ctx.modules)} customerTerm={vocabFor(ctx.org.niche).customer.toLowerCase()} />
         ) : (
           <p className="text-sm text-muted">Você tem acesso somente de leitura a este cadastro.</p>
         )}

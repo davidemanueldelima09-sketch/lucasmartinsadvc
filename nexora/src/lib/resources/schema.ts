@@ -83,6 +83,11 @@ function wrap(s: z.ZodTypeAny, f: FieldDef, preprocessed: boolean): z.ZodTypeAny
     : z.preprocess(emptyToNull, s.nullable());
 }
 
+/** Campos que a empresa pode usar: tira os que dependem de módulo inativo (na edição, o valor salvo não é tocado). */
+export function fieldsForModules(fields: FieldDef[], modules: Set<string>): FieldDef[] {
+  return fields.filter((f) => !f.module || modules.has(f.module));
+}
+
 /** Gera o schema Zod de um formulário a partir das definições de campo. */
 export function buildSchema(fields: FieldDef[], mode: "create" | "update" = "create") {
   const shape: Record<string, z.ZodTypeAny> = {};

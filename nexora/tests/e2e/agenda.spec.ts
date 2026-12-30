@@ -28,7 +28,22 @@ test("agenda: formulário vazio valida sem quebrar e o horário salvo é o mesmo
   // Paciente
   await page.goto("/app/crm/clientes/novo");
   await expect(page.getByRole("heading", { name: "Novo paciente" })).toBeVisible();
+  // À vista só o essencial; o resto fica em "Mais dados", já como pessoa física e sem campos de empresa
+  await expect(page.getByLabel("Nome", { exact: false }).first()).toBeVisible();
+  await expect(page.getByText("Nome / Razão social")).toHaveCount(0);
+  for (const id of ["#f-phone", "#f-email", "#f-document"]) await expect(page.locator(id)).toBeVisible();
+  await expect(page.locator("#f-kind")).toBeHidden();
+  await page.getByText("Mais dados").click();
+  await expect(page.locator("#f-kind")).toHaveValue("person");
+  await expect(page.locator("#f-trade_name")).toHaveCount(0);
+  await expect(page.locator("#f-campaign_id")).toHaveCount(0); // sem o módulo Marketing
+  await page.selectOption("#f-kind", "company");
+  await expect(page.locator("#f-trade_name")).toBeVisible();
+  await page.selectOption("#f-kind", "person");
+  await expect(page.locator("#f-trade_name")).toHaveCount(0);
+  await page.fill("#f-city", "Fortaleza");
   await page.fill("#f-name", "Paciente Teste");
+  await page.screenshot({ path: "test-results/dentista-novo-paciente.png", fullPage: true });
   await page.getByRole("button", { name: /Salvar|Criar|Cadastrar/ }).first().click();
   await page.waitForURL((u) => !u.pathname.endsWith("/novo"));
 
@@ -48,5 +63,11 @@ test("agenda: formulário vazio valida sem quebrar e o horário salvo é o mesmo
   await expect(page.getByText(/10\/12\/2026.{0,6}10:00/).first()).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "Paciente" })).toBeVisible();
   await page.goto("/app/crm/clientes");
+  await expect(page.getByRole("cell", { name: "Fortaleza" })).toBeVisible();
   await page.screenshot({ path: "test-results/dentista-pacientes.png" });
+
+  // No agendamento/pedido, o cadastro rápido também fala "paciente"
+  await page.goto("/app/servicos/agenda/novo");
+  await page.getByRole("button", { name: "Novo paciente" }).click();
+  await expect(page.getByRole("dialog", { name: "Novo paciente" })).toBeVisible();
 });

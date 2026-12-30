@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { requireOrg } from "@/lib/auth/context";
 import { friendlyDbError } from "@/lib/errors";
 import { getResource } from "./registry";
-import { buildSchema, flattenErrors, formDataToObject } from "./schema";
+import { buildSchema, fieldsForModules, flattenErrors, formDataToObject } from "./schema";
 
 export type FormState = { ok: boolean; message?: string; errors?: Record<string, string>; values?: Record<string, unknown> };
 
@@ -22,8 +22,9 @@ export async function saveResource(_prev: FormState, fd: FormData): Promise<Form
   if (!ctx.permissions.has(`${def.area}.write`)) return { ok: false, message: "Você não tem permissão para editar este cadastro." };
   if (!ctx.modules.has(def.module)) return { ok: false, message: "Módulo não está ativo para sua empresa." };
 
-  const schema = buildSchema(def.fields, id ? "update" : "create");
-  const raw = formDataToObject(fd, def.fields.filter((f) => !(id && f.createOnly)));
+  const fields = fieldsForModules(def.fields, ctx.modules);
+  const schema = buildSchema(fields, id ? "update" : "create");
+  const raw = formDataToObject(fd, fields.filter((f) => !(id && f.createOnly)));
   const parsed = schema.safeParse(raw);
   if (!parsed.success) return { ok: false, message: "Revise os campos destacados.", errors: flattenErrors(parsed.error), values: raw };
 

@@ -533,6 +533,24 @@ export function vocabFor(slug: string | null | undefined): Vocab {
   return getNiche(slug)?.vocab ?? DEFAULT_VOCAB;
 }
 
+/** Nichos cujo cliente é uma pessoa (paciente, aluno…), e não uma empresa. */
+export function nicheServesPeople(slug: string | null | undefined): boolean {
+  const n = getNiche(slug);
+  return Boolean(n && (n.group === "saude" || n.group === "beleza" || n.slug === "academias" || n.slug === "escolas-e-cursos"));
+}
+
+/** Cadastro de cliente em nicho que atende pessoas: "Nome" e já como pessoa física. Nos demais, devolve o mesmo objeto. */
+export function personalizeCustomerForm<T extends { key: string; fields: { name: string; label: string; defaultValue?: string | number | boolean }[] }>(
+  def: T,
+  slug: string | null | undefined,
+): T {
+  if (def.key !== "crm/clientes" || !nicheServesPeople(slug)) return def;
+  return {
+    ...def,
+    fields: def.fields.map((f) => (f.name === "name" ? { ...f, label: "Nome" } : f.name === "kind" ? { ...f, defaultValue: "person" } : f)),
+  };
+}
+
 /**
  * Troca "Cliente(s)" pelo termo do nicho (Paciente, Aluno, Tutor…) em títulos, colunas e campos.
  * Sem nicho, ou com nicho que usa "Cliente", devolve o mesmo objeto.

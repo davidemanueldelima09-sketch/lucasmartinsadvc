@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 30/12/2026
+- Cadastro de cliente/paciente curto: campos com `more` ficam em "Mais dados" (`ResourceForm`; aberto na edição ou se houver erro), `showWhen` mostra "Nome fantasia" só para pessoa jurídica (ou se já houver valor salvo) e `module` tira "Campanha" do formulário e da gravação sem o módulo Marketing (`fieldsForModules`). Em nichos que atendem pessoas (`nicheServesPeople`), rótulo "Nome" e Tipo "Pessoa física". "Novo cliente" do pedido usa o termo do nicho. Testes: `tests/unit/customer-form.test.ts`, E2E "agenda".
+
 ## 27/12/2026
 - Pedido, orçamento e compra: "Novo produto" ao lado do seletor de itens (`QuickProductDialog`, action `quickCreateProduct`, exige `catalog.write`; preço de venda em vendas, custo em compras) e o item já vem selecionado. "Confirmar pedido" fica desativado sem itens; rótulos visíveis no formulário de item (`src/components/business/add-item-form.tsx`). Testes: `tests/unit/quick-product.test.ts`, E2E "pedido sem produto cadastrado".
 
