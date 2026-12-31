@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 31/12/2026
+- Contraste: `--subtle` escurecido no tema claro (#5c6f81) e clareado no escuro (#8098ad), ≥ 4,5:1 sobre background, surface, surface-2/3 e sidebar. Barra lateral, preço por ano, regras do teste e aviso de bloqueio usam `text-muted`. Testes: `tests/unit/contrast.test.ts`, E2E "preço por ano em /planos".
+
 ## 30/12/2026
 - Cadastro de cliente/paciente curto: campos com `more` ficam em "Mais dados" (`ResourceForm`; aberto na edição ou se houver erro), `showWhen` mostra "Nome fantasia" só para pessoa jurídica (ou se já houver valor salvo) e `module` tira "Campanha" do formulário e da gravação sem o módulo Marketing (`fieldsForModules`). Em nichos que atendem pessoas (`nicheServesPeople`), rótulo "Nome" e Tipo "Pessoa física". "Novo cliente" do pedido usa o termo do nicho. Testes: `tests/unit/customer-form.test.ts`, E2E "agenda".
 

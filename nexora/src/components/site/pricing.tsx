@@ -65,7 +65,7 @@ export function Pricing({ plans }: { plans: PricingPlan[] }) {
                 <span className="font-display text-[46px] font-semibold leading-none tracking-[-0.05em] tabular">{money(perMonth).replace(/,00$/, "")}</span>
                 <span className={cn("text-[13px]", p.highlight ? "text-navy/70" : "text-muted")}>/mês</span>
               </div>
-              <p className={cn("mt-2 h-5 text-[12.5px]", p.highlight ? "text-navy/60" : "text-subtle")}>
+              <p className={cn("mt-2 h-5 text-[12.5px]", p.highlight ? "text-navy/78" : "text-muted")}>
                 {yearly ? `${money(p.price_yearly)} cobrados por ano` : "cobrado mensalmente"}
               </p>
               <Button asChild size="lg" variant={p.highlight ? "primary" : "outline"} className={cn("mt-6 w-full", p.highlight && "btn-shine")}>

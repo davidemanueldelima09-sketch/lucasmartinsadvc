@@ -69,7 +69,7 @@ export function PlanPicker({ plans, currentCode, currentCycle, mode, configured,
                     <span className="text-[26px] font-semibold tracking-[-0.03em] tabular">{money(price)}</span>
                     <span className="text-[12.5px] text-muted">/mês</span>
                   </p>
-                  <p className="text-[12px] text-subtle">{cycle === "yearly" ? `${money(p.price_yearly)} cobrados por ano` : "cobrança mensal"}</p>
+                  <p className="text-[12px] text-muted">{cycle === "yearly" ? `${money(p.price_yearly)} cobrados por ano` : "cobrança mensal"}</p>
                   <ul className="mt-4 space-y-1.5 border-t border-border pt-4">
                     {p.features.map((f) => (
                       <li key={f} className="flex gap-2 text-[12.5px]"><Check className="mt-0.5 size-3.5 shrink-0 text-primary" />{f}</li>

@@ -41,7 +41,7 @@ export default async function Blocked() {
             ) : <p className="text-[13px] text-muted">Peça ao responsável pela empresa para assinar um plano.</p>}
             <Button asChild size="lg" variant="outline"><Link href="/app/configuracoes/privacidade"><Download /> Cancelar e baixar meus dados</Link></Button>
           </div>
-          <p className="mt-5 text-[12px] text-subtle">Em “Cancelar e baixar meus dados” você exporta tudo e pode excluir a empresa definitivamente.</p>
+          <p className="mt-5 text-[12px] text-muted">Em “Cancelar e baixar meus dados” você exporta tudo e pode excluir a empresa definitivamente.</p>
         </CardBody>
       </Card>
     </div>

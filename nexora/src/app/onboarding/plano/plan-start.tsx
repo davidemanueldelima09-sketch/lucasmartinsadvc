@@ -61,7 +61,7 @@ export function PlanStart({ plans, trialAvailable, preferred, defaultCycle, buyN
           );
         })}
       </div>
-      <p className="mt-5 text-[12.5px] text-subtle">
+      <p className="mt-5 text-[12.5px] text-muted">
         {trialAvailable
           ? "Teste grátis: sem cartão. Ao fim do período, o painel fica bloqueado até você assinar — nada é cobrado automaticamente."
           : "Você já usou o teste grátis nesta conta. Escolha um plano para assinar."}

@@ -34,7 +34,7 @@ export function Sidebar({
       <nav className="flex-1 overflow-y-auto px-2.5 pb-4 scrollbar-thin" aria-label="Principal">
         {sections.map((s) => (
           <div key={s.label} className="mt-4 first:mt-1">
-            <p className="px-2.5 pb-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] text-sidebar-fg/45">{s.label}</p>
+            <p className="px-2.5 pb-1.5 text-[10.5px] font-medium uppercase tracking-[0.12em] text-muted">{s.label}</p>
             <ul className="space-y-0.5">
               {s.items.map((item) => {
                 const expanded = open[item.href] ?? groupActive(item.href, item.children);
@@ -61,7 +61,7 @@ export function Sidebar({
                         <button
                           type="button"
                           onClick={() => setOpen((o) => ({ ...o, [item.href]: !expanded }))}
-                          className="ml-0.5 rounded p-1.5 text-sidebar-fg/45 hover:bg-white/60 hover:text-sidebar-fg dark:hover:bg-white/[0.06]"
+                          className="ml-0.5 rounded p-1.5 text-muted hover:bg-white/60 hover:text-sidebar-fg dark:hover:bg-white/[0.06]"
                           aria-label={expanded ? `Recolher ${item.label}` : `Expandir ${item.label}`}
                           aria-expanded={expanded}
                         >
@@ -77,7 +77,7 @@ export function Sidebar({
                               href={c.href}
                               onClick={onNavigate}
                               className={cn(
-                                "block rounded-md px-2.5 py-[5px] text-[13px] text-sidebar-fg/60 hover:bg-white/60 hover:text-sidebar-fg dark:hover:bg-white/[0.06]",
+                                "block rounded-md px-2.5 py-[5px] text-[13px] text-muted hover:bg-white/60 hover:text-sidebar-fg dark:hover:bg-white/[0.06]",
                                 isActive(c.href) && "font-medium text-[#ff168d]",
                               )}
                             >
@@ -111,7 +111,7 @@ export function Sidebar({
         {planName && (
           <Link href="/app/configuracoes/assinatura" onClick={onNavigate} className="mt-2 block rounded-lg border border-sidebar-fg/10 bg-white/70 p-3 hover:border-sidebar-fg/20 dark:bg-white/[0.03]">
             <div className="flex items-center justify-between">
-              <span className="text-[12px] text-sidebar-fg/60">Plano</span>
+              <span className="text-[12px] text-muted">Plano</span>
               <span className="text-[12px] font-semibold text-sidebar-fg">{planName}</span>
             </div>
             {trialDaysLeft !== null && trialDaysLeft !== undefined && (
@@ -119,7 +119,7 @@ export function Sidebar({
                 <div className="mt-2 h-1 overflow-hidden rounded-full bg-sidebar-fg/10">
                   <div className="bar-grow h-full rounded-full bg-[#ff168d]" style={{ width: `${Math.max(4, Math.min(100, (trialDaysLeft / 14) * 100))}%` }} />
                 </div>
-                <p className="mt-1.5 text-[11.5px] text-sidebar-fg/60">
+                <p className="mt-1.5 text-[11.5px] text-muted">
                   {trialDaysLeft > 0 ? `${trialDaysLeft} dia${trialDaysLeft === 1 ? "" : "s"} de avaliação` : "Avaliação encerrada"}
                 </p>
               </>

@@ -112,3 +112,26 @@ test("cabeçalho cabe em celular estreito (320px): Começar grátis e menu intei
   await expect(page.locator("header").getByRole("link", { name: "Começar grátis" })).toBeInViewport({ ratio: 1 });
   await expect(page.getByRole("button", { name: "Abrir menu" })).toBeInViewport({ ratio: 1 });
 });
+
+test("preço por ano em /planos tem contraste de 4,5:1 nos três cartões", async ({ page }) => {
+  await page.goto("/planos");
+  const lines = page.getByText(/cobrados por ano|cobrado mensalmente/);
+  await expect(lines).toHaveCount(3);
+  // Fundo de cada cartão no ponto menos favorável: branco e, no plano em destaque, o azul do topo do degradê.
+  const ratios = await lines.evaluateAll((els) => els.map((el) => {
+    const ctx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    const lum = () => {
+      const [r, g, b] = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((v) => v / 255)
+        .map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    ctx.fillStyle = el.parentElement!.textContent!.includes("Mais escolhido") ? "#cbe8fb" : "#ffffff";
+    ctx.fillRect(0, 0, 1, 1);
+    const bg = lum();
+    ctx.fillStyle = getComputedStyle(el).color; // a transparência é composta sobre o fundo
+    ctx.fillRect(0, 0, 1, 1);
+    return (bg + 0.05) / (lum() + 0.05);
+  }));
+  for (const r of ratios) expect(r).toBeGreaterThanOrEqual(4.5);
+  expect(Math.max(...ratios)).toBeLessThan(21);
+});

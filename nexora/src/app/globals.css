@@ -21,7 +21,7 @@
   --surface-3: #e4f4fe;
   --foreground: #0f2942;
   --muted: #5a6d80;
-  --subtle: #8b9cad;
+  --subtle: #5c6f81; /* ≥ 4,5:1 até sobre surface-3 (tests/unit/contrast.test.ts) */
   --border: #dcebf5;
   --border-strong: #c3dbeb;
   --ring: #ff168d;
@@ -66,7 +66,7 @@
   --surface-3: #1a2e43;
   --foreground: #eef6fc;
   --muted: #9bb2c6;
-  --subtle: #6d8499;
+  --subtle: #8098ad;
   --border: #1d3247;
   --border-strong: #284159;
   --sidebar: #0f1d2b;
