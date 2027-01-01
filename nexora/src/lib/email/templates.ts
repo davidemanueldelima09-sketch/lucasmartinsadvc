@@ -39,7 +39,7 @@ ${cta}
 const p = (html: string) => `<p style="margin:0 0 12px;font-size:14px;line-height:1.6;color:#3a3a40">${html}</p>`;
 
 export function invitationEmail(d: { orgName: string; inviterName: string; roleLabel: string; link: string; expiresAt: string }): EmailContent {
-  const expires = new Date(d.expiresAt).toLocaleDateString("pt-BR");
+  const expires = new Date(d.expiresAt).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" });
   return {
     subject: `Convite para ${d.orgName} no NEXORA`,
     html: layout({

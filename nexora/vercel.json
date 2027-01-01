@@ -3,6 +3,7 @@
   "framework": "nextjs",
   "regions": ["gru1"],
   "crons": [
-    { "path": "/api/cron/expire-subscriptions", "schedule": "17 6 * * *" }
+    { "path": "/api/cron/expire-subscriptions", "schedule": "17 6 * * *" },
+    { "path": "/api/cron/partner-payouts", "schedule": "41 13 10 * *" }
   ]
 }

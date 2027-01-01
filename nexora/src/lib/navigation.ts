@@ -105,9 +105,12 @@ export const NAVIGATION: NavSection[] = [
   },
 ];
 
-export function visibleNavigation(modules: ReadonlySet<string>, perms: ReadonlySet<string>) {
+/** `customers`: termo do nicho para "Clientes" (ex.: "Pacientes"). */
+export function visibleNavigation(modules: ReadonlySet<string>, perms: ReadonlySet<string>, customers = "Clientes") {
   return NAVIGATION.map((s) => ({
     ...s,
-    items: s.items.filter((i) => (!i.module || modules.has(i.module)) && (!i.perm || perms.has(i.perm))),
+    items: s.items
+      .filter((i) => (!i.module || modules.has(i.module)) && (!i.perm || perms.has(i.perm)))
+      .map((i) => (i.children ? { ...i, children: i.children.map((c) => (c.label === "Clientes" ? { ...c, label: customers } : c)) } : i)),
   })).filter((s) => s.items.length > 0);
 }

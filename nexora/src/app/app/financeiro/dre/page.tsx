@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { computeDre } from "@/lib/finance/dre";
 import { money, percent } from "@/lib/utils/format";
 import { cn } from "@/lib/utils/cn";
+import { todayISO } from "@/lib/utils/dates";
 
 export const metadata = { title: "DRE gerencial" };
 
@@ -16,8 +17,8 @@ export default async function DrePage({ searchParams }: { searchParams: Promise<
   const ctx = await requireModule("finance", "finance.read");
   const sp = await searchParams;
   const now = new Date();
-  const from = sp.de && ISO.test(sp.de) ? sp.de : `${now.getFullYear()}-01-01`;
-  const to = sp.ate && ISO.test(sp.ate) ? sp.ate : now.toISOString().slice(0, 10);
+  const from = sp.de && ISO.test(sp.de) ? sp.de : `${todayISO(now).slice(0, 4)}-01-01`;
+  const to = sp.ate && ISO.test(sp.ate) ? sp.ate : todayISO(now);
   const { data } = await (await createClient()).rpc("dre_report", { p_org: ctx.org.id, p_from: from, p_to: to });
   const dre = computeDre((data ?? []).map((r) => ({ group: r.dre_group, category: r.category, type: r.type, amount: Number(r.amount) })));
 

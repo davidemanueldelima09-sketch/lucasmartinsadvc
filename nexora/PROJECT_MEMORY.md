@@ -32,3 +32,8 @@ Memória técnica durável. Sem segredos.
 - Módulos núcleo sempre ativos; essenciais do segmento ativados no onboarding; recomendados/opcionais só com escolha explícita (consentimento); módulo acima do rank do plano é bloqueado no RPC.
 - Assinatura só fica `active` com pagamento confirmado/recebido via webhook.
 - IA: somente leitura, ferramentas fixas, cota mensal por plano (`plans.ai_messages_month`).
+
+## 02/12/2026 — Supabase de produção compartilhado
+O projeto `fivkekfnztaaexhvorgj` também hospeda o app Gestão 3D (tabelas `g3d_*`, site gestao-3d-iota.vercel.app). Contas criadas por ele aparecem em `auth.users`/`profiles` sem aceite e sem empresa. Conta do NEXORA = aceite dos Termos, membro de empresa ou superadmin (`src/lib/admin/nexora-users.ts`). Ao contar usuários, excluir `public.g3d_membros`.
+
+- 18/12/2026: `redirect()` no layout `/app` durante a renderização de uma server action (ex.: login → `/app` → layout manda para `/app/bloqueado`) deixava o cliente em loop de GET `?_rsc=` (tela em branco). Solução: a action calcula o destino final com `panelRedirect()` e redireciona uma vez só.

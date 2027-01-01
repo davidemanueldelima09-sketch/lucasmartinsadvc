@@ -49,3 +49,14 @@ Supabase Auth (e-mail/senha, senha ≥10 com letras e números), callback com `n
 
 ## Checklist para cada mudança
 RLS na tabela nova · teste SQL · Zod no servidor · permissão checada · sem service role desnecessário · sem segredo em log · `npm run test:db`.
+
+## Endurecimento anti-burla (29/11/2026)
+- **Assinatura no banco:** `public.org_can_write()` — trial válido, ativa, `past_due` até 7 dias ou `pending` ainda dentro do trial. Sem isso, `has_permission()` nega `*.write`, `*.delete` e `members.manage` (leitura, cobrança e LGPD continuam). Vale para telas, server actions e chamadas diretas à API REST.
+- **Módulos no banco:** escrita em área de módulo exige módulo ativo **e** `min_plan_rank <= org_plan_rank(org)`.
+- **Avaliação única:** `create_organization` só dá trial na 1ª empresa da pessoa e para CPF/CNPJ inédito; limite de 20 empresas por usuário; exige aceite dos Termos registrado (`legal_acceptances`).
+- **2FA (TOTP):** ativação em Meu perfil; login e proxy exigem `aal2`; `public.mfa_ok()` faz `is_org_member`/`has_permission` negarem sessões `aal1` de quem tem fator (inclusive pela API). Superadmin é obrigado a usar 2FA.
+- **Funções:** `EXECUTE` revogado de `public/anon/authenticated` em todo o schema `public`; `authenticated` só nas funções de RLS e RPCs do app (que validam permissão). Default privileges fechados para funções futuras.
+- **Auth (Supabase):** senha mínima de 10 com letras e números no servidor; reautenticação para trocar senha; refresh token com rotação. Proteção contra senhas vazadas (HIBP) exige plano Pro.
+- **Cabeçalhos:** CSP com nonce, HSTS preload, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP same-origin.
+- **Dependências:** `npm audit --omit=dev` = 0 vulnerabilidades (override de `uuid`).
+- Testes: `supabase/tests/004_security.sql` (16 tentativas de burla) e `tests/e2e/security.spec.ts` (2FA ponta a ponta).

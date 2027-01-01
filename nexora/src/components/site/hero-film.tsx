@@ -70,7 +70,7 @@ export function HeroFilm({ trialDays }: { trialDays: number }) {
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.9, duration: 0.7, ease: EASE }} className="mt-5 flex gap-2">
             <Link href="/cadastro" className="btn-shine group inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-[#ff168d] px-5 text-[14.5px] font-medium text-white shadow-[0_14px_40px_-12px_rgba(255,22,141,0.8)] transition-colors hover:bg-[#e60f7d] sm:flex-none">
-              Testar {trialDays} dias grátis <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              Testar grátis <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link href="/planos" className="inline-flex h-11 items-center justify-center rounded-full border border-navy/15 bg-white px-5 text-[14.5px] text-navy/85 hover:bg-[#f3faff]">Planos</Link>
           </motion.div>

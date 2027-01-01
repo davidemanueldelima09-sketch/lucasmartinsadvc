@@ -4,6 +4,7 @@ import { Ban, CheckCircle2, PackageCheck } from "lucide-react";
 import { requireModule } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { loadCatalog } from "@/lib/catalog";
+import { canQuickCreateProduct } from "@/lib/products/quick-create";
 import { orderAction } from "@/lib/actions/business";
 import { STATUS } from "@/lib/resources/registry";
 import { DocumentView, ActionButton } from "@/components/business/document-view";
@@ -42,7 +43,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       editHref={editable ? `/app/vendas/pedidos/${id}/editar` : undefined}
       actions={canWrite ? (
         <>
-          {o.status === "draft" && <ActionButton action={orderAction} id={id} op="confirm" label="Confirmar pedido" variant="primary" icon={<CheckCircle2 />} />}
+          {o.status === "draft" && <ActionButton action={orderAction} id={id} op="confirm" label="Confirmar pedido" variant={o.order_items.length ? "primary" : "outline"} disabled={o.order_items.length === 0} icon={<CheckCircle2 />} />}
           {o.status === "confirmed" && <ActionButton action={orderAction} id={id} op="fulfill" label="Marcar como entregue" variant="inverse" icon={<PackageCheck />} />}
           {o.status !== "canceled" && (
             <ConfirmButton action={orderAction} hidden={{ id, op: "cancel" }} label="Cancelar" icon={<Ban />} title="Cancelar pedido?"
@@ -54,6 +55,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
       totals={[{ label: "Subtotal", value: Number(o.subtotal) }, { label: "Desconto", value: -Number(o.discount) }, { label: "Total", value: Number(o.total), strong: true }]}
       editable={editable}
       catalog={catalog}
+      canCreateProduct={canQuickCreateProduct(ctx.permissions)}
       meta={[
         { label: "Cliente", value: <Link href={`/app/crm/clientes/${o.customers?.id}`} className="font-medium hover:underline">{o.customers?.name}</Link> },
         { label: "Emissão", value: date(o.issued_on) },

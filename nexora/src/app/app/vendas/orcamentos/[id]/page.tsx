@@ -4,10 +4,12 @@ import { ArrowRightLeft, Check, Send, X } from "lucide-react";
 import { requireModule } from "@/lib/auth/context";
 import { createClient } from "@/lib/supabase/server";
 import { loadCatalog } from "@/lib/catalog";
+import { canQuickCreateProduct } from "@/lib/products/quick-create";
 import { quoteAction } from "@/lib/actions/business";
 import { STATUS } from "@/lib/resources/registry";
 import { DocumentView, ActionButton } from "@/components/business/document-view";
 import { date, docNumber } from "@/lib/utils/format";
+import { todayISO } from "@/lib/utils/dates";
 
 export default async function QuotePage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -21,7 +23,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
   const canWrite = ctx.permissions.has("sales.write");
   const editable = canWrite && ["draft", "sent"].includes(q.status);
   const catalog = editable ? await loadCatalog(ctx.org.id) : [];
-  const expired = q.valid_until && q.valid_until < new Date().toISOString().slice(0, 10) && !["converted", "rejected"].includes(q.status);
+  const expired = q.valid_until && q.valid_until < todayISO() && !["converted", "rejected"].includes(q.status);
 
   return (
     <DocumentView
@@ -43,6 +45,7 @@ export default async function QuotePage({ params }: { params: Promise<{ id: stri
       totals={[{ label: "Subtotal", value: Number(q.subtotal) }, { label: "Desconto", value: -Number(q.discount) }, { label: "Total", value: Number(q.total), strong: true }]}
       editable={editable}
       catalog={catalog}
+      canCreateProduct={canQuickCreateProduct(ctx.permissions)}
       meta={[
         { label: "Cliente", value: <Link href={`/app/crm/clientes/${q.customers?.id}`} className="font-medium hover:underline">{q.customers?.name}</Link> },
         { label: "E-mail do cliente", value: q.customers?.email ?? "—" },

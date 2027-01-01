@@ -18,7 +18,7 @@ export async function buildXlsx(table: ReportTable, meta: ExportMeta): Promise<B
   ws.addRow(["NEXORA"]).font = { bold: true, size: 16, color: { argb: "FFFF168D" } };
   ws.addRow([table.title]).font = { bold: true, size: 13 };
   ws.addRow([`${meta.orgName} · Período: ${period(meta)}`]).font = { size: 10, color: { argb: "FF6B6B70" } };
-  ws.addRow([`Gerado em ${(meta.generatedAt ?? new Date()).toLocaleString("pt-BR")}`]).font = { size: 9, color: { argb: "FF9A9A9F" } };
+  ws.addRow([`Gerado em ${(meta.generatedAt ?? new Date()).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}`]).font = { size: 9, color: { argb: "FF9A9A9F" } };
   for (let r = 1; r <= 4; r++) ws.mergeCells(r, 1, r, span);
   ws.addRow([]);
 
@@ -95,7 +95,7 @@ export function buildPdf(table: ReportTable, meta: ExportMeta): Buffer {
       const h = doc.internal.pageSize.getHeight();
       doc.setFontSize(8);
       doc.setTextColor(154, 154, 159);
-      doc.text(`Gerado pelo NEXORA em ${(meta.generatedAt ?? new Date()).toLocaleString("pt-BR")}`, 40, h - 20);
+      doc.text(`Gerado pelo NEXORA em ${(meta.generatedAt ?? new Date()).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}`, 40, h - 20);
       doc.text(`Página ${doc.getNumberOfPages()}`, w - 40, h - 20, { align: "right" });
     },
   });

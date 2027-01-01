@@ -44,6 +44,9 @@ function fieldSchema(f: FieldDef): z.ZodTypeAny {
       s = z
         .string()
         .regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/, "Data/hora inválida")
+        // Sem fuso informado, vale o horário de Brasília (o servidor roda em UTC)
+        .transform((v) => (/(Z|[+-]\d{2}:?\d{2})$/.test(v) ? v : `${v.length === 16 ? `${v}:00` : v}-03:00`))
+        .refine((v) => !Number.isNaN(Date.parse(v)), "Data/hora inválida")
         .transform((v) => new Date(v).toISOString());
       break;
     case "select":
@@ -78,6 +81,11 @@ function wrap(s: z.ZodTypeAny, f: FieldDef, preprocessed: boolean): z.ZodTypeAny
   return f.required
     ? z.preprocess(emptyToNull, s.nullable().refine((v) => v !== null && v !== undefined, "Campo obrigatório"))
     : z.preprocess(emptyToNull, s.nullable());
+}
+
+/** Campos que a empresa pode usar: tira os que dependem de módulo inativo (na edição, o valor salvo não é tocado). */
+export function fieldsForModules(fields: FieldDef[], modules: Set<string>): FieldDef[] {
+  return fields.filter((f) => !f.module || modules.has(f.module));
 }
 
 /** Gera o schema Zod de um formulário a partir das definições de campo. */

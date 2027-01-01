@@ -1,14 +1,16 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { REF_COOKIE, parseRefCode, refCookieOptions } from "@/lib/referral";
 import { createServerClient } from "@supabase/ssr";
 import { orgSlugFromHost } from "@/lib/tenant";
 import { buildCsp } from "@/lib/csp";
 
-const PROTECTED = ["/app", "/admin", "/onboarding", "/checkout"];
+const PROTECTED = ["/app", "/admin", "/onboarding", "/checkout", "/parceiro"];
 
 export async function proxy(request: NextRequest) {
   const requestHeaders = new Headers(request.headers);
   // Nunca confiar em header vindo do cliente
   requestHeaders.delete("x-nexora-org");
+  requestHeaders.delete("x-nexora-path");
 
   const slug = orgSlugFromHost(request.headers.get("host"), process.env.NEXT_PUBLIC_ROOT_DOMAIN ?? "localhost:3000");
   if (slug) requestHeaders.set("x-nexora-org", slug);
@@ -19,6 +21,8 @@ export async function proxy(request: NextRequest) {
   requestHeaders.set("Content-Security-Policy", csp);
 
   const url = request.nextUrl.clone();
+  // Caminho real para o layout do painel decidir o bloqueio (sobrescreve qualquer valor do cliente)
+  requestHeaders.set("x-nexora-path", slug && url.pathname === "/" ? "/app" : url.pathname);
   let response: NextResponse;
   // Subdomínio da empresa: a raiz abre o painel
   if (slug && url.pathname === "/") {
@@ -56,6 +60,20 @@ export async function proxy(request: NextRequest) {
     login.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
     return NextResponse.redirect(login);
   }
+
+  if (data.user && PROTECTED.some((p) => path === p || path.startsWith(`${p}/`))) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      const verify = request.nextUrl.clone();
+      verify.pathname = "/login/verificar";
+      verify.search = `?next=${encodeURIComponent(path + request.nextUrl.search)}`;
+      return NextResponse.redirect(verify);
+    }
+  }
+
+  // ?ref=código em qualquer página do site: guarda a indicação para o onboarding
+  const ref = parseRefCode(request.nextUrl.searchParams.get("ref"));
+  if (ref && !data.user) response.cookies.set(REF_COOKIE, ref, refCookieOptions);
 
   if (data.user && (path === "/login" || path === "/cadastro")) {
     const app = request.nextUrl.clone();

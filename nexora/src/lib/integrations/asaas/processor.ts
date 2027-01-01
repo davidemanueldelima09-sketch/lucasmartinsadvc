@@ -171,7 +171,7 @@ export async function processAsaasEvent(evt: AsaasWebhookEvent, repo: BillingRep
       const end = addCycle(start, sub.cycle);
       await repo.updateSubscription(sub.id, { status: "active", current_period_start: start, current_period_end: end, trial_ends_at: null });
       await repo.upsertInvoice({ organization_id: sub.organization_id, payment_transaction_id: tx.id, amount: p.value, status: "paid", period_start: start.slice(0, 10), period_end: end.slice(0, 10), paid_at: paidAt(p, now), url: p.invoiceUrl ?? null });
-      await repo.notify(sub.organization_id, { kind: "success", title: "Pagamento confirmado", body: `Recebemos ${money(p.value)}. Sua assinatura está ativa até ${new Date(end).toLocaleDateString("pt-BR")}.`, href: "/app/configuracoes/assinatura" });
+      await repo.notify(sub.organization_id, { kind: "success", title: "Pagamento confirmado", body: `Recebemos ${money(p.value)}. Sua assinatura está ativa até ${new Date(end).toLocaleDateString("pt-BR", { timeZone: "America/Sao_Paulo" })}.`, href: "/app/configuracoes/assinatura" });
       await repo.audit(sub.organization_id, `Pagamento ${p.id} confirmado (${p.status}) — assinatura ativa`, sub.id);
       return { status: "processed", detail: "pagamento confirmado" };
     }

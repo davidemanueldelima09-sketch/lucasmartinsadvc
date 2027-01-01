@@ -169,7 +169,7 @@ export function HeroStudio({ segments, trialDays }: { segments: HeroSegment[]; t
               href="/cadastro"
               className="group inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[#ff168d] px-7 text-[15px] font-medium text-white shadow-[0_14px_40px_-12px_rgba(255,22,141,0.75)] transition-colors hover:bg-[#e60f7d]"
             >
-              Montar o meu grátis por {trialDays} dias
+              Montar o meu grátis
               <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
             </Link>
             <Link href="/planos" className="inline-flex h-12 items-center justify-center rounded-full border border-navy/15 bg-white/60 px-6 text-[15px] text-navy/85 transition-colors hover:bg-white">

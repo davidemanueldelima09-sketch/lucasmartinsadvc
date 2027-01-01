@@ -31,6 +31,7 @@ values
   ('00000000-0000-0000-0000-00000000000b', 'bruno@b.test', '{"full_name":"Bruno"}', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-00000000000c', 'carla@a.test', '{"full_name":"Carla"}', 'authenticated', 'authenticated'),
   ('00000000-0000-0000-0000-00000000000d', 'davi@a.test', '{"full_name":"Davi"}', 'authenticated', 'authenticated');
+insert into public.legal_acceptances (user_id, document, version) select id, d, '2026-11-29' from auth.users, unnest(array['terms','privacy']) d where id::text like '00000000-0000-0000-0000-%';
 
 create temporary table _ctx (k text primary key, v uuid) on commit drop;
 grant all on _ctx to authenticated;

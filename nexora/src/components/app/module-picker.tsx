@@ -20,7 +20,10 @@ const GROUPS = [
 export function ModulePicker({ choices, planRank, onboarding, readOnly }: { choices: ModuleChoice[]; planRank: number; onboarding?: boolean; readOnly?: boolean }) {
   const [state, action, pending] = useActionState<OnboardingState, FormData>(saveModules, {});
   const selectable = useMemo(() => choices.filter((c) => !c.is_core), [choices]);
-  const [selected, setSelected] = useState<Set<string>>(() => new Set(selectable.filter((c) => c.enabled).map((c) => c.key)));
+  // No onboarding, os essenciais (do segmento e do nicho) já vêm marcados quando o plano permite
+  const [selected, setSelected] = useState<Set<string>>(
+    () => new Set(selectable.filter((c) => c.enabled || (onboarding && c.level === "essential" && c.min_plan_rank <= planRank)).map((c) => c.key)),
+  );
   const recommendedAvailable = selectable.filter((c) => c.level === "recommended" && c.min_plan_rank <= planRank);
 
   const toggle = (key: string) =>
@@ -32,7 +35,7 @@ export function ModulePicker({ choices, planRank, onboarding, readOnly }: { choi
     });
 
   return (
-    <form action={action} className="mt-8 space-y-8">
+    <form action={action} className="mt-8 space-y-8 pb-4">
       {onboarding && <input type="hidden" name="_onboarding" value="1" />}
       {[...selected].map((k) => <input key={k} type="hidden" name="modules" value={k} />)}
 
@@ -91,9 +94,9 @@ export function ModulePicker({ choices, planRank, onboarding, readOnly }: { choi
 
       {state.error && <p className="rounded-md bg-danger-soft px-3 py-2 text-[13px] text-danger" role="alert">{state.error}</p>}
       {!readOnly && (
-        <div className="sticky bottom-4 flex items-center justify-between gap-4 rounded-xl border border-border bg-background/90 p-3 pl-5 shadow-pop backdrop-blur">
-          <span className="text-[13px] text-muted"><strong className="text-foreground">{selected.size}</strong> módulo{selected.size === 1 ? "" : "s"} selecionado{selected.size === 1 ? "" : "s"} + núcleo</span>
-          <Button type="submit" size={onboarding ? "lg" : "md"} loading={pending}>{onboarding ? "Concluir e abrir o painel" : "Salvar módulos"}</Button>
+        <div className="sticky bottom-4 flex flex-col items-stretch gap-2 rounded-xl border border-border bg-background/90 p-3 shadow-pop backdrop-blur sm:flex-row sm:items-center sm:justify-between sm:gap-4 sm:pl-5">
+          <span className="text-center text-[13px] text-muted sm:text-left"><strong className="text-foreground">{selected.size}</strong> módulo{selected.size === 1 ? "" : "s"} selecionado{selected.size === 1 ? "" : "s"} + núcleo</span>
+          <Button type="submit" size={onboarding ? "lg" : "md"} loading={pending} className="w-full sm:w-auto">{onboarding ? "Concluir e abrir o painel" : "Salvar módulos"}</Button>
         </div>
       )}
     </form>
