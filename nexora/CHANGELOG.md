@@ -1,5 +1,8 @@
 # CHANGELOG — NEXORA
 
+## 01/01/2027
+- Dependências: `npm audit fix` (só package-lock.json) leva glob a 15.0.21, minimatch a 11.0.33 e @sentry/nextjs a 11.30.0; `npm audit --omit=dev` com 0 alertas. Overrides do package.json inalterados.
+
 ## 31/12/2026
 - Contraste: `--subtle` escurecido no tema claro (#5c6f81) e clareado no escuro (#8098ad), ≥ 4,5:1 sobre background, surface, surface-2/3 e sidebar. Barra lateral, preço por ano, regras do teste e aviso de bloqueio usam `text-muted`. Testes: `tests/unit/contrast.test.ts`, E2E "preço por ano em /planos".
 
